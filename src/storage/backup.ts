@@ -98,6 +98,18 @@ export async function importBackup(
   }
 
   if (mode === 'replace') {
+    // 覆盖模式先校验 scope 与 progress 一致性，避免单科备份夹带其他科目数据导致清理范围错配
+    if (payload.scope !== 'all') {
+      const mismatched = Object.entries(payload.progress).some(
+        ([key, record]) =>
+          key !== payload.scope || record.subjectId !== payload.scope,
+      );
+      if (mismatched) {
+        throw new Error(
+          '备份校验失败：scope 与 progress 中的科目范围不一致，已中止覆盖导入',
+        );
+      }
+    }
     if (payload.scope === 'all') {
       await clearSubjectProgress();
     } else {
