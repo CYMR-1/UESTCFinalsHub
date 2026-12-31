@@ -161,15 +161,54 @@ export function AnimatedFlowSvg({
 
       const tl = gsap.timeline({
         paused: userPaused || !isInView,
-        repeat: replayNonce > 0 ? 0 : -1,
+        repeat: -1,
         repeatDelay: 1.4,
       });
 
-      const stepNodes = hotspots.slice(0, 12);
+      // 将热点元素局部 bbox 转换到根 <svg> 用户坐标系，兼容嵌套 transform / 嵌套 svg
+      const toRootBBox = (element: Element, raw: DOMRect): DOMRect => {
+        try {
+          const graphics = element as SVGGraphicsElement;
+          const elCTM = graphics.getScreenCTM?.();
+          const rootCTM = svg.getScreenCTM?.();
+          if (!elCTM || !rootCTM) return raw;
+          const inverseRoot = rootCTM.inverse();
+          const corners = [
+            new DOMPoint(raw.x, raw.y),
+            new DOMPoint(raw.x + raw.width, raw.y),
+            new DOMPoint(raw.x, raw.y + raw.height),
+            new DOMPoint(raw.x + raw.width, raw.y + raw.height),
+          ].map((point) =>
+            point.matrixTransform(elCTM).matrixTransform(inverseRoot),
+          );
+          const xs = corners.map((p) => p.x);
+          const ys = corners.map((p) => p.y);
+          const minX = Math.min(...xs);
+          const minY = Math.min(...ys);
+          const width = Math.max(...xs) - minX;
+          const height = Math.max(...ys) - minY;
+          return {
+            x: minX,
+            y: minY,
+            width,
+            height,
+            top: minY,
+            right: minX + width,
+            bottom: minY + height,
+            left: minX,
+            toJSON: () => ({}),
+          } as DOMRect;
+        } catch {
+          return raw;
+        }
+      };
+
+      const stepNodes = hotspots;
       for (const item of stepNodes) {
         let bbox: DOMRect;
         try {
-          bbox = item.element.getBBox();
+          const raw = item.element.getBBox();
+          bbox = toRootBBox(item.element, raw);
         } catch {
           continue;
         }
@@ -271,10 +310,21 @@ export function AnimatedFlowSvg({
           <button
             type="button"
             onClick={handleTogglePlay}
-            aria-pressed={!userPaused}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-subject/30 bg-subject-soft px-2.5 py-1 text-xs font-semibold text-subject transition-colors hover:border-subject"
+            disabled={Boolean(shouldReduceMotion)}
+            aria-pressed={!userPaused && !shouldReduceMotion}
+            title={
+              shouldReduceMotion
+                ? '系统已开启减少动效，扫光动画已暂停'
+                : undefined
+            }
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-subject/30 bg-subject-soft px-2.5 py-1 text-xs font-semibold text-subject transition-colors hover:border-subject disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {userPaused ? (
+            {shouldReduceMotion ? (
+              <>
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>已暂停动画</span>
+              </>
+            ) : userPaused ? (
               <>
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>播放动画</span>

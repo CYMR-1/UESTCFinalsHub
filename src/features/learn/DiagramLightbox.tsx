@@ -70,31 +70,43 @@ export function DiagramLightbox({
 
   useEffect(() => {
     if (!open || !diagram) return;
-    const cleanupRef = { current: null as (() => void) | null };
-    // 等待 Dialog Portal 完成挂载后绑定 SVG 热点
-    const rafId = window.requestAnimationFrame(() => {
-      const stage = stageRef.current;
-      if (!stage) return;
-      const svg = stage.querySelector('svg');
-      if (!svg) return;
+    let cancelled = false;
+    let rafId = 0;
+    let attempt = 0;
+    let hotspotCleanup: (() => void) | null = null;
 
-      const { cleanup } = bindSvgHotspots(svg, {
-        kpId,
-        fallbackNote: diagram.note,
-        bundle,
-        onSelect: (info) => {
-          setSelectedInfo(info);
-          onNodeMatchRef.current?.(info.label);
-        },
-      });
-      stage.dataset.hotspotBound = '1';
-      cleanupRef.current = cleanup;
-    });
+    // 等待 Dialog Portal 完成挂载后绑定 SVG 热点；若首帧未就绪则有限次重试
+    const tryBind = () => {
+      if (cancelled) return;
+      const stage = stageRef.current;
+      const svg = stage?.querySelector('svg');
+      if (stage && svg) {
+        const { cleanup } = bindSvgHotspots(svg, {
+          kpId,
+          fallbackNote: diagram.note,
+          bundle,
+          onSelect: (info) => {
+            setSelectedInfo(info);
+            onNodeMatchRef.current?.(info.label);
+          },
+        });
+        stage.dataset.hotspotBound = '1';
+        hotspotCleanup = cleanup;
+        return;
+      }
+      if (attempt < 40) {
+        attempt += 1;
+        rafId = window.requestAnimationFrame(tryBind);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tryBind);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
-      cleanupRef.current?.();
-      cleanupRef.current = null;
+      hotspotCleanup?.();
+      hotspotCleanup = null;
     };
   }, [open, kpId, diagram, bundle]);
 
@@ -106,7 +118,7 @@ export function DiagramLightbox({
       <AnimatePresence>
         {open && diagram ? (
           <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
+            <Dialog.Overlay asChild forceMount>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -115,7 +127,7 @@ export function DiagramLightbox({
                 className="fixed inset-0 z-50 bg-[var(--backdrop-scrim)] backdrop-blur-xs"
               />
             </Dialog.Overlay>
-            <Dialog.Content asChild>
+            <Dialog.Content asChild forceMount>
               <motion.div
                 initial={
                   shouldReduceMotion
