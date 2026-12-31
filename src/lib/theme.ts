@@ -45,22 +45,37 @@ function resolveTheme(preference: ThemePreference): ResolvedTheme {
   return preference === 'system' ? getSystemTheme() : preference;
 }
 
+/** 记录尚未执行的取消回调，避免快速连续切换主题时旧回调提前解除过渡抑制 */
+let pendingThemeRafCancels: Array<() => void> = [];
+let themeSwitchToken = 0;
+
 /**
  * 将主题写入 documentElement，并通过 `[data-theme-switching]` 抑制过渡闪烁
  */
 function applyThemeWithoutFlash(resolved: ResolvedTheme): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+
+  // 取消上一次尚未完成的帧回调，防止旧回调提前移除抑制属性
+  for (const cancel of pendingThemeRafCancels) cancel();
+  pendingThemeRafCancels = [];
+
+  const token = ++themeSwitchToken;
   root.setAttribute('data-theme-switching', '');
   root.dataset.theme = resolved;
   root.style.colorScheme = resolved;
   // 强制同步回流，确保所有样式在同一帧内完成切换
   void document.body?.offsetHeight;
-  window.requestAnimationFrame(() => {
-    window.requestAnimationFrame(() => {
-      root.removeAttribute('data-theme-switching');
+
+  const raf1 = window.requestAnimationFrame(() => {
+    const raf2 = window.requestAnimationFrame(() => {
+      if (token === themeSwitchToken) {
+        root.removeAttribute('data-theme-switching');
+      }
     });
+    pendingThemeRafCancels = [() => window.cancelAnimationFrame(raf2)];
   });
+  pendingThemeRafCancels = [() => window.cancelAnimationFrame(raf1)];
 }
 
 /**
