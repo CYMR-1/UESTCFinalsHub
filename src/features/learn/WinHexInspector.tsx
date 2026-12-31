@@ -411,10 +411,8 @@ export function WinHexInspector({
 
   return (
     <div
-      key={`${kpId}-${activeVariantKey}-${swapTick}`}
       className={cn(
         'space-y-4 rounded-lg border border-hairline bg-card p-4 shadow-[var(--shadow-xs)] sm:p-5',
-        swapTick > 0 && 'hex-variant-swap',
       )}
     >
       {/* 头部标题与子字段展开按钮 */}
@@ -543,6 +541,11 @@ export function WinHexInspector({
         </div>
       ) : null}
 
+      {/* 变体切换时仅重挂载内容区以重播过渡动画，头部与变体按钮保持挂载以保留键盘焦点 */}
+      <div
+        key={`hex-body-${swapTick}`}
+        className={cn('space-y-4', swapTick > 0 && 'hex-variant-swap')}
+      >
       {/* 严格 16 字节/行深色 WinHex 终端网格 */}
       <div className="mono overflow-x-auto rounded-md border border-slate-700/80 bg-slate-900 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950 sm:p-4">
         <div className="inline-block min-w-max space-y-1.5">
@@ -617,7 +620,11 @@ export function WinHexInspector({
 
       {/* 头部子字段可折叠抽屉（grid-template-rows: 0fr -> 1fr） */}
       {headerSeg && headerSeg.subSegments ? (
-        <div className={cn('hex-sub-drawer', headerExpanded && 'is-open')}>
+        <div
+          className={cn('hex-sub-drawer', headerExpanded && 'is-open')}
+          inert={!headerExpanded}
+          aria-hidden={!headerExpanded}
+        >
           <div>
             <div className="space-y-3 rounded-md border border-subject/35 bg-subtle p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2">
@@ -732,6 +739,7 @@ export function WinHexInspector({
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

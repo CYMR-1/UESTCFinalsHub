@@ -203,6 +203,19 @@
   opacity: 1;
 }
 
+.svg-hotspot:focus-visible {
+  outline: none;
+  stroke: var(--subject-accent) !important;
+  stroke-width: 2.5px !important;
+}
+
+.svg-hotspot-active {
+  opacity: 1 !important;
+  stroke: var(--status-warn) !important;
+  stroke-width: 2.8px !important;
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--status-warn) 38%, transparent));
+}
+
 /* 尊重用户减少动效偏好：循环装饰暂停而非隐藏 */
 @media (prefers-reduced-motion: reduce) {
   .svg-flow-line,
@@ -211,25 +224,4 @@
   }
 }
 
-/* 3D 闪卡翻转工具类 */
-.flashcard-perspective {
-  perspective: 1200px;
-}
 
-.flashcard-inner {
-  transform-style: preserve-3d;
-  transition: transform 0.5s var(--p-ease-enter);
-}
-
-.flashcard-inner[data-flipped="true"] {
-  transform: rotateY(180deg);
-}
-
-.flashcard-face {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.flashcard-back {
-  transform: rotateY(180deg);
-}

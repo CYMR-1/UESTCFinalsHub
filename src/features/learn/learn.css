@@ -100,35 +100,7 @@
   }
 }
 
-/* SVG 可点击热点高亮与焦点样式 */
-.svg-hotspot {
-  cursor: pointer;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity var(--p-duration-fast) var(--p-ease-enter),
-    stroke-width var(--p-duration-fast) var(--p-ease-enter),
-    filter var(--p-duration-fast) var(--p-ease-enter);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .svg-hotspot:hover {
-    opacity: 0.94;
-    filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--subject-accent) 28%, transparent));
-  }
-}
-
-.svg-hotspot:focus-visible {
-  outline: none;
-  stroke: var(--subject-accent) !important;
-  stroke-width: 2.5px !important;
-}
-
-.svg-hotspot-active {
-  opacity: 1 !important;
-  stroke: var(--status-warn) !important;
-  stroke-width: 2.8px !important;
-  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--status-warn) 38%, transparent));
-}
+/* SVG 热点基础样式统一维护于 src/styles/index.css，此处仅保留 GSAP 扫光层规则 */
 
 /* GSAP 高亮扫过层：仅作用于 <g> 容器 */
 .gsap-sweep-group {
@@ -137,25 +109,32 @@
   pointer-events: none;
 }
 
-/* WinHex 头部子字段折叠抽屉（grid-template-rows 平滑过渡） */
+/* WinHex 头部子字段折叠抽屉：折叠布局即时切换，仅对内部内容做 transform / opacity 合成动画 */
 .hex-sub-drawer {
   display: grid;
   grid-template-rows: 0fr;
-  opacity: 0;
+  visibility: hidden;
   margin-top: 0;
-  transition: grid-template-rows 0.34s var(--p-ease-enter),
-    opacity 0.24s ease,
-    margin-top 0.34s var(--p-ease-enter);
 }
 
 .hex-sub-drawer.is-open {
   grid-template-rows: 1fr;
-  opacity: 1;
+  visibility: visible;
   margin-top: 0.75rem;
 }
 
 .hex-sub-drawer > div {
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scaleY(0.97);
+  transform-origin: top center;
+  transition: transform 0.28s var(--p-ease-enter),
+    opacity 0.22s var(--p-ease-enter);
+}
+
+.hex-sub-drawer.is-open > div {
+  opacity: 1;
+  transform: translateY(0) scaleY(1);
 }
 
 /* WinHex 字节按钮显式属性过渡（严禁 transition: all） */
@@ -163,8 +142,7 @@
   transition: background-color 0.24s ease,
     color 0.24s ease,
     border-color 0.24s ease,
-    transform 0.18s var(--p-ease-enter),
-    box-shadow 0.18s ease;
+    transform 0.18s var(--p-ease-enter);
 }
 
 /* 可编辑常驻标志位字节（0x08）脉冲提示圆点 */
@@ -202,7 +180,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hex-sub-drawer,
+  .hex-sub-drawer > div,
   .hex-byte-btn {
     transition: none !important;
   }
