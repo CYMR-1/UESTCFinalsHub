@@ -13,6 +13,21 @@ const subjectLoaders = new Map<string, SubjectBundleLoader>([
     'data-security',
     () => import('./data-security/index').then((m) => m.dataSecurityBundle),
   ],
+  [
+    'netsec-attack',
+    () => import('./netsec-attack/index').then((m) => m.netsecAttackBundle),
+  ],
+  [
+    'network-programming',
+    () =>
+      import('./network-programming/index').then(
+        (m) => m.networkProgrammingBundle,
+      ),
+  ],
+  [
+    'xi-thought',
+    () => import('./xi-thought/index').then((m) => m.xiThoughtBundle),
+  ],
 ]);
 const bundleCache = new Map<string, SubjectContentBundle>();
 const inflightLoads = new Map<string, Promise<SubjectContentBundle | null>>();

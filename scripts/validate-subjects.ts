@@ -2,22 +2,68 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import katex from 'katex';
-import { validateSubjectBundle } from '../src/schemas/subject';
-import { getSubjectMeta } from '../src/subjects/registry';
-import { isHexVariantAnnotation } from '../src/types/subject';
+import { subjectMetaSchema, validateSubjectBundle } from '../src/schemas/subject';
+import { SUBJECT_REGISTRY, getSubjectMeta } from '../src/subjects/registry';
+import {
+  isHexVariantAnnotation,
+  type SubjectContentBundle,
+  type SubjectMeta,
+} from '../src/types/subject';
 import {
   DATA_SECURITY_META,
-  MODULES,
+  MODULES as DATA_SECURITY_MODULES,
   dataSecurityBundle,
 } from '../src/subjects/data-security';
+import {
+  NETSEC_ATTACK_META,
+  netsecAttackBundle,
+} from '../src/subjects/netsec-attack';
+import {
+  NETWORK_PROGRAMMING_META,
+  networkProgrammingBundle,
+} from '../src/subjects/network-programming';
+import {
+  XI_THOUGHT_META,
+  xiThoughtBundle,
+} from '../src/subjects/xi-thought';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const TOKENS_PATH = path.join(ROOT_DIR, 'src', 'styles', 'tokens.css');
 
-/** data-security 期望的精确条目数量 */
-const EXPECTED_COUNTS = {
+/** 全部已上线活跃课程校验目标清单 */
+interface ActiveSubjectValidationTarget {
+  id: string;
+  meta: SubjectMeta;
+  bundle: SubjectContentBundle;
+}
+
+const ACTIVE_SUBJECT_TARGETS: readonly ActiveSubjectValidationTarget[] = [
+  {
+    id: 'data-security',
+    meta: DATA_SECURITY_META,
+    bundle: dataSecurityBundle,
+  },
+  {
+    id: 'netsec-attack',
+    meta: NETSEC_ATTACK_META,
+    bundle: netsecAttackBundle,
+  },
+  {
+    id: 'network-programming',
+    meta: NETWORK_PROGRAMMING_META,
+    bundle: networkProgrammingBundle,
+  },
+  {
+    id: 'xi-thought',
+    meta: XI_THOUGHT_META,
+    bundle: xiThoughtBundle,
+  },
+];
+
+/** data-security 历史基线期望的精确条目数量（回归门禁） */
+const DATA_SECURITY_EXPECTED_COUNTS = {
   modules: 6,
   chapterRoadmap: 6,
   knowledgePoints: 48,
@@ -63,12 +109,13 @@ function checkCount(
 function validateSvgColors(
   errors: string[],
   definedTokens: Set<string>,
-  group: string,
+  scopePrefix: string,
   diagrams: Record<string, { svg: string }>,
 ): { svgCount: number; tokenRefCount: number } {
   let svgCount = 0;
   let tokenRefCount = 0;
-  const hexPattern = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
+  const hexPattern =
+    /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
   const fnColorPattern = /\b(?:rgba?|hsla?)\s*\(/gi;
   const varRefPattern = /var\((--svg-[a-z0-9-]+)\)/gi;
 
@@ -77,27 +124,30 @@ function validateSvgColors(
     const hexMatches = item.svg.match(hexPattern);
     if (hexMatches) {
       errors.push(
-        `[svg-hex] ${group}.${kpId} 检测到残留硬编码颜色 (${hexMatches.length} 处): ${[...new Set(hexMatches)].join(', ')}`,
+        `[svg-hex] ${scopePrefix}.${kpId} 检测到残留硬编码颜色 (${hexMatches.length} 处): ${[...new Set(hexMatches)].join(', ')}`,
       );
     }
     const fnMatches = item.svg.match(fnColorPattern);
     if (fnMatches) {
       errors.push(
-        `[svg-color-fn] ${group}.${kpId} 检测到残留函数色值 (${fnMatches.length} 处): ${[...new Set(fnMatches)].join(', ')}`,
+        `[svg-color-fn] ${scopePrefix}.${kpId} 检测到残留函数色值 (${fnMatches.length} 处): ${[...new Set(fnMatches)].join(', ')}`,
       );
     }
     for (const m of item.svg.matchAll(varRefPattern)) {
       tokenRefCount += 1;
       if (!definedTokens.has(m[1])) {
-        errors.push(`[svg-token] ${group}.${kpId} 引用了未定义的变量: ${m[1]}`);
+        errors.push(
+          `[svg-token] ${scopePrefix}.${kpId} 引用了未定义的变量: ${m[1]}`,
+        );
       }
     }
   }
   return { svgCount, tokenRefCount };
 }
 
-/** 合法的非数学下划线标识符白名单（SQL 列名/表名、文件名、NTFS 属性与时间戳字段） */
+/** 合法的非数学下划线标识符白名单（SQL 列名/表名、文件名、NTFS 属性及 C/POSIX/Socket 标识符） */
 const NON_MATH_UNDERSCORE_WHITELIST = new Set([
+  // 数据安全：SQL / 文件名 / NTFS 属性与时间戳
   'course_summary',
   'course_id',
   'course_name',
@@ -131,9 +181,88 @@ const NON_MATH_UNDERSCORE_WHITELIST = new Set([
   'SI_Etime',
   'SI_Atime',
   'SI_Ctime',
+  // 网络编程：合法 C / POSIX / Socket API 常量、结构体成员与函数名
+  'AF_INET',
+  'AF_UNIX',
+  'FD_ADD',
+  'FD_CHECK',
+  'FD_CLR',
+  'FD_DEL',
+  'FD_INIT',
+  'FD_ISSET',
+  'FD_SET',
+  'FD_SETSIZE',
+  'FD_ZERO',
+  'INADDR_ANY',
+  'INADDR_NONE',
+  'MSG_WAITALL',
+  'O_RDWR',
+  'PF_INET',
+  'PTHREAD_CREATE_DETACHED',
+  'SHUT_RD',
+  'SHUT_RDWR',
+  'SHUT_WR',
+  'SOCK_DGRAM',
+  'SOCK_STREAM',
+  'SOL_SOCKET',
+  'SO_KEEPALIVE',
+  'SO_RCVTIMEO',
+  'SO_REUSEADDR',
+  'SO_SNDTIMEO',
+  'TIME_WAIT',
+  'buf_len',
+  'data_len',
+  'dest_addr',
+  'epoll_create1',
+  'epoll_ctl',
+  'epoll_wait',
+  'fd_set',
+  'h_addr',
+  'h_addr_list',
+  'h_length',
+  'in_addr',
+  'inet_addr',
+  'input_queue_size',
+  'my_addr',
+  'p_proto',
+  'pid_t',
+  'pthread_attr_init',
+  'pthread_attr_setdetachstate',
+  'pthread_create',
+  'pthread_exit',
+  'pthread_join',
+  'pthread_mutex_init',
+  'pthread_mutex_lock',
+  'pthread_mutex_unlock',
+  'remaddr_len',
+  's_addr',
+  's_port',
+  'sa_data',
+  'sa_family',
+  'sa_len',
+  'server_addr',
+  'sin_addr',
+  'sin_family',
+  'sin_len',
+  'sin_port',
+  'sin_zero',
+  'sockaddr_in',
+  'sockaddr_len',
+  'st_bytecount',
+  'st_concount',
+  'st_contotal',
+  'st_mutex',
+  'u_int16_t',
+  'uh_dport',
+  'uh_sport',
+  'uh_sum',
+  'uh_ulen',
+  'va_end',
+  'va_list',
+  'va_start',
 ]);
 
-/** 判断标识符是否属于白名单内的合法 SQL/NTFS/文件名 */
+/** 判断标识符是否属于白名单内的合法 SQL/NTFS/C/POSIX/文件名 */
 function isWhitelistedIdentifier(raw: string): boolean {
   const cleaned = raw.replace(/^\$/, '');
   if (NON_MATH_UNDERSCORE_WHITELIST.has(cleaned)) return true;
@@ -172,7 +301,7 @@ function validateTextMath(
       }
     }
 
-    // 2. 剥离已渲染的 $$...$$ 后检查是否残留裸露 ASCII 数学记法（含反引号包裹的数学符号）
+    // 2. 剥离已渲染的 $$...$$ 后检查是否残留裸露 ASCII 数学记法
     const outsideMath = value.replace(/\$\$([\s\S]+?)\$\$/g, ' ');
     for (const m of outsideMath.matchAll(BARE_SUB_SUP_PATTERN)) {
       const tok = m[0];
@@ -192,7 +321,9 @@ function validateTextMath(
   }
 
   if (Array.isArray(value)) {
-    value.forEach((it, idx) => validateTextMath(errors, `${scope}[${idx}]`, it, stats));
+    value.forEach((it, idx) =>
+      validateTextMath(errors, `${scope}[${idx}]`, it, stats),
+    );
     return;
   }
 
@@ -205,11 +336,11 @@ function validateTextMath(
 }
 
 /**
- * 扫描全部 43 张 SVG 的 <text>/<tspan> 文本，拦截任何残留裸露数学上下标/指数
+ * 扫描全部 SVG 的 <text>/<tspan> 文本，拦截任何残留裸露数学上下标/指数
  */
 function validateSvgTextMath(
   errors: string[],
-  group: string,
+  scopePrefix: string,
   diagrams: Record<string, { svg: string }>,
 ): { checkedNodes: number; bareSvgHits: number } {
   let checkedNodes = 0;
@@ -224,174 +355,363 @@ function validateSvgTextMath(
         const tok = m[0];
         if (isWhitelistedIdentifier(tok)) continue;
         bareSvgHits += 1;
-        errors.push(`[svg-math] ${group}.${kpId} <text> 残留裸露数学记法: "${tok}"`);
+        errors.push(
+          `[svg-math] ${scopePrefix}.${kpId} <text> 残留裸露数学记法: "${tok}"`,
+        );
       }
       if (/e\^ε/.test(plain)) {
         bareSvgHits += 1;
-        errors.push(`[svg-math] ${group}.${kpId} <text> 残留裸露指数: "e^ε"`);
+        errors.push(`[svg-math] ${scopePrefix}.${kpId} <text> 残留裸露指数: "e^ε"`);
       }
     }
   }
   return { checkedNodes, bareSvgHits };
 }
 
-function main(): void {
-  const errors: string[] = [];
+/** 单门课程校验摘要 */
+interface SubjectReportSummary {
+  modules: number;
+  knowledgePoints: number;
+  detailedLectures: number;
+  lectureTables: number;
+  hexAnnotations: number;
+  questions: number;
+  flashcards: number;
+  flowDiagrams: number;
+  kpDiagrams: number;
+  totalSvgs: number;
+  svgNodeDetails: number;
+  svgTokenRefs: number;
+  katexBlocks: number;
+  svgTextNodesChecked: number;
+  residualHexColors: number;
+  residualBareMath: number;
+}
+
+/**
+ * 执行单门活跃课程的全量内容、SVG 与公式门禁校验
+ */
+function validateActiveSubject(
+  errors: string[],
+  definedTokens: Set<string>,
+  target: ActiveSubjectValidationTarget,
+): SubjectReportSummary {
+  const { id, meta, bundle } = target;
+  const beforeErrorCount = errors.length;
 
   // 1. Zod Schema 与基础外键完整性校验
-  const baseResult = validateSubjectBundle(dataSecurityBundle);
+  const baseResult = validateSubjectBundle(bundle);
   if (!baseResult.valid) {
-    errors.push(...baseResult.errors);
+    for (const err of baseResult.errors) {
+      errors.push(`[${id}] ${err}`);
+    }
   }
 
-  // 2. 元信息与 registry.ts 一致性校验
-  const registryMeta = getSubjectMeta('data-security');
+  // 2. 元信息与 registry.ts 一致性校验，以及 stats 与实际内容包条目数对齐校验
+  const registryMeta = getSubjectMeta(id);
   if (!registryMeta) {
-    errors.push('[meta] src/subjects/registry.ts 中未找到 data-security 元信息');
-  } else if (JSON.stringify(DATA_SECURITY_META) !== JSON.stringify(registryMeta)) {
-    errors.push('[meta] DATA_SECURITY_META 与 src/subjects/registry.ts 定义不一致');
+    errors.push(`[meta] src/subjects/registry.ts 中未找到 ${id} 元信息`);
+  } else if (JSON.stringify(meta) !== JSON.stringify(registryMeta)) {
+    errors.push(`[meta] ${id} 的导出元信息与 src/subjects/registry.ts 定义不一致`);
   }
 
-  // 3. 精确数量校验
-  checkCount(errors, 'modules', dataSecurityBundle.modules.length, EXPECTED_COUNTS.modules);
+  checkCount(errors, `${id}.stats.modules`, bundle.modules.length, meta.stats.modules);
   checkCount(
     errors,
-    'chapterRoadmap',
-    Object.keys(dataSecurityBundle.chapterRoadmap).length,
-    EXPECTED_COUNTS.chapterRoadmap,
+    `${id}.stats.knowledgePoints`,
+    bundle.knowledgePoints.length,
+    meta.stats.knowledgePoints,
   );
   checkCount(
     errors,
-    'knowledgePoints',
-    dataSecurityBundle.knowledgePoints.length,
-    EXPECTED_COUNTS.knowledgePoints,
+    `${id}.stats.questions`,
+    bundle.questions.length,
+    meta.stats.questions,
   );
   checkCount(
     errors,
-    'detailedLectures',
-    Object.keys(dataSecurityBundle.detailedLectures).length,
-    EXPECTED_COUNTS.detailedLectures,
-  );
-  checkCount(errors, 'questions', dataSecurityBundle.questions.length, EXPECTED_COUNTS.questions);
-  checkCount(errors, 'flashcards', dataSecurityBundle.flashcards.length, EXPECTED_COUNTS.flashcards);
-  checkCount(
-    errors,
-    'lectureTables',
-    Object.keys(dataSecurityBundle.lectureTables).length,
-    EXPECTED_COUNTS.lectureTables,
-  );
-  checkCount(
-    errors,
-    'hexAnnotations',
-    Object.keys(dataSecurityBundle.hexAnnotations).length,
-    EXPECTED_COUNTS.hexAnnotations,
-  );
-  checkCount(
-    errors,
-    'flowDiagrams',
-    Object.keys(dataSecurityBundle.flowDiagrams).length,
-    EXPECTED_COUNTS.flowDiagrams,
-  );
-  checkCount(
-    errors,
-    'kpDiagrams',
-    Object.keys(dataSecurityBundle.kpDiagrams).length,
-    EXPECTED_COUNTS.kpDiagrams,
-  );
-  checkCount(
-    errors,
-    'svgNodeDetails',
-    Object.keys(dataSecurityBundle.svgNodeDetails).length,
-    EXPECTED_COUNTS.svgNodeDetails,
+    `${id}.stats.flashcards`,
+    bundle.flashcards.length,
+    meta.stats.flashcards,
   );
 
-  // 4. 深度外键与变体覆盖检查
-  for (const mod of MODULES) {
-    if (!mod.roadmap || mod.roadmap !== dataSecurityBundle.chapterRoadmap[mod.id]) {
-      errors.push(`[roadmap] 模块 ${mod.id} 的 roadmap 字段与 chapterRoadmap 不一致`);
+  // 3. 知识点 100% 精讲覆盖与 svgNodeDetails 图示归属校验
+  for (const kp of bundle.knowledgePoints) {
+    if (!(kp.id in bundle.detailedLectures)) {
+      errors.push(`[fk] ${id} 知识点 ${kp.id} 缺少对应 detailedLectures 条目`);
     }
   }
-  for (const kp of dataSecurityBundle.knowledgePoints) {
-    if (!(kp.id in dataSecurityBundle.detailedLectures)) {
-      errors.push(`[fk] 知识点 ${kp.id} 缺少对应 detailedLectures 条目`);
-    }
-  }
-  for (const key of Object.keys(dataSecurityBundle.svgNodeDetails)) {
-    const inFlow = key in dataSecurityBundle.flowDiagrams;
-    const inDiag = key in dataSecurityBundle.kpDiagrams;
+  for (const key of Object.keys(bundle.svgNodeDetails)) {
+    const inFlow = key in bundle.flowDiagrams;
+    const inDiag = key in bundle.kpDiagrams;
     if (!inFlow && !inDiag) {
-      errors.push(`[fk] svgNodeDetails.${key} 未关联任何 flowDiagrams 或 kpDiagrams`);
+      errors.push(
+        `[fk] ${id}.svgNodeDetails.${key} 未关联任何 flowDiagrams 或 kpDiagrams`,
+      );
+    }
+  }
+
+  // 4. SVG 零残留色值与语义 Token 合法性扫描
+  const flowScan = validateSvgColors(
+    errors,
+    definedTokens,
+    `${id}.flowDiagrams`,
+    bundle.flowDiagrams,
+  );
+  const diagScan = validateSvgColors(
+    errors,
+    definedTokens,
+    `${id}.kpDiagrams`,
+    bundle.kpDiagrams,
+  );
+  const totalSvgs = flowScan.svgCount + diagScan.svgCount;
+  const totalTokenRefs = flowScan.tokenRefCount + diagScan.tokenRefCount;
+
+  // 5. diagrams.ts 源文件全量正则兜底扫描（零硬编码 hex / rgb / hsl）
+  const diagramsFile = path.join(ROOT_DIR, 'src', 'subjects', id, 'diagrams.ts');
+  if (fs.existsSync(diagramsFile)) {
+    const rawDiagramsSource = fs.readFileSync(diagramsFile, 'utf8');
+    const rawHexMatches = rawDiagramsSource.match(
+      /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g,
+    );
+    if (rawHexMatches) {
+      errors.push(
+        `[file-hex] ${id}/diagrams.ts 源文件检测到残留硬编码 hex (${rawHexMatches.length} 处): ${[...new Set(rawHexMatches)].join(', ')}`,
+      );
+    }
+    const rawFnMatches = rawDiagramsSource.match(/\b(?:rgba?|hsla?)\s*\(/gi);
+    if (rawFnMatches) {
+      errors.push(
+        `[file-color-fn] ${id}/diagrams.ts 源文件检测到残留函数色值 (${rawFnMatches.length} 处): ${[...new Set(rawFnMatches)].join(', ')}`,
+      );
+    }
+  }
+
+  // 6. KaTeX 公式严格解析与裸露 ASCII 数学记法零残留门禁（含 SVG <text>/<tspan>）
+  const mathStats = { katexBlocks: 0, bareMathHits: 0 };
+  validateTextMath(errors, `${id}.modules`, bundle.modules, mathStats);
+  validateTextMath(
+    errors,
+    `${id}.chapterRoadmap`,
+    bundle.chapterRoadmap,
+    mathStats,
+  );
+  validateTextMath(
+    errors,
+    `${id}.knowledgePoints`,
+    bundle.knowledgePoints,
+    mathStats,
+  );
+  validateTextMath(
+    errors,
+    `${id}.detailedLectures`,
+    bundle.detailedLectures,
+    mathStats,
+  );
+  validateTextMath(
+    errors,
+    `${id}.lectureTables`,
+    bundle.lectureTables,
+    mathStats,
+  );
+  validateTextMath(
+    errors,
+    `${id}.hexAnnotations`,
+    bundle.hexAnnotations,
+    mathStats,
+  );
+  validateTextMath(errors, `${id}.flowDiagrams`, bundle.flowDiagrams, mathStats);
+  validateTextMath(errors, `${id}.kpDiagrams`, bundle.kpDiagrams, mathStats);
+  validateTextMath(
+    errors,
+    `${id}.svgNodeDetails`,
+    bundle.svgNodeDetails,
+    mathStats,
+  );
+  validateTextMath(errors, `${id}.questions`, bundle.questions, mathStats);
+  validateTextMath(errors, `${id}.flashcards`, bundle.flashcards, mathStats);
+
+  const flowMath = validateSvgTextMath(
+    errors,
+    `${id}.flowDiagrams`,
+    bundle.flowDiagrams,
+  );
+  const diagMath = validateSvgTextMath(
+    errors,
+    `${id}.kpDiagrams`,
+    bundle.kpDiagrams,
+  );
+  const totalBareMath =
+    mathStats.bareMathHits + flowMath.bareSvgHits + diagMath.bareSvgHits;
+  const residualHexColors = errors
+    .slice(beforeErrorCount)
+    .filter((e) => e.startsWith('[svg-hex]') || e.startsWith('[file-hex]')).length;
+
+  return {
+    modules: bundle.modules.length,
+    knowledgePoints: bundle.knowledgePoints.length,
+    detailedLectures: Object.keys(bundle.detailedLectures).length,
+    lectureTables: Object.keys(bundle.lectureTables).length,
+    hexAnnotations: Object.keys(bundle.hexAnnotations).length,
+    questions: bundle.questions.length,
+    flashcards: bundle.flashcards.length,
+    flowDiagrams: flowScan.svgCount,
+    kpDiagrams: diagScan.svgCount,
+    totalSvgs,
+    svgNodeDetails: Object.keys(bundle.svgNodeDetails).length,
+    svgTokenRefs: totalTokenRefs,
+    katexBlocks: mathStats.katexBlocks,
+    svgTextNodesChecked: flowMath.checkedNodes + diagMath.checkedNodes,
+    residualHexColors,
+    residualBareMath: totalBareMath,
+  };
+}
+
+/**
+ * 保留 data-security 历史基线精确回归门禁（含 kp18c/kp18d WinHex 变体与模块 roadmap 一致性）
+ */
+function validateDataSecurityRegression(errors: string[]): void {
+  checkCount(
+    errors,
+    'data-security.modules',
+    dataSecurityBundle.modules.length,
+    DATA_SECURITY_EXPECTED_COUNTS.modules,
+  );
+  checkCount(
+    errors,
+    'data-security.chapterRoadmap',
+    Object.keys(dataSecurityBundle.chapterRoadmap).length,
+    DATA_SECURITY_EXPECTED_COUNTS.chapterRoadmap,
+  );
+  checkCount(
+    errors,
+    'data-security.knowledgePoints',
+    dataSecurityBundle.knowledgePoints.length,
+    DATA_SECURITY_EXPECTED_COUNTS.knowledgePoints,
+  );
+  checkCount(
+    errors,
+    'data-security.detailedLectures',
+    Object.keys(dataSecurityBundle.detailedLectures).length,
+    DATA_SECURITY_EXPECTED_COUNTS.detailedLectures,
+  );
+  checkCount(
+    errors,
+    'data-security.questions',
+    dataSecurityBundle.questions.length,
+    DATA_SECURITY_EXPECTED_COUNTS.questions,
+  );
+  checkCount(
+    errors,
+    'data-security.flashcards',
+    dataSecurityBundle.flashcards.length,
+    DATA_SECURITY_EXPECTED_COUNTS.flashcards,
+  );
+  checkCount(
+    errors,
+    'data-security.lectureTables',
+    Object.keys(dataSecurityBundle.lectureTables).length,
+    DATA_SECURITY_EXPECTED_COUNTS.lectureTables,
+  );
+  checkCount(
+    errors,
+    'data-security.hexAnnotations',
+    Object.keys(dataSecurityBundle.hexAnnotations).length,
+    DATA_SECURITY_EXPECTED_COUNTS.hexAnnotations,
+  );
+  checkCount(
+    errors,
+    'data-security.flowDiagrams',
+    Object.keys(dataSecurityBundle.flowDiagrams).length,
+    DATA_SECURITY_EXPECTED_COUNTS.flowDiagrams,
+  );
+  checkCount(
+    errors,
+    'data-security.kpDiagrams',
+    Object.keys(dataSecurityBundle.kpDiagrams).length,
+    DATA_SECURITY_EXPECTED_COUNTS.kpDiagrams,
+  );
+  checkCount(
+    errors,
+    'data-security.svgNodeDetails',
+    Object.keys(dataSecurityBundle.svgNodeDetails).length,
+    DATA_SECURITY_EXPECTED_COUNTS.svgNodeDetails,
+  );
+
+  for (const mod of DATA_SECURITY_MODULES) {
+    if (!mod.roadmap || mod.roadmap !== dataSecurityBundle.chapterRoadmap[mod.id]) {
+      errors.push(
+        `[roadmap] data-security 模块 ${mod.id} 的 roadmap 字段与 chapterRoadmap 不一致`,
+      );
     }
   }
 
   const kp18c = dataSecurityBundle.hexAnnotations.kp18c;
   if (!kp18c || !isHexVariantAnnotation(kp18c)) {
-    errors.push('[hex] kp18c 必须是多变体结构');
+    errors.push('[hex] data-security.kp18c 必须是多变体结构');
   } else {
     for (const v of ['resident', 'nonresident']) {
       if (!(v in kp18c.variants)) {
-        errors.push(`[hex] kp18c 缺少变体: ${v}`);
+        errors.push(`[hex] data-security.kp18c 缺少变体: ${v}`);
       }
     }
   }
 
   const kp18d = dataSecurityBundle.hexAnnotations.kp18d;
   if (!kp18d || !isHexVariantAnnotation(kp18d)) {
-    errors.push('[hex] kp18d 必须是多变体结构');
+    errors.push('[hex] data-security.kp18d 必须是多变体结构');
   } else {
     for (const v of ['attr90', 'attrA0', 'attrB0Res', 'attrB0NonRes']) {
       if (!(v in kp18d.variants)) {
-        errors.push(`[hex] kp18d 缺少变体: ${v}`);
+        errors.push(`[hex] data-security.kp18d 缺少变体: ${v}`);
       }
     }
   }
+}
 
-  // 5. 全部 43 张 SVG 的零残留色值与 Token 合法性扫描
-  const definedTokens = readDefinedSvgTokens();
-  const flowScan = validateSvgColors(
-    errors,
-    definedTokens,
-    'flowDiagrams',
-    dataSecurityBundle.flowDiagrams,
-  );
-  const diagScan = validateSvgColors(
-    errors,
-    definedTokens,
-    'kpDiagrams',
-    dataSecurityBundle.kpDiagrams,
-  );
-  const totalSvgs = flowScan.svgCount + diagScan.svgCount;
-  const totalTokenRefs = flowScan.tokenRefCount + diagScan.tokenRefCount;
+function main(): void {
+  const errors: string[] = [];
 
-  // 6. 对 diagrams.ts 源文件做全量正则兜底扫描，确保无任何残留 #RGB/#RRGGBB/#RRGGBBAA
-  const diagramsFile = path.join(ROOT_DIR, 'src', 'subjects', 'data-security', 'diagrams.ts');
-  const rawDiagramsSource = fs.readFileSync(diagramsFile, 'utf8');
-  const rawHexMatches = rawDiagramsSource.match(
-    /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g,
-  );
-  if (rawHexMatches) {
-    errors.push(
-      `[file-hex] diagrams.ts 源文件检测到残留硬编码 hex (${rawHexMatches.length} 处): ${[...new Set(rawHexMatches)].join(', ')}`,
-    );
+  // 1. 全站 SUBJECT_REGISTRY 元信息 Schema 与 ID 唯一性校验
+  const registryIds = new Set<string>();
+  const activeRegistryIds: string[] = [];
+  for (const [idx, item] of SUBJECT_REGISTRY.entries()) {
+    const metaParsed = subjectMetaSchema.safeParse(item);
+    if (!metaParsed.success) {
+      for (const issue of metaParsed.error.issues) {
+        errors.push(
+          `[registry] SUBJECT_REGISTRY[${idx}].${issue.path.join('.') || '<root>'}: ${issue.message}`,
+        );
+      }
+    }
+    if (registryIds.has(item.id)) {
+      errors.push(`[registry] 重复的课程 ID: ${item.id}`);
+    }
+    registryIds.add(item.id);
+    if (item.status === 'active') {
+      activeRegistryIds.push(item.id);
+    }
   }
 
-  // 7. KaTeX 公式严格解析校验与裸露 ASCII 数学记法零残留门禁（含 SVG <text>/<tspan>）
-  const mathStats = { katexBlocks: 0, bareMathHits: 0 };
-  validateTextMath(errors, 'modules', dataSecurityBundle.modules, mathStats);
-  validateTextMath(errors, 'chapterRoadmap', dataSecurityBundle.chapterRoadmap, mathStats);
-  validateTextMath(errors, 'knowledgePoints', dataSecurityBundle.knowledgePoints, mathStats);
-  validateTextMath(errors, 'detailedLectures', dataSecurityBundle.detailedLectures, mathStats);
-  validateTextMath(errors, 'lectureTables', dataSecurityBundle.lectureTables, mathStats);
-  validateTextMath(errors, 'hexAnnotations', dataSecurityBundle.hexAnnotations, mathStats);
-  validateTextMath(errors, 'flowDiagrams', dataSecurityBundle.flowDiagrams, mathStats);
-  validateTextMath(errors, 'kpDiagrams', dataSecurityBundle.kpDiagrams, mathStats);
-  validateTextMath(errors, 'svgNodeDetails', dataSecurityBundle.svgNodeDetails, mathStats);
-  validateTextMath(errors, 'questions', dataSecurityBundle.questions, mathStats);
-  validateTextMath(errors, 'flashcards', dataSecurityBundle.flashcards, mathStats);
+  // 确认所有 active 课程均已纳入本校验脚本
+  const targetIdSet = new Set(ACTIVE_SUBJECT_TARGETS.map((t) => t.id));
+  for (const activeId of activeRegistryIds) {
+    if (!targetIdSet.has(activeId)) {
+      errors.push(
+        `[registry] 已上线课程 ${activeId} 尚未接入 scripts/validate-subjects.ts 全量校验清单`,
+      );
+    }
+  }
 
-  const flowMath = validateSvgTextMath(errors, 'flowDiagrams', dataSecurityBundle.flowDiagrams);
-  const diagMath = validateSvgTextMath(errors, 'kpDiagrams', dataSecurityBundle.kpDiagrams);
-  const totalBareMath = mathStats.bareMathHits + flowMath.bareSvgHits + diagMath.bareSvgHits;
+  // 2. 逐门执行活跃课程全量内容、SVG 与公式校验
+  const definedTokens = readDefinedSvgTokens();
+  const reports: Record<string, SubjectReportSummary> = {};
+  for (const target of ACTIVE_SUBJECT_TARGETS) {
+    reports[target.id] = validateActiveSubject(errors, definedTokens, target);
+  }
+
+  // 3. data-security 基线回归计数与 WinHex 变体专项校验
+  validateDataSecurityRegression(errors);
 
   if (errors.length > 0) {
     console.error(`[verify:content] 校验失败，共 ${errors.length} 项错误：`);
@@ -401,27 +721,15 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log('[verify:content] data-security 内容校验全部通过：');
+  console.log(
+    `[verify:content] 全站 ${SUBJECT_REGISTRY.length} 门注册课程（${ACTIVE_SUBJECT_TARGETS.length} 门活跃内容包）校验全部通过：`,
+  );
   console.log(
     JSON.stringify(
       {
-        modules: dataSecurityBundle.modules.length,
-        knowledgePoints: dataSecurityBundle.knowledgePoints.length,
-        detailedLectures: Object.keys(dataSecurityBundle.detailedLectures).length,
-        lectureTables: Object.keys(dataSecurityBundle.lectureTables).length,
-        hexAnnotations: Object.keys(dataSecurityBundle.hexAnnotations).length,
-        questions: dataSecurityBundle.questions.length,
-        flashcards: dataSecurityBundle.flashcards.length,
-        flowDiagrams: flowScan.svgCount,
-        kpDiagrams: diagScan.svgCount,
-        totalSvgs,
-        svgNodeDetails: Object.keys(dataSecurityBundle.svgNodeDetails).length,
-        svgTokenRefs: totalTokenRefs,
-        residualHexColors: 0,
-        katexBlocks: mathStats.katexBlocks,
-        katexErrors: 0,
-        svgTextNodesChecked: flowMath.checkedNodes + diagMath.checkedNodes,
-        residualBareMath: totalBareMath,
+        registrySubjects: SUBJECT_REGISTRY.length,
+        activeSubjects: ACTIVE_SUBJECT_TARGETS.length,
+        subjects: reports,
       },
       null,
       2,
