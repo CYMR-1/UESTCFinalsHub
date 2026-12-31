@@ -10,7 +10,12 @@ import {
 import { Lightbulb, RefreshCw } from 'lucide-react';
 import type { ModuleItem } from '@/types/subject';
 import { cn } from '@/lib/cn';
-import { escapeHtml, formatRichText, highlightInlineTokens } from '@/lib/math';
+import {
+  escapeHtml,
+  formatRichText,
+  highlightInlineTokens,
+  renderTexToHtml,
+} from '@/lib/math';
 import { EASE_ENTER } from '@/lib/motion';
 import type { DeckCard } from './types';
 
@@ -38,6 +43,20 @@ const FLICK_VELOCITY_THRESHOLD = 420; // px/s
 const SWIPE_DISTANCE_THRESHOLD = 90; // px
 const DRAG_CLICK_GUARD_PX = 6;
 
+/**
+ * 渲染行内富文本：当整段文本本身是纯单条 $$...$$ 公式时保持行内显示，
+ * 避免 highlightInlineTokens 将其放大为居中的 .math-block 框。
+ */
+function renderInlineRichText(raw: string): string {
+  if (!raw) return '';
+  const safe = escapeHtml(raw);
+  const trimmed = safe.trim();
+  if (/^\$\$[\s\S]+?\$\$$/.test(trimmed) && (trimmed.match(/\$\$/g)?.length ?? 0) === 2) {
+    return renderTexToHtml(trimmed.slice(2, -2), false);
+  }
+  return highlightInlineTokens(safe);
+}
+
 /** 单张卡片内容面组件（独立持有 MotionValue，切卡时互不串扰残留位移） */
 function DraggableCardStage({
   card,
@@ -56,10 +75,10 @@ function DraggableCardStage({
 
   const canSwipe = total > 1 && !reducedMotion;
 
-  const frontHtml = useMemo(() => highlightInlineTokens(escapeHtml(card.q)), [card.q]);
+  const frontHtml = useMemo(() => renderInlineRichText(card.q), [card.q]);
   const backHtml = useMemo(() => formatRichText(card.a), [card.a]);
   const tipHtml = useMemo(
-    () => (card.tip ? highlightInlineTokens(escapeHtml(card.tip)) : ''),
+    () => (card.tip ? renderInlineRichText(card.tip) : ''),
     [card.tip],
   );
 
@@ -128,9 +147,9 @@ function DraggableCardStage({
         </span>
       </div>
 
-      <div className="my-auto py-6 text-center">
+      <div className="my-auto min-w-0 py-6 text-center">
         <h3
-          className="text-lg font-bold leading-snug text-ink sm:text-2xl"
+          className="text-lg font-bold leading-snug text-ink sm:text-2xl [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden"
           dangerouslySetInnerHTML={{ __html: frontHtml }}
         />
       </div>
@@ -154,14 +173,14 @@ function DraggableCardStage({
       </div>
 
       <div
-        className="my-auto py-4 text-sm leading-relaxed text-ink-secondary sm:text-[15px]"
+        className="my-auto min-w-0 py-4 text-sm leading-relaxed text-ink-secondary sm:text-[15px] [&_.math-block]:my-2 [&_.math-block]:max-w-full [&_.math-block]:overflow-x-auto [&_.math-block]:overflow-y-hidden [&_.math-block]:px-3 [&_.math-block]:py-2 [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden"
         dangerouslySetInnerHTML={{ __html: backHtml }}
       />
 
       {card.tip && (
-        <div className="flex items-start gap-2 rounded-xl border border-subject/20 bg-subject-soft/75 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
+        <div className="flex min-w-0 items-start gap-2 rounded-xl border border-subject/20 bg-subject-soft/75 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
           <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-subject" aria-hidden="true" />
-          <div>
+          <div className="min-w-0 flex-1 [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden">
             <span className="font-semibold text-subject">速记要点：</span>
             <span dangerouslySetInnerHTML={{ __html: tipHtml }} />
           </div>
@@ -248,7 +267,7 @@ function DraggableCardStage({
               WebkitBackfaceVisibility: 'hidden',
             }}
             className={cn(
-              'col-start-1 row-start-1 flex min-h-[300px] flex-col justify-between rounded-3xl border-2 border-hairline bg-card p-6 shadow-[var(--shadow-sm)] sm:min-h-[330px] sm:p-8',
+              'col-start-1 row-start-1 flex min-h-[300px] min-w-0 flex-col justify-between rounded-3xl border-2 border-hairline bg-card p-6 shadow-[var(--shadow-sm)] sm:min-h-[330px] sm:p-8',
               'transition-colors duration-150 hover:border-strong',
             )}
           >
@@ -263,7 +282,7 @@ function DraggableCardStage({
               WebkitBackfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
             }}
-            className="col-start-1 row-start-1 flex min-h-[300px] flex-col justify-between rounded-3xl border-2 border-subject bg-card p-6 shadow-[var(--shadow-sm)] sm:min-h-[330px] sm:p-8"
+            className="col-start-1 row-start-1 flex min-h-[300px] min-w-0 flex-col justify-between rounded-3xl border-2 border-subject bg-card p-6 shadow-[var(--shadow-sm)] sm:min-h-[330px] sm:p-8"
           >
             {backFaceContent}
           </div>

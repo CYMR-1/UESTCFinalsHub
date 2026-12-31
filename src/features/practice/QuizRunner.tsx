@@ -11,7 +11,12 @@ import {
 } from 'lucide-react';
 import type { ModuleItem } from '@/types/subject';
 import { cn } from '@/lib/cn';
-import { escapeHtml, formatRichText, highlightInlineTokens } from '@/lib/math';
+import {
+  escapeHtml,
+  formatRichText,
+  highlightInlineTokens,
+  renderTexToHtml,
+} from '@/lib/math';
 import { DURATION_FAST, EASE_ENTER, SPRING_SNAPPY } from '@/lib/motion';
 import type { QuizSession } from './types';
 
@@ -27,6 +32,20 @@ interface QuizRunnerProps {
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+/**
+ * 渲染行内富文本：当整段内容本身为纯单条 $$...$$ 公式时保持行内显示，
+ * 避免 highlightInlineTokens 将其放大为居中的 .math-block 框。
+ */
+function renderInlineRichText(raw: string): string {
+  if (!raw) return '';
+  const safe = escapeHtml(raw);
+  const trimmed = safe.trim();
+  if (/^\$\$[\s\S]+?\$\$$/.test(trimmed) && (trimmed.match(/\$\$/g)?.length ?? 0) === 2) {
+    return renderTexToHtml(trimmed.slice(2, -2), false);
+  }
+  return highlightInlineTokens(safe);
+}
 
 /**
  * 判断当前是否处于输入框或弹窗激活态，防止快捷键误触发
@@ -91,13 +110,10 @@ export function QuizRunner({
 
   const progressRatio = total > 0 ? (idx + 1) / total : 0;
 
-  // 渲染当前题目富文本（KaTeX 公式、代码胶囊、十六进制与 NTFS 标记）
-  const stemHtml = useMemo(
-    () => (q ? highlightInlineTokens(escapeHtml(q.stem)) : ''),
-    [q],
-  );
+  // 渲染当前题目富文本（KaTeX 公式、代码胶囊、十六进制与 NTFS 标记；纯单公式保持行内排版）
+  const stemHtml = useMemo(() => (q ? renderInlineRichText(q.stem) : ''), [q]);
   const optionHtmls = useMemo(
-    () => (q ? q.options.map((opt) => highlightInlineTokens(escapeHtml(opt))) : []),
+    () => (q ? q.options.map((opt) => renderInlineRichText(opt)) : []),
     [q],
   );
   const explanationHtml = useMemo(
@@ -298,7 +314,7 @@ export function QuizRunner({
           </div>
 
           {/* 题干（支持本地 KaTeX 与代码胶囊） */}
-          <h3 className="text-base font-semibold leading-relaxed text-ink sm:text-lg">
+          <h3 className="min-w-0 text-base font-semibold leading-relaxed text-ink sm:text-lg [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden">
             <span className="tabular-nums mr-1.5 text-ink-muted">{idx + 1}.</span>
             <span dangerouslySetInnerHTML={{ __html: stemHtml }} />
           </h3>
@@ -376,7 +392,7 @@ export function QuizRunner({
                     {badgeLabel}
                   </span>
                   <span
-                    className="min-w-0 flex-1 text-sm leading-relaxed"
+                    className="min-w-0 flex-1 text-sm leading-relaxed [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden"
                     dangerouslySetInnerHTML={{ __html: optionHtmls[oi] }}
                   />
                 </motion.button>
@@ -412,15 +428,22 @@ export function QuizRunner({
                     ) : (
                       <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     )}
-                    <span>
-                      {isCorrect
-                        ? '回答正确！'
-                        : `回答错误，正确答案：${
-                            q.type === 'tf'
-                              ? q.options[q.answer]
-                              : (OPTION_LETTERS[q.answer] ?? String(q.answer + 1))
-                          }`}
-                    </span>
+                    {isCorrect ? (
+                      <span>回答正确！</span>
+                    ) : (
+                      <span className="min-w-0 [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden">
+                        回答错误，正确答案：
+                        {q.type === 'tf' ? (
+                          <span
+                            dangerouslySetInnerHTML={{
+                              __html: optionHtmls[q.answer] ?? renderInlineRichText(q.options[q.answer] ?? ''),
+                            }}
+                          />
+                        ) : (
+                          (OPTION_LETTERS[q.answer] ?? String(q.answer + 1))
+                        )}
+                      </span>
+                    )}
                   </div>
 
                   {/* 原地移出错题本 / 已移出确认状态 */}
@@ -447,7 +470,7 @@ export function QuizRunner({
                   )}
                 </div>
 
-                <div className="space-y-1 text-sm leading-relaxed text-ink-secondary">
+                <div className="min-w-0 space-y-1 text-sm leading-relaxed text-ink-secondary [&_.math-block]:my-2 [&_.math-block]:max-w-full [&_.math-block]:overflow-x-auto [&_.math-block]:overflow-y-hidden [&_.math-block]:px-3 [&_.math-block]:py-2 [&_.math-inline]:max-w-full [&_.math-inline]:overflow-x-auto [&_.math-inline]:overflow-y-hidden">
                   <div className="text-xs font-semibold text-ink">考点解析</div>
                   <div dangerouslySetInnerHTML={{ __html: explanationHtml }} />
                 </div>
