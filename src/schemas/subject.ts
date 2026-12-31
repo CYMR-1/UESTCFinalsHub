@@ -1,6 +1,56 @@
 import { z } from 'zod';
 import type { SubjectContentBundle } from '@/types/subject';
 
+/** 单项成绩构成条目 Schema */
+export const gradingItemSchema = z.object({
+  label: z.string().min(1),
+  weight: z.string().min(1),
+  note: z.string().min(1).optional(),
+});
+
+/** 课程成绩构成说明 Schema */
+export const subjectGradingSchema = z.object({
+  summary: z.string().min(1),
+  items: z.array(gradingItemSchema).min(1),
+  note: z.string().min(1).optional(),
+});
+
+/** 课程主题覆盖色 Schema */
+export const subjectThemeSchema = z.object({
+  accentLight: z.string().min(1),
+  accentSoftLight: z.string().min(1),
+  onAccentLight: z.string().min(1),
+  accentDark: z.string().min(1),
+  accentSoftDark: z.string().min(1),
+  onAccentDark: z.string().min(1),
+});
+
+/** 课程内容规模统计 Schema */
+export const subjectStatsSchema = z.object({
+  modules: z.number().int().nonnegative(),
+  knowledgePoints: z.number().int().nonnegative(),
+  questions: z.number().int().nonnegative(),
+  flashcards: z.number().int().nonnegative(),
+  labs: z.number().int().nonnegative(),
+});
+
+/** 课程注册元数据 Schema */
+export const subjectMetaSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  name: z.string().min(1),
+  shortName: z.string().min(1),
+  college: z.string().min(1),
+  term: z.string().min(1),
+  description: z.string().min(1),
+  status: z.enum(['active', 'coming-soon']),
+  icon: z.string().min(1),
+  theme: subjectThemeSchema,
+  stats: subjectStatsSchema,
+  grading: subjectGradingSchema,
+  tags: z.array(z.string().min(1)).optional(),
+});
+
 /** 知识点考查要求等级 Schema */
 export const knowledgeLevelSchema = z.enum([
   '理解',

@@ -25,18 +25,36 @@ export interface SubjectTheme {
   onAccentDark: string;
 }
 
+/** 单项成绩构成条目 */
+export interface GradingItem {
+  label: string;
+  weight: string;
+  note?: string;
+}
+
+/** 课程成绩构成说明 */
+export interface SubjectGrading {
+  summary: string;
+  items: GradingItem[];
+  note?: string;
+}
+
 /** 课程注册元数据 */
 export interface SubjectMeta {
   id: string;
   code: string;
   name: string;
   shortName: string;
+  /** 开课学院 */
+  college: string;
   term: string;
   description: string;
   status: SubjectStatus;
   icon: string;
   theme: SubjectTheme;
   stats: SubjectStats;
+  /** 课程成绩构成 */
+  grading: SubjectGrading;
   tags?: string[];
 }
 
