@@ -56,7 +56,7 @@ function TocListContent({
 
         return (
           <div key={mod.id} className="space-y-1">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline bg-card/95 px-2 py-1.5 text-[11px] font-bold text-ink-secondary backdrop-blur-xs">
+            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-hairline bg-card px-2 pb-1.5 pt-2.5 text-[11px] font-bold text-ink-secondary">
               <span className="truncate">{mod.short}</span>
               <span
                 className={cn(
@@ -81,7 +81,7 @@ function TocListContent({
                     onClick={() => onSelectKp(kp.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'relative flex w-full cursor-pointer items-start gap-2 rounded-r-md px-2.5 py-1.5 text-left text-xs transition-colors',
+                      'relative isolate z-0 flex w-full cursor-pointer items-start gap-2 rounded-r-md px-2.5 py-1.5 text-left text-xs transition-colors',
                       isActive
                         ? 'font-semibold text-subject'
                         : 'text-ink-secondary hover:bg-subtle hover:text-ink',
@@ -93,30 +93,30 @@ function TocListContent({
                         transition={
                           shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY
                         }
-                        className="absolute inset-0 rounded-r-md border-l-2 border-l-subject bg-subject-soft/85"
+                        className="absolute inset-0 z-0 rounded-r-md border-l-2 border-l-subject bg-subject-soft/85"
                         aria-hidden="true"
                       />
                     ) : (
                       <span
-                        className="absolute inset-y-0 left-0 w-0.5 bg-transparent"
+                        className="absolute inset-y-0 left-0 z-0 w-0.5 bg-transparent"
                         aria-hidden="true"
                       />
                     )}
 
                     <span
                       className={cn(
-                        'mono relative z-10 mt-0.5 shrink-0 text-[10.5px] tabular-nums',
+                        'mono relative z-[1] mt-0.5 shrink-0 text-[10.5px] tabular-nums',
                         mastered ? 'font-bold text-ok' : 'text-ink-muted',
                       )}
                     >
                       {String(idxNum).padStart(2, '0')}
                     </span>
-                    <span className="relative z-10 line-clamp-1 flex-1">
+                    <span className="relative z-[1] line-clamp-1 flex-1">
                       {kp.title}
                     </span>
                     {mastered ? (
                       <Check
-                        className="relative z-10 mt-0.5 h-3 w-3 shrink-0 text-ok"
+                        className="relative z-[1] mt-0.5 h-3 w-3 shrink-0 text-ok"
                         aria-label="已掌握"
                       />
                     ) : null}
@@ -171,7 +171,7 @@ export function DesktopTocRail({
           {badgeText}
         </span>
       </div>
-      <div className="max-h-[calc(100vh-10rem)] space-y-3 overflow-y-auto p-2.5">
+      <div className="max-h-[calc(100vh-10rem)] space-y-2 overflow-y-auto px-2.5 pb-2.5 pt-0">
         <TocListContent
           layoutPrefix={`learn-toc-desktop-${subjectId}`}
           modules={modules}
@@ -249,7 +249,7 @@ export function MobileTocDrawer({
                 ? { duration: 0.1 }
                 : { duration: 0.18, ease: EASE_ENTER }
             }
-            className="mt-2 max-h-80 space-y-2.5 overflow-y-auto rounded-lg border border-hairline bg-card p-3 shadow-[var(--shadow-sm)]"
+            className="mt-2 max-h-80 space-y-2 overflow-y-auto rounded-lg border border-hairline bg-card px-3 pb-3 pt-0 shadow-[var(--shadow-sm)]"
           >
             <TocListContent
               layoutPrefix={`learn-toc-mobile-${subjectId}`}
