@@ -6,8 +6,11 @@ import type {
   ModuleItem,
 } from '@/types/subject';
 import { SPRING_SNAPPY } from '@/lib/motion';
+import { handleTabListKeyDown } from '@/lib/tabKeyboard';
 import { cn } from '@/lib/cn';
 import { KNOWLEDGE_LEVELS } from './helpers';
+
+const SUMMARY_MODE_KEYS = ['kp', 'chapter'] as const;
 
 /** 知识精讲视图总结模式：按知识点逐页精讲 | 按章节总览精要 */
 export type LearnSummaryMode = 'kp' | 'chapter';
@@ -144,6 +147,15 @@ export function LearnFilters({
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  tabIndex={active ? 0 : -1}
+                  data-tab-key={tab.key}
+                  onKeyDown={(e) =>
+                    handleTabListKeyDown(e, {
+                      keys: SUMMARY_MODE_KEYS,
+                      current: tab.key,
+                      onSelect: onSummaryModeChange,
+                    })
+                  }
                   onClick={() => onSummaryModeChange(tab.key)}
                   className={cn(
                     'relative isolate inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors',

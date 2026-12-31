@@ -19,6 +19,7 @@ import type {
 } from '@/types/subject';
 import type { SubjectKpDemoDef } from '@/types/plugins';
 import { EASE_ENTER, SPRING_SNAPPY } from '@/lib/motion';
+import { handleTabListKeyDown } from '@/lib/tabKeyboard';
 import { cn } from '@/lib/cn';
 import { getLevelBadgeClass, KP29_JPEG_SEGMENT_MAP } from './helpers';
 import { RichText } from './RichText';
@@ -97,6 +98,11 @@ export function KnowledgeSheet({
 
   useEffect(() => {
     setConfirmFeedback('none');
+    // 切换考点时清除上一考点尚未触发的反馈复位定时器
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
   }, [kp.id]);
 
   useEffect(() => {
@@ -175,10 +181,18 @@ export function KnowledgeSheet({
     hasInteractiveDemo,
   ]);
 
+  const subTabKeys = useMemo(() => subTabs.map((t) => t.key), [subTabs]);
   const effectiveSubTab: KpSubTabKey = subTabs.some((t) => t.key === subTab)
     ? subTab
     : 'core';
   const showPane = (key: KpSubTabKey) => showAll || effectiveSubTab === key;
+  const handleSubTabSelect = useCallback(
+    (nextKey: KpSubTabKey) => {
+      if (showAll) onToggleShowAll();
+      onSubTabChange(nextKey);
+    },
+    [onSubTabChange, onToggleShowAll, showAll],
+  );
 
   // kp29 SVG 点击 → 联动切换 WinHex 标记段变体
   const handleDiagramNodeMatch = useCallback(
@@ -343,11 +357,19 @@ export function KnowledgeSheet({
                     key={t.key}
                     type="button"
                     role="tab"
+                    id={`kp-subtab-${subjectId}-${t.key}`}
                     aria-selected={active}
-                    onClick={() => {
-                      if (showAll) onToggleShowAll();
-                      onSubTabChange(t.key);
-                    }}
+                    aria-controls={`kp-subtab-panel-${subjectId}-${t.key}`}
+                    tabIndex={active ? 0 : -1}
+                    data-tab-key={t.key}
+                    onKeyDown={(e) =>
+                      handleTabListKeyDown(e, {
+                        keys: subTabKeys,
+                        current: t.key,
+                        onSelect: handleSubTabSelect,
+                      })
+                    }
+                    onClick={() => handleSubTabSelect(t.key)}
                     className={cn(
                       'relative inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors',
                       active
@@ -402,7 +424,12 @@ export function KnowledgeSheet({
           <div className="space-y-6 bg-canvas/55 px-5 py-6 sm:px-7">
             {/* 分栏 1：核心精讲 */}
             {showPane('core') ? (
-              <div className="space-y-5">
+              <div
+                id={`kp-subtab-panel-${subjectId}-core`}
+                role="tabpanel"
+                aria-labelledby={`kp-subtab-${subjectId}-core`}
+                className="space-y-5"
+              >
                 {sections.length > 0 ? (
                   <div className="divide-y divide-hairline rounded-lg border border-hairline bg-card px-5 sm:px-6">
                     {sections.map(([secTitle, secBody], idx) => (
@@ -469,7 +496,12 @@ export function KnowledgeSheet({
 
             {/* 分栏 2：流程动画与图示（kp29 额外内嵌 WinHex 卡） */}
             {hasFlowTab && showPane('flow') ? (
-              <div className="space-y-5">
+              <div
+                id={`kp-subtab-panel-${subjectId}-flow`}
+                role="tabpanel"
+                aria-labelledby={`kp-subtab-${subjectId}-flow`}
+                className="space-y-5"
+              >
                 {flowSvg ? (
                   <AnimatedFlowSvg
                     kpId={kp.id}
@@ -502,7 +534,12 @@ export function KnowledgeSheet({
 
             {/* 分栏 3：结构对照表与 WinHex */}
             {hasDataTab && showPane('data') ? (
-              <div className="space-y-5">
+              <div
+                id={`kp-subtab-panel-${subjectId}-data`}
+                role="tabpanel"
+                aria-labelledby={`kp-subtab-${subjectId}-data`}
+                className="space-y-5"
+              >
                 {tables.length > 0 ? <LectureTables tables={tables} /> : null}
                 {!hexInFlowPane && hexCard ? (
                   <WinHexInspector
@@ -517,7 +554,12 @@ export function KnowledgeSheet({
 
             {/* 分栏 4：交互沙盒与课件例题 */}
             {hasLabTab && showPane('lab') ? (
-              <div className="space-y-5">
+              <div
+                id={`kp-subtab-panel-${subjectId}-lab`}
+                role="tabpanel"
+                aria-labelledby={`kp-subtab-${subjectId}-lab`}
+                className="space-y-5"
+              >
                 {DemoComponent ? (
                   <div className="space-y-3 rounded-lg border border-subject/30 bg-card p-4 shadow-[var(--shadow-xs)] sm:p-5">
                     <div className="flex items-center gap-2 border-b border-hairline pb-2.5 text-sm font-bold text-subject">
