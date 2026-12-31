@@ -255,29 +255,6 @@ export function SubjectWorkbench() {
     };
   }, [meta, subjectId]);
 
-  // 解析 URL 深链接参数（?kp= / ?mode=&module= / ?lab=）
-  useEffect(() => {
-    const kp = searchParams.get('kp');
-    const mode = parsePracticeMode(searchParams.get('mode'));
-    const moduleId = searchParams.get('module') ?? undefined;
-    const lab = searchParams.get('lab');
-
-    if (kp) {
-      setTargetKpId(kp);
-    }
-    if (mode) {
-      nonceRef.current += 1;
-      setLaunchRequest({
-        mode,
-        moduleId,
-        nonce: nonceRef.current,
-      });
-    }
-    if (lab) {
-      setInitialLabId(lab);
-    }
-  }, [searchParams]);
-
   // 清除一次性 URL 参数的通用方法
   const clearQueryKeys = useCallback(
     (keys: string[]) => {
@@ -298,6 +275,38 @@ export function SubjectWorkbench() {
     },
     [setSearchParams],
   );
+
+  // 解析 URL 深链接参数（?kp= / ?mode=&module= / ?lab=）
+  useEffect(() => {
+    const kp = searchParams.get('kp');
+    const mode = parsePracticeMode(searchParams.get('mode'));
+    const moduleId = searchParams.get('module') ?? undefined;
+    const lab = searchParams.get('lab');
+
+    if (kp) {
+      setTargetKpId(kp);
+    }
+    if (mode) {
+      nonceRef.current += 1;
+      setLaunchRequest({
+        mode,
+        moduleId,
+        nonce: nonceRef.current,
+      });
+    }
+    if (lab) {
+      setInitialLabId(lab);
+      // ?lab= 属于一次性深链接参数，消费后从地址栏移除，避免刷新或返回时重复定位
+      clearQueryKeys(['lab']);
+    }
+  }, [searchParams, clearQueryKeys]);
+
+  // 离开演练台页签后清除残留的初始实验定位，避免下次返回时重复定位旧实验
+  useEffect(() => {
+    if (activeTab !== 'labs' && initialLabId !== null) {
+      setInitialLabId(null);
+    }
+  }, [activeTab, initialLabId]);
 
   const handleConsumeTargetKp = useCallback(() => {
     setTargetKpId(null);
@@ -364,10 +373,11 @@ export function SubjectWorkbench() {
     [switchTab],
   );
 
+  const resetProgress = progress.resetProgress;
   const handleConfirmReset = useCallback(async () => {
     setResetting(true);
     try {
-      await progress.resetProgress();
+      await resetProgress();
       setResetOpen(false);
       toast({
         tone: 'ok',
@@ -383,7 +393,7 @@ export function SubjectWorkbench() {
     } finally {
       setResetting(false);
     }
-  }, [meta?.name, progress, subjectId, toast]);
+  }, [meta?.name, resetProgress, subjectId, toast]);
 
   // 注入当前科目专属主题 CSS 变量
   const subjectVars = useMemo<CSSProperties>(() => {
@@ -399,6 +409,33 @@ export function SubjectWorkbench() {
         : meta.theme.onAccentLight,
     } as CSSProperties;
   }, [meta, resolvedTheme]);
+
+  // 同步科目主题变量到根元素，确保 Dialog / Dropdown 等 Portal 弹层也能继承当前科目主题
+  useEffect(() => {
+    if (!meta) return;
+    const root = document.documentElement;
+    const vars = [
+      '--subject-accent',
+      '--subject-accent-soft',
+      '--subject-on-accent',
+    ] as const;
+    const previous = new Map<string, string>();
+    const varRecord = subjectVars as Record<string, string | number | undefined>;
+    for (const key of vars) {
+      previous.set(key, root.style.getPropertyValue(key));
+      const value = varRecord[key];
+      if (typeof value === 'string' && value) {
+        root.style.setProperty(key, value);
+      }
+    }
+    return () => {
+      for (const key of vars) {
+        const prev = previous.get(key) ?? '';
+        if (prev) root.style.setProperty(key, prev);
+        else root.style.removeProperty(key);
+      }
+    };
+  }, [meta, subjectVars]);
 
   const totalKps = bundle?.knowledgePoints.length || meta?.stats.knowledgePoints || 0;
   const masteredCount = progress.masteredIds.length;

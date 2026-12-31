@@ -186,7 +186,7 @@ export function PortalHome() {
     null,
   );
   const highlightTimerRef = useRef<number | null>(null);
-  const scrollTimerRef = useRef<number | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
 
   const activeSubjects = useMemo(
     () => SUBJECT_REGISTRY.filter((s) => s.status === 'active'),
@@ -223,8 +223,8 @@ export function PortalHome() {
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
-      if (scrollTimerRef.current !== null) {
-        window.clearTimeout(scrollTimerRef.current);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
       }
     };
   }, []);
@@ -298,24 +298,38 @@ export function PortalHome() {
         setSelectedCollege(subject.college);
       }
 
-      if (scrollTimerRef.current !== null) {
-        window.clearTimeout(scrollTimerRef.current);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
       }
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
 
-      scrollTimerRef.current = window.setTimeout(() => {
+      // 等待学院筛选/展开完成重渲染后再定位：使用逐帧重试替代固定 40ms 定时，避免 DOM 尚未挂载时丢失滚动
+      let attempts = 0;
+      const tryScroll = () => {
         const el = document.getElementById(`portal-subject-${subject.id}`);
-        el?.scrollIntoView({
-          behavior: shouldReduceMotion ? 'auto' : 'smooth',
-          block: 'center',
-        });
-        setHighlightedSubjectId(subject.id);
-        highlightTimerRef.current = window.setTimeout(() => {
-          setHighlightedSubjectId(null);
-        }, 1800);
-      }, 40);
+        if (el) {
+          scrollRafRef.current = null;
+          el.scrollIntoView({
+            behavior: shouldReduceMotion ? 'auto' : 'smooth',
+            block: 'center',
+          });
+          setHighlightedSubjectId(subject.id);
+          highlightTimerRef.current = window.setTimeout(() => {
+            setHighlightedSubjectId(null);
+          }, 1800);
+          return;
+        }
+        if (attempts < 30) {
+          attempts += 1;
+          scrollRafRef.current = window.requestAnimationFrame(tryScroll);
+        } else {
+          scrollRafRef.current = null;
+        }
+      };
+      scrollRafRef.current = window.requestAnimationFrame(tryScroll);
     },
     [navigate, selectedCollege, shouldReduceMotion],
   );
@@ -800,7 +814,7 @@ export function PortalHome() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{
                             duration: DURATION_FAST + 0.05,
-                            delay: idx * 0.04,
+                            delay: shouldReduceMotion ? 0 : idx * 0.04,
                             ease: EASE_ENTER,
                           }}
                           style={getSubjectCssVars(subject, resolvedTheme)}
@@ -1013,7 +1027,7 @@ export function PortalHome() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{
                             duration: DURATION_FAST + 0.05,
-                            delay: idx * 0.04,
+                            delay: shouldReduceMotion ? 0 : idx * 0.04,
                             ease: EASE_ENTER,
                           }}
                           style={{
