@@ -11,6 +11,7 @@ import {
 import { exportBackup, importBackup, type ImportBackupResult } from '@/storage/backup';
 import { useAllSubjectsSummary } from '@/storage/progress';
 import { SPRING_SNAPPY } from '@/lib/motion';
+import { handleTabListKeyDown } from '@/lib/tabKeyboard';
 import { cn } from '@/lib/cn';
 import {
   Badge,
@@ -28,6 +29,8 @@ import { useToast } from '@/components/shell/Toast';
 type BackupTab = 'export' | 'import';
 type ExportScope = 'current' | 'all';
 type ImportMode = 'merge' | 'replace';
+
+const BACKUP_TAB_KEYS = ['export', 'import'] as const;
 
 export interface BackupDialogProps {
   open: boolean;
@@ -82,6 +85,7 @@ export function BackupDialog({
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   // 切换科目或重新打开弹窗时重置默认范围与历史状态
   useEffect(() => {
@@ -90,7 +94,23 @@ export function BackupDialog({
     setImportError(null);
     setImportResult(null);
     setCopied(false);
+    // 重新打开时清空上次粘贴/选择的导入内容，避免残留旧文本误导入
+    setImportText('');
+    setSelectedFileName(null);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
   }, [open, currentSubjectId]);
+
+  // 卸载时清理“已复制”状态复位定时器
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const effectiveScope: ExportScope = currentSubjectId ? exportScope : 'all';
 
@@ -143,7 +163,13 @@ export function BackupDialog({
       }
       await navigator.clipboard.writeText(json);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch (err) {
       toast({
         tone: 'warn',
@@ -231,7 +257,21 @@ export function BackupDialog({
                 key={item.id}
                 role="tab"
                 type="button"
+                id={`backup-tab-${item.id}`}
                 aria-selected={active}
+                aria-controls={`backup-panel-${item.id}`}
+                tabIndex={active ? 0 : -1}
+                data-tab-key={item.id}
+                onKeyDown={(e) =>
+                  handleTabListKeyDown(e, {
+                    keys: BACKUP_TAB_KEYS,
+                    current: item.id,
+                    onSelect: (next) => {
+                      setActiveTab(next);
+                      setImportError(null);
+                    },
+                  })
+                }
                 onClick={() => {
                   setActiveTab(item.id);
                   setImportError(null);
@@ -257,7 +297,12 @@ export function BackupDialog({
           })}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <div
+          id={`backup-panel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`backup-tab-${activeTab}`}
+          className="min-h-0 flex-1 overflow-y-auto px-6 py-5"
+        >
           {activeTab === 'export' ? (
             <div className="space-y-5">
               {currentSubjectId ? (

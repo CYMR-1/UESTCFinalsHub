@@ -118,8 +118,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         tone: input.tone ?? 'info',
       };
 
-      // 最多同时保留 4 条，避免堆叠遮挡正文
-      setItems((prev) => [...prev.slice(-3), entry]);
+      // 最多同时保留 4 条，避免堆叠遮挡正文；被挤出的条目同步清理其自动关闭定时器
+      setItems((prev) => {
+        const overflow = prev.length > 3 ? prev.slice(0, prev.length - 3) : [];
+        for (const dropped of overflow) {
+          const timer = timersRef.current.get(dropped.id);
+          if (timer !== undefined) {
+            window.clearTimeout(timer);
+            timersRef.current.delete(dropped.id);
+          }
+        }
+        return [...prev.slice(-3), entry];
+      });
 
       if (duration > 0) {
         const timer = window.setTimeout(() => {
