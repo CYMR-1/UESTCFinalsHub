@@ -69,6 +69,7 @@ public/          # pwa-icon.svg 等静态资源
 4. **Motion 约束**：禁止安装或导入 `framer-motion`，统一从 `motion/react` 导入；应用根部必须包裹 `<MotionConfig reducedMotion="user">`；SVG 变换必须作用于 `<g>` 并配合 `transform-box: fill-box; transform-origin: center`。
 5. **减少动效与静音**：所有循环流动线在 `prefers-reduced-motion: reduce` 下通过 `animation-play-state: paused` 暂停；全站交互全程静音、无任何音频反馈。
 6. **PWA 与离线可用**：静态构建必须通过 `base: process.env.VITE_BASE_PATH || './'` 保持相对路径兼容；字体/KaTeX/图标均随包本地化，不得依赖运行时外网 CDN。
+7. **数学公式渲染规范**：所有数学上下标、指数、希腊字母与表达式（如 `S_c`、`S_start`、`w_m`、`λ_max`、`e^ε`、`2^10`）必须使用本地 KaTeX（`$$...$$` / `<MathFormula />`）或 SVG `<tspan>` 上下标排版；严禁在正文、表格、题库、闪卡、演练台、沙盒、命令面板或 SVG 中裸露 ASCII 数学记法，并由 `npm run verify:content` 强制门禁校验。
 
 ---
 
