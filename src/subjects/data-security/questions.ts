@@ -157,7 +157,7 @@ export const QUESTIONS: PracticeQuestion[] = [
     "module": "m2",
     "type": "single",
     "isCalc": true,
-    "stem": "【AHP 一致性检验】某 3 阶正互反判断矩阵算得最大特征值 λ_max = 3.065（已知 n=3 时随机一致性指标 RI = 0.58），则其一致性比例 CR 约为多少？是否通过检验？",
+    "stem": "【AHP 一致性检验】某 3 阶正互反判断矩阵算得最大特征值 $$\\lambda_{\\max} = 3.065$$（已知 n=3 时随机一致性指标 RI = 0.58），则其一致性比例 CR 约为多少？是否通过检验？",
     "options": [
       "CI = 0.0325，CR ≈ 0.056 < 0.10，通过一致性检验",
       "CI = 0.065，CR ≈ 0.112 > 0.10，未通过一致性检验",
@@ -165,7 +165,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "CI = 0.0325，CR ≈ 0.056 < 0.10，但需 CR < 0.05 才算通过"
     ],
     "answer": 0,
-    "explanation": "CI = (λ_max - n) / (n - 1) = (3.065 - 3) / (3 - 1) = 0.0325；CR = CI / RI = 0.0325 / 0.58 ≈ 0.056 < 0.10，满足一致性要求。"
+    "explanation": "$$CI = \\frac{\\lambda_{\\max} - n}{n - 1} = \\frac{3.065 - 3}{3 - 1} = 0.0325$$；$$CR = CI / RI$$ = 0.0325 / 0.58 ≈ 0.056 < 0.10，满足一致性要求。"
   },
   {
     "id": "q12",
@@ -193,7 +193,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "错误"
     ],
     "answer": 0,
-    "explanation": "完全一致矩阵要求 a_ij = w_i / w_j（即 a13 应等于 a12 × a23 = 4）。a13 = 0.5 出现循环矛盾，会导致 λ_max 显著大于 n、CR > 0.10。"
+    "explanation": "完全一致矩阵要求 $$a_{ij} = w_i / w_j$$（即 a13 应等于 a12 × a23 = 4）。a13 = 0.5 出现循环矛盾，会导致 $$\\lambda_{\\max}$$ 显著大于 n、CR > 0.10。"
   },
   {
     "id": "q14",
@@ -353,12 +353,12 @@ export const QUESTIONS: PracticeQuestion[] = [
     "stem": "NTFS 分区 DBR 中的“每 MFT 记录簇数”字段若存放有符号负数 `-10`（0xF6），其表示单个 MFT 文件记录的大小为？",
     "options": [
       "10 个簇",
-      "2^10 = 1024 字节（1KB）",
-      "2^12 = 4096 字节（4KB）",
+      "$$2^{10} = 1024$$ 字节（1KB）",
+      "$$2^{12} = 4096$$ 字节（4KB）",
       "10 个扇区（5KB）"
     ],
     "answer": 1,
-    "explanation": "当簇大小大于 MFT 记录大小时，DBR 用负数 n 表示记录字节数 = 2^(-n)。-10 对应 2^10 = 1024 字节；同理索引记录指标 -12 对应 2^12 = 4096 字节。"
+    "explanation": "当簇大小大于 MFT 记录大小时，DBR 用负数 n 表示记录字节数 = $$2^{-n}$$。-10 对应 $$2^{10} = 1024$$ 字节；同理索引记录指标 -12 对应 $$2^{12} = 4096$$ 字节。"
   },
   {
     "id": "q25",
@@ -519,7 +519,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "差分隐私依赖严格限制攻击者的背景知识范围，若攻击者背景知识过强则定义失效"
     ],
     "answer": 3,
-    "explanation": "差分隐私最大的理论优势正是不依赖攻击者的背景知识假设——无论攻击者掌握多少外部背景知识，都无法以超过 e^ε 的概率比判断某人是否在数据集中。"
+    "explanation": "差分隐私最大的理论优势正是不依赖攻击者的背景知识假设——无论攻击者掌握多少外部背景知识，都无法以超过 $$e^{\\varepsilon}$$ 的概率比判断某人是否在数据集中。"
   },
   {
     "id": "q36",
@@ -528,13 +528,13 @@ export const QUESTIONS: PracticeQuestion[] = [
     "isCalc": true,
     "stem": "【t-相近 TVD 计算】已知整个医疗数据集的病种全局分布为（流感 90%，HIV 10%），某等价类 B 中病种分布为（流感 40%，HIV 60%）。若要求阈值 t = 0.2，则该等价类的总变差距离 TVD 与合规判断为？",
     "options": [
-      "TVD = 0.25 > 0.2，不满足 t-相近",
-      "TVD = 0.50 > 0.2，不满足 t-相近",
-      "TVD = 1.00 > 0.2，不满足 t-相近",
-      "TVD = 0.10 ≤ 0.2，满足 t-相近"
+      "$$\\mathrm{TVD} = 0.25$$ > 0.2，不满足 t-相近",
+      "$$\\mathrm{TVD} = 0.50$$ > 0.2，不满足 t-相近",
+      "$$\\mathrm{TVD} = 1.00$$ > 0.2，不满足 t-相近",
+      "$$\\mathrm{TVD} = 0.10$$ ≤ 0.2，满足 t-相近"
     ],
     "answer": 1,
-    "explanation": "TVD = 0.5 × (|0.90 - 0.40| + |0.10 - 0.60|) = 0.5 × (0.50 + 0.50) = 0.50 > 0.2，因此不满足 t-相近，存在严重的倾斜泄露风险。"
+    "explanation": "$$\\mathrm{TVD} = 0.5 \\times (|0.90 - 0.40| + |0.10 - 0.60|) = 0.5 \\times (0.50 + 0.50) = 0.50$$ > 0.2，因此不满足 t-相近，存在严重的倾斜泄露风险。"
   },
   {
     "id": "q37",
@@ -564,7 +564,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "Δf = 0.5，b = 1"
     ],
     "answer": 1,
-    "explanation": "计数查询（COUNT）增删一条记录结果最多变化 1，故全局灵敏度 Δf = 1；拉普拉斯噪声尺度 b = Δf / ε = 1 / 0.5 = 2。"
+    "explanation": "计数查询（COUNT）增删一条记录结果最多变化 1，故全局灵敏度 Δf = 1；拉普拉斯噪声尺度 $$b = \\Delta f / \\varepsilon$$ = 1 / 0.5 = 2。"
   },
   {
     "id": "q39",
@@ -579,7 +579,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "串行 1.0；并行 0.2"
     ],
     "answer": 0,
-    "explanation": "同一数据集适用串行组合性：ε_total = 0.2 + 0.3 + 0.5 = 1.0；互不相交子集适用并行组合性：ε_total = max(0.2, 0.3, 0.5) = 0.5。"
+    "explanation": "同一数据集适用串行组合性：$$\\varepsilon_{\\text{total}} = 0.2 + 0.3 + 0.5 = 1.0$$；互不相交子集适用并行组合性：$$\\varepsilon_{\\text{total}} = \\max(0.2, 0.3, 0.5) = 0.5$$。"
   },
   {
     "id": "q40",
@@ -661,7 +661,7 @@ export const QUESTIONS: PracticeQuestion[] = [
     "module": "m1",
     "type": "single",
     "isCalc": true,
-    "stem": "【DFD 攻击面计算】某业务系统 DFD 中存在 4 条明文敏感传输链路、2 个明文数据存储和 3 个处理过程，权重分别为 w_m=1、w_n=2、w_k=1。若对其中 2 条链路启用 TLS 加密并移除 1 个非必需数据存储，优化前后的攻击面估值 N 分别为？",
+    "stem": "【DFD 攻击面计算】某业务系统 DFD 中存在 4 条明文敏感传输链路、2 个明文数据存储和 3 个处理过程，权重分别为 $$w_m = 1$$、$$w_n = 2$$、$$w_k = 1$$。若对其中 2 条链路启用 TLS 加密并移除 1 个非必需数据存储，优化前后的攻击面估值 N 分别为？",
     "options": [
       "优化前 11，优化后 7",
       "优化前 11，优化后 9",
@@ -739,8 +739,8 @@ export const QUESTIONS: PracticeQuestion[] = [
     "stem": "在 AHP 层次分析法中，关于 Saaty 1–9 标度与正互反判断矩阵的性质，说法错误的是？",
     "options": [
       "标度 1 表示同等重要，3 略微重要，5 明显重要，7 强烈重要，9 极端重要",
-      "正互反矩阵满足 a_ij > 0、a_ij = 1 / a_ji，且主对角线元素恒为 a_ii = 1",
-      "正互反矩阵满足 Perron-Frobenius 定理，存在唯一最大正特征值 λ_max 与非负权重向量",
+      "正互反矩阵满足 $$a_{ij} > 0$$、$$a_{ij} = 1 / a_{ji}$$，且主对角线元素恒为 $$a_{ii} = 1$$",
+      "正互反矩阵满足 Perron-Frobenius 定理，存在唯一最大正特征值 $$\\lambda_{\\max}$$ 与非负权重向量",
       "判断矩阵的阶数 n 越大，随机一致性指标 RI 越小"
     ],
     "answer": 3,
@@ -751,7 +751,7 @@ export const QUESTIONS: PracticeQuestion[] = [
     "module": "m2",
     "type": "single",
     "isCalc": true,
-    "stem": "【AHP 一致性检验】某 4 阶判断矩阵算得最大特征值 λ_max = 4.16（已知 n=4 时 RI = 0.89），则其 CI 与 CR 分别为？",
+    "stem": "【AHP 一致性检验】某 4 阶判断矩阵算得最大特征值 $$\\lambda_{\\max} = 4.16$$（已知 n=4 时 RI = 0.89），则其 CI 与 CR 分别为？",
     "options": [
       "CI ≈ 0.0533，CR ≈ 0.0599 < 0.10（通过）",
       "CI = 0.0400，CR ≈ 0.0449 < 0.10（通过）",
@@ -766,7 +766,7 @@ export const QUESTIONS: PracticeQuestion[] = [
     "module": "m2",
     "type": "single",
     "isCalc": true,
-    "stem": "【AHP 几何平均法】某 3 阶判断矩阵第一行元素为 [1, 3, 9]，用几何平均法计算该行的几何均值 M_1 等于？",
+    "stem": "【AHP 几何平均法】某 3 阶判断矩阵第一行元素为 [1, 3, 9]，用几何平均法计算该行的几何均值 $$M_1$$ 等于？",
     "options": [
       "4.33",
       "3",
@@ -774,7 +774,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "27"
     ],
     "answer": 1,
-    "explanation": "几何平均法公式 M_i = (∏ a_ij)^(1/n)，故 M_1 = (1 × 3 × 9)^(1/3) = 27^(1/3) = 3。"
+    "explanation": "几何平均法公式 $$M_i = \\left(\\prod a_{ij}\\right)^{1/n}$$，故 $$M_1 = (1 \\times 3 \\times 9)^{1/3} = 27^{1/3} = 3$$。"
   },
   {
     "id": "q53",
@@ -1128,13 +1128,13 @@ export const QUESTIONS: PracticeQuestion[] = [
     "isCalc": true,
     "stem": "【t-相近三分类 TVD 计算】某医院全表病种分布 P = (流感 0.60, 肺炎 0.30, 哮喘 0.10)，某等价类分布 Q = (流感 0.50, 肺炎 0.35, 哮喘 0.15)。若要求 t = 0.08，则 TVD 与判定结果是？",
     "options": [
-      "TVD = 0.10 > 0.08，不满足 t-相近，需进一步泛化准标识符",
-      "TVD = 0.20 > 0.08，不满足 t-相近",
-      "TVD = 0.05 ≤ 0.08，满足 t-相近",
-      "TVD = 0.08 ≤ 0.08，刚好满足 t-相近"
+      "$$\\mathrm{TVD} = 0.10$$ > 0.08，不满足 t-相近，需进一步泛化准标识符",
+      "$$\\mathrm{TVD} = 0.20$$ > 0.08，不满足 t-相近",
+      "$$\\mathrm{TVD} = 0.05$$ ≤ 0.08，满足 t-相近",
+      "$$\\mathrm{TVD} = 0.08$$ ≤ 0.08，刚好满足 t-相近"
     ],
     "answer": 0,
-    "explanation": "TVD = 0.5 × (|0.60 - 0.50| + |0.30 - 0.35| + |0.10 - 0.15|) = 0.5 × (0.10 + 0.05 + 0.05) = 0.10 > 0.08，不满足 t-相近，应继续泛化准标识符扩大等价类。"
+    "explanation": "$$\\mathrm{TVD} = 0.5 \\times (|0.60 - 0.50| + |0.30 - 0.35| + |0.10 - 0.15|) = 0.5 \\times (0.10 + 0.05 + 0.05) = 0.10$$ > 0.08，不满足 t-相近，应继续泛化准标识符扩大等价类。"
   },
   {
     "id": "q77",
@@ -1164,7 +1164,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "Δf = 50，b = 25"
     ],
     "answer": 1,
-    "explanation": "增删 1 名成绩在 [0, 100] 的学生，SUM(score) 最大变化量为 100，故全局灵敏度 Δf = 100；拉普拉斯噪声尺度 b = Δf / ε = 100 / 2 = 50。"
+    "explanation": "增删 1 名成绩在 [0, 100] 的学生，SUM(score) 最大变化量为 100，故全局灵敏度 Δf = 100；拉普拉斯噪声尺度 $$b = \\Delta f / \\varepsilon$$ = 100 / 2 = 50。"
   },
   {
     "id": "q79",
@@ -1179,7 +1179,7 @@ export const QUESTIONS: PracticeQuestion[] = [
       "ε = 2.5"
     ],
     "answer": 1,
-    "explanation": "对同一个数据集连续执行多次查询适用串行组合性（Sequential Composition），总隐私预算累加：ε_total = 5 × 0.2 = 1.0。"
+    "explanation": "对同一个数据集连续执行多次查询适用串行组合性（Sequential Composition），总隐私预算累加：$$\\varepsilon_{\\text{total}} = 5 \\times 0.2 = 1.0$$。"
   },
   {
     "id": "q80",

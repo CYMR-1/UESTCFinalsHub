@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import katex from 'katex';
 import { validateSubjectBundle } from '../src/schemas/subject';
 import { getSubjectMeta } from '../src/subjects/registry';
 import { isHexVariantAnnotation } from '../src/types/subject';
@@ -93,6 +94,145 @@ function validateSvgColors(
     }
   }
   return { svgCount, tokenRefCount };
+}
+
+/** 合法的非数学下划线标识符白名单（SQL 列名/表名、文件名、NTFS 属性与时间戳字段） */
+const NON_MATH_UNDERSCORE_WHITELIST = new Set([
+  'course_summary',
+  'course_id',
+  'course_name',
+  'student_id',
+  'student_count',
+  'avg_score',
+  'register_date',
+  'dept_id',
+  'dept_name',
+  'total_score',
+  'order_amount',
+  'DSC_3101',
+  'DSC_3101.jpg',
+  'DSC_3101.JPG',
+  'FILE_NAME',
+  'STANDARD_INFORMATION',
+  'INDEX_ROOT',
+  'INDEX_ALLOCATION',
+  'LOGGED_UTILITY_STREAM',
+  'SECURITY_DESCRIPTOR',
+  'ATTRIBUTE_LIST',
+  'OBJECT_ID',
+  'VOLUME_NAME',
+  'EA_INFORMATION',
+  'REPARSE_POINT',
+  'FN_Mtime',
+  'FN_Etime',
+  'FN_Atime',
+  'FN_Ctime',
+  'SI_Mtime',
+  'SI_Etime',
+  'SI_Atime',
+  'SI_Ctime',
+]);
+
+/** 判断标识符是否属于白名单内的合法 SQL/NTFS/文件名 */
+function isWhitelistedIdentifier(raw: string): boolean {
+  const cleaned = raw.replace(/^\$/, '');
+  if (NON_MATH_UNDERSCORE_WHITELIST.has(cleaned)) return true;
+  if (/^FN_[CMEA](?:\/[CMEA])+$/i.test(cleaned)) return true;
+  if (/^SI_[CMEA](?:\/[CMEA])+$/i.test(cleaned)) return true;
+  return false;
+}
+
+/** 匹配完整裸露下划线标识符（含 FN_C/M/E/A、(Aw)_i）或指数记法（含 2^(-值)、e^ε） */
+const BARE_SUB_SUP_PATTERN =
+  /(?:[A-Za-z0-9\u0370-\u03FF$]+(?:_[A-Za-z0-9]+)+(?:\/[A-Za-z0-9]+)*|\)\s*_[A-Za-z0-9]+|[A-Za-z0-9\u0370-\u03FF)]+\^(?:\([^)]+\)|[A-Za-z0-9\u0370-\u03FF+\-−]+))/g;
+
+/**
+ * 扫描并校验全部文本字段中的 $$...$$（KaTeX 严格解析）与裸露数学上下标/指数
+ */
+function validateTextMath(
+  errors: string[],
+  scope: string,
+  value: unknown,
+  stats: { katexBlocks: number; bareMathHits: number },
+): void {
+  if (typeof value === 'string') {
+    // 1. 严格解析每一处 $$...$$ LaTeX 公式
+    for (const m of value.matchAll(/\$\$([\s\S]+?)\$\$/g)) {
+      const tex = m[1].trim();
+      stats.katexBlocks += 1;
+      if (!tex) {
+        errors.push(`[katex] ${scope} 存在空的 $$...$$ 公式块`);
+        continue;
+      }
+      try {
+        katex.renderToString(tex, { throwOnError: true, strict: 'ignore' });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push(`[katex] ${scope} 解析失败: $$${tex}$$ -> ${msg}`);
+      }
+    }
+
+    // 2. 剥离已渲染的 $$...$$ 后检查是否残留裸露 ASCII 数学记法（含反引号包裹的数学符号）
+    const outsideMath = value.replace(/\$\$([\s\S]+?)\$\$/g, ' ');
+    for (const m of outsideMath.matchAll(BARE_SUB_SUP_PATTERN)) {
+      const tok = m[0];
+      if (isWhitelistedIdentifier(tok)) continue;
+      stats.bareMathHits += 1;
+      errors.push(`[bare-math] ${scope} 检测到裸露上下标/指数: "${tok}"`);
+    }
+
+    // 3. 额外检查未包裹 $$ 的典型公式关键词（e^ε、Lap(、Pr[、TVD =、b = Δf）
+    const bareExprPattern =
+      /(?:Pr\[[^\]]*\]|Lap\([^)]*\)|TVD\s*=\s*\d|b\s*=\s*Δf\s*\/\s*ε|e\^ε)/g;
+    for (const m of outsideMath.matchAll(bareExprPattern)) {
+      stats.bareMathHits += 1;
+      errors.push(`[bare-math] ${scope} 检测到未用 $$ 包裹的数学公式: "${m[0]}"`);
+    }
+    return;
+  }
+
+  if (Array.isArray(value)) {
+    value.forEach((it, idx) => validateTextMath(errors, `${scope}[${idx}]`, it, stats));
+    return;
+  }
+
+  if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (k === 'svg') continue;
+      validateTextMath(errors, `${scope}.${k}`, v, stats);
+    }
+  }
+}
+
+/**
+ * 扫描全部 43 张 SVG 的 <text>/<tspan> 文本，拦截任何残留裸露数学上下标/指数
+ */
+function validateSvgTextMath(
+  errors: string[],
+  group: string,
+  diagrams: Record<string, { svg: string }>,
+): { checkedNodes: number; bareSvgHits: number } {
+  let checkedNodes = 0;
+  let bareSvgHits = 0;
+
+  for (const [kpId, item] of Object.entries(diagrams)) {
+    for (const tm of item.svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/gi)) {
+      checkedNodes += 1;
+      // 保留完整文本节点语义，剔除已转换的 <tspan> 标签后检查是否仍有原始 `_` 或 `^`
+      const plain = tm[1].replace(/<[^>]+>/g, '');
+      for (const m of plain.matchAll(BARE_SUB_SUP_PATTERN)) {
+        const tok = m[0];
+        if (isWhitelistedIdentifier(tok)) continue;
+        bareSvgHits += 1;
+        errors.push(`[svg-math] ${group}.${kpId} <text> 残留裸露数学记法: "${tok}"`);
+      }
+      if (/e\^ε/.test(plain)) {
+        bareSvgHits += 1;
+        errors.push(`[svg-math] ${group}.${kpId} <text> 残留裸露指数: "e^ε"`);
+      }
+    }
+  }
+  return { checkedNodes, bareSvgHits };
 }
 
 function main(): void {
@@ -235,6 +375,24 @@ function main(): void {
     );
   }
 
+  // 7. KaTeX 公式严格解析校验与裸露 ASCII 数学记法零残留门禁（含 SVG <text>/<tspan>）
+  const mathStats = { katexBlocks: 0, bareMathHits: 0 };
+  validateTextMath(errors, 'modules', dataSecurityBundle.modules, mathStats);
+  validateTextMath(errors, 'chapterRoadmap', dataSecurityBundle.chapterRoadmap, mathStats);
+  validateTextMath(errors, 'knowledgePoints', dataSecurityBundle.knowledgePoints, mathStats);
+  validateTextMath(errors, 'detailedLectures', dataSecurityBundle.detailedLectures, mathStats);
+  validateTextMath(errors, 'lectureTables', dataSecurityBundle.lectureTables, mathStats);
+  validateTextMath(errors, 'hexAnnotations', dataSecurityBundle.hexAnnotations, mathStats);
+  validateTextMath(errors, 'flowDiagrams', dataSecurityBundle.flowDiagrams, mathStats);
+  validateTextMath(errors, 'kpDiagrams', dataSecurityBundle.kpDiagrams, mathStats);
+  validateTextMath(errors, 'svgNodeDetails', dataSecurityBundle.svgNodeDetails, mathStats);
+  validateTextMath(errors, 'questions', dataSecurityBundle.questions, mathStats);
+  validateTextMath(errors, 'flashcards', dataSecurityBundle.flashcards, mathStats);
+
+  const flowMath = validateSvgTextMath(errors, 'flowDiagrams', dataSecurityBundle.flowDiagrams);
+  const diagMath = validateSvgTextMath(errors, 'kpDiagrams', dataSecurityBundle.kpDiagrams);
+  const totalBareMath = mathStats.bareMathHits + flowMath.bareSvgHits + diagMath.bareSvgHits;
+
   if (errors.length > 0) {
     console.error(`[verify:content] 校验失败，共 ${errors.length} 项错误：`);
     for (const err of errors) {
@@ -260,6 +418,10 @@ function main(): void {
         svgNodeDetails: Object.keys(dataSecurityBundle.svgNodeDetails).length,
         svgTokenRefs: totalTokenRefs,
         residualHexColors: 0,
+        katexBlocks: mathStats.katexBlocks,
+        katexErrors: 0,
+        svgTextNodesChecked: flowMath.checkedNodes + diagMath.checkedNodes,
+        residualBareMath: totalBareMath,
       },
       null,
       2,

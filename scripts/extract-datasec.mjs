@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import katex from 'katex';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -478,6 +479,339 @@ function tokenizeSvg(diagramKey, svg, validTokens, stats) {
 }
 
 /**
+ * 反引号内需脱壳转换为 KaTeX 的纯数学记法精确映射表
+ * （严禁把 SQL 查询、NTFS 元文件属性或 WinHex 十六进制地址转换掉）
+ */
+const BACKTICK_MATH_MAP = new Map([
+  ['2^n', '$$2^n$$'],
+  ['2^10 = 1024 B', '$$2^{10} = 1024\\text{ B}$$'],
+  ['S_start', '$$S_{\\text{start}}$$'],
+  ['S_c', '$$S_c$$'],
+  ['S_c = 8', '$$S_c = 8$$'],
+  ['S_bmp', '$$S_{\\text{bmp}}$$'],
+  [
+    'S_start + ($MFT起始簇号 × 每簇扇区数)',
+    '$$S_{\\text{start}} + (\\text{\\$MFT起始簇号} \\times \\text{每簇扇区数})$$',
+  ],
+  ['Δf = 1', '$$\\Delta f = 1$$'],
+  ['Lap(0, b)', '$$\\operatorname{Lap}(0, b)$$'],
+  ['b = Δf / ε', '$$b = \\Delta f / \\varepsilon$$'],
+  ['e^ε', '$$e^{\\varepsilon}$$'],
+  ['ε', '$$\\varepsilon$$'],
+  [
+    '记录大小 = 2^(-值) = 2^10 = 1,024 字节',
+    '$$\\text{记录大小} = 2^{-\\text{值}} = 2^{10} = 1{,}024\\text{ 字节}$$',
+  ],
+]);
+
+/**
+ * Stage A：文本字段双阶段数学公式规范化（仅处理 $$...$$ 与非 SQL/NTFS 代码胶囊之外的区域）
+ * 将反引号数学记法脱壳与裸露 ASCII 数学上下标/指数/公式统一转换为合法 $$...$$ LaTeX
+ */
+function normalizeTextMath(raw, stats) {
+  if (!raw || typeof raw !== 'string') return raw;
+
+  const mathProtected = [];
+  const codeProtected = [];
+
+  // 0. 保护已有的 $$...$$ 公式块，避免二次包裹
+  let out = raw.replace(/\$\$([\s\S]+?)\$\$/g, (full) => {
+    const idx = mathProtected.length;
+    mathProtected.push(full);
+    return `\uE010M${idx}\uE011`;
+  });
+
+  // 1. 反引号数学记法脱壳转为 $$...$$，其余反引号（SQL/NTFS/Hex/文件名）原样保护
+  out = out.replace(/`([^`\n]+)`/g, (full, inner) => {
+    const trimmed = inner.trim();
+    const mapped = BACKTICK_MATH_MAP.get(trimmed);
+    if (mapped) {
+      stats.backtickMathConverted += 1;
+      const idx = mathProtected.length;
+      mathProtected.push(mapped);
+      return `\uE010M${idx}\uE011`;
+    }
+    const idx = codeProtected.length;
+    codeProtected.push(full);
+    return `\uE010C${idx}\uE011`;
+  });
+
+  const pushMath = (tex) => {
+    stats.bareMathConverted += 1;
+    const idx = mathProtected.length;
+    mathProtected.push(`$$${tex}$$`);
+    return `\uE010M${idx}\uE011`;
+  };
+
+  // 2. 长复合公式优先替换，保持完整方程排版自然且避免被短规则拆碎
+  const compoundRules = [
+    // DFD 攻击面公式
+    [/N\s*=\s*w_m\s*[·*]\s*m\s*\+\s*w_n\s*[·*]\s*n\s*\+\s*w_k\s*[·*]\s*k/g, () => pushMath('N = w_m \\cdot m + w_n \\cdot n + w_k \\cdot k')],
+    [/w_m\s*=\s*1/g, () => pushMath('w_m = 1')],
+    [/w_n\s*=\s*2/g, () => pushMath('w_n = 2')],
+    [/w_k\s*=\s*1/g, () => pushMath('w_k = 1')],
+
+    // AHP 几何平均、一致性指标与层次总排序
+    [
+      /M_i\s*=\s*\(∏\s*a_ij\)\^\(1\/n\)/g,
+      () => pushMath('M_i = \\left(\\prod a_{ij}\\right)^{1/n}'),
+    ],
+    [
+      /M_1\s*=\s*\(1\s*×\s*3\s*×\s*9\)\^\(1\/3\)\s*=\s*27\^\(1\/3\)\s*=\s*3/g,
+      () => pushMath('M_1 = (1 \\times 3 \\times 9)^{1/3} = 27^{1/3} = 3'),
+    ],
+    [/w_i\s*=\s*M_i\s*\/\s*Σ\s*M_k/g, () => pushMath('w_i = M_i / \\sum M_k')],
+    [
+      /λ_max\s*=\s*\(1\/n\)\s*Σ\s*\[\(Aw\)_i\s*\/\s*w_i\]/g,
+      () => pushMath('\\lambda_{\\max} = \\frac{1}{n} \\sum \\frac{(Aw)_i}{w_i}'),
+    ],
+    [
+      /CI\s*=\s*\(λ_max\s*-\s*n\)\s*\/\s*\(n\s*-\s*1\)\s*=\s*\(3\.065\s*-\s*3\)\s*\/\s*\(3\s*-\s*1\)\s*=\s*0\.0325/g,
+      () => pushMath('CI = \\frac{\\lambda_{\\max} - n}{n - 1} = \\frac{3.065 - 3}{3 - 1} = 0.0325'),
+    ],
+    [
+      /CI\s*=\s*\(λ_max\s*-\s*n\)\s*\/\s*\(n\s*-\s*1\)/g,
+      () => pushMath('CI = \\frac{\\lambda_{\\max} - n}{n - 1}'),
+    ],
+    [/CR\s*=\s*CI\s*\/\s*RI/g, () => pushMath('CR = CI / RI')],
+    [/a_ji\s*=\s*1\s*\/\s*a_ij/g, () => pushMath('a_{ji} = 1 / a_{ij}')],
+    [/a_ij\s*=\s*1\s*\/\s*a_ji/g, () => pushMath('a_{ij} = 1 / a_{ji}')],
+    [/a_ij\s*=\s*w_i\s*\/\s*w_j/g, () => pushMath('a_{ij} = w_i / w_j')],
+    [/a_ij\s*>\s*0/g, () => pushMath('a_{ij} > 0')],
+    [/a_ii\s*=\s*1/g, () => pushMath('a_{ii} = 1')],
+    [/λ_max\s*=\s*3\.065/g, () => pushMath('\\lambda_{\\max} = 3.065')],
+    [/λ_max\s*=\s*4\.16/g, () => pushMath('\\lambda_{\\max} = 4.16')],
+
+    // 差分隐私不等式、拉普拉斯机制与组合性
+    [
+      /Pr\[M\(D1\)∈S\]\s*≤\s*e\^ε\s*·\s*Pr\[M\(D2\)∈S\]/g,
+      () => pushMath('\\Pr[M(D_1) \\in S] \\le e^{\\varepsilon} \\cdot \\Pr[M(D_2) \\in S]'),
+    ],
+    [
+      /Pr\[M\(D\)∈S\]\s*≤\s*e\^ε\s*·\s*Pr\[M\(D'\)∈S\]/g,
+      () => pushMath("\\Pr[M(D) \\in S] \\le e^{\\varepsilon} \\cdot \\Pr[M(D') \\in S]"),
+    ],
+    [
+      /M\(D\)\s*=\s*f\(D\)\s*\+\s*Lap\(b\)/g,
+      () => pushMath('M(D) = f(D) + \\operatorname{Lap}(b)'),
+    ],
+    [/b\s*=\s*Δf\s*\/\s*ε/g, () => pushMath('b = \\Delta f / \\varepsilon')],
+    [/Lap\(Δf\/ε\)/g, () => pushMath('\\operatorname{Lap}(\\Delta f / \\varepsilon)')],
+    [/Lap\(1\/ε\)/g, () => pushMath('\\operatorname{Lap}(1 / \\varepsilon)')],
+    [/Lap\(b\)/g, () => pushMath('\\operatorname{Lap}(b)')],
+    [/Lap\(2\)/g, () => pushMath('\\operatorname{Lap}(2)')],
+    [/ε_1,\s*ε_2,\s*\.\.\.,\s*ε_n/g, () => pushMath('\\varepsilon_1, \\varepsilon_2, \\ldots, \\varepsilon_n')],
+    [
+      /ε_total\s*=\s*0\.2\s*\+\s*0\.3\s*\+\s*0\.5\s*=\s*1\.0/g,
+      () => pushMath('\\varepsilon_{\\text{total}} = 0.2 + 0.3 + 0.5 = 1.0'),
+    ],
+    [
+      /ε_total\s*=\s*max\(0\.2,\s*0\.3,\s*0\.5\)\s*=\s*0\.5/g,
+      () => pushMath('\\varepsilon_{\\text{total}} = \\max(0.2, 0.3, 0.5) = 0.5'),
+    ],
+    [
+      /ε_total\s*=\s*5\s*×\s*0\.2\s*=\s*1\.0/g,
+      () => pushMath('\\varepsilon_{\\text{total}} = 5 \\times 0.2 = 1.0'),
+    ],
+    [/ε_total\s*=\s*Σ\s*ε_i/g, () => pushMath('\\varepsilon_{\\text{total}} = \\sum \\varepsilon_i')],
+    [/ε_total\s*=\s*max\(ε_i\)/g, () => pushMath('\\varepsilon_{\\text{total}} = \\max(\\varepsilon_i)')],
+    [/\(Σ\s*ε_i\)/g, () => pushMath('\\left(\\sum \\varepsilon_i\\right)')],
+    [/\(max\s*ε_i\)/g, () => pushMath('\\left(\\max \\varepsilon_i\\right)')],
+
+    // TVD 公式
+    [
+      /TVD\s*=\s*0\.5\s*×\s*Σ\s*\|P\(x\)\s*-\s*Q\(x\)\|/g,
+      () => pushMath('\\mathrm{TVD} = 0.5 \\times \\sum |P(x) - Q(x)|'),
+    ],
+    [
+      /TVD\s*=\s*0\.5\s*×\s*\(\|0\.90\s*-\s*0\.40\|\s*\+\s*\|0\.10\s*-\s*0\.60\|\)\s*=\s*0\.5\s*×\s*\(0\.50\s*\+\s*0\.50\)\s*=\s*0\.50/g,
+      () =>
+        pushMath(
+          '\\mathrm{TVD} = 0.5 \\times (|0.90 - 0.40| + |0.10 - 0.60|) = 0.5 \\times (0.50 + 0.50) = 0.50',
+        ),
+    ],
+    [
+      /TVD\s*=\s*0\.5×\(\|0\.9-0\.88\|\+\|0\.1-0\.12\|\)\s*=\s*0\.02/g,
+      () =>
+        pushMath(
+          '\\mathrm{TVD} = 0.5 \\times (|0.9 - 0.88| + |0.1 - 0.12|) = 0.02',
+        ),
+    ],
+    [
+      /TVD\s*=\s*0\.5×\(0\.5\+0\.5\)\s*=\s*0\.5/g,
+      () => pushMath('\\mathrm{TVD} = 0.5 \\times (0.5 + 0.5) = 0.5'),
+    ],
+    [
+      /TVD\s*=\s*0\.5\s*×\s*\(\|0\.60\s*-\s*0\.50\|\s*\+\s*\|0\.30\s*-\s*0\.35\|\s*\+\s*\|0\.10\s*-\s*0\.15\|\)\s*=\s*0\.5\s*×\s*\(0\.10\s*\+\s*0\.05\s*\+\s*0\.05\)\s*=\s*0\.10/g,
+      () =>
+        pushMath(
+          '\\mathrm{TVD} = 0.5 \\times (|0.60 - 0.50| + |0.30 - 0.35| + |0.10 - 0.15|) = 0.5 \\times (0.10 + 0.05 + 0.05) = 0.10',
+        ),
+    ],
+    [/TVD\s*=\s*(\d+(?:\.\d+)?)/g, (_, val) => pushMath(`\\mathrm{TVD} = ${val}`)],
+
+    // NTFS 簇与扇区公式
+    [
+      /S_start\s*\+\s*LCN\s*×\s*每簇扇区数/g,
+      () => pushMath('S_{\\text{start}} + \\text{LCN} \\times \\text{每簇扇区数}'),
+    ],
+    [/S_start\s*=\s*2048/g, () => pushMath('S_{\\text{start}} = 2048')],
+    [
+      /S_bmp\s*\+\s*⌊LCN\s*÷\s*4096⌋/g,
+      () => pushMath('S_{\\text{bmp}} + \\lfloor \\text{LCN} \\div 4096 \\rfloor'),
+    ],
+    [/2\^10\s*=\s*1024B/g, () => pushMath('2^{10} = 1024\\text{ B}')],
+    [/2\^12\s*=\s*4096B/g, () => pushMath('2^{12} = 4096\\text{ B}')],
+    [/2\^10\s*=\s*1024/g, () => pushMath('2^{10} = 1024')],
+    [/2\^12\s*=\s*4096/g, () => pushMath('2^{12} = 4096')],
+
+    // 单个裸露符号与指数
+    [/\bS_start\b/g, () => pushMath('S_{\\text{start}}')],
+    [/\bS_bmp\b/g, () => pushMath('S_{\\text{bmp}}')],
+    [/\bS_c\b/g, () => pushMath('S_c')],
+    [/\bw_m\b/g, () => pushMath('w_m')],
+    [/\bw_n\b/g, () => pushMath('w_n')],
+    [/\bw_k\b/g, () => pushMath('w_k')],
+    [/\bw_i\b/g, () => pushMath('w_i')],
+    [/\bw_j\b/g, () => pushMath('w_j')],
+    [/\bW_k\b/g, () => pushMath('W_k')],
+    [/\bM_1\b/g, () => pushMath('M_1')],
+    [/\bM_i\b/g, () => pushMath('M_i')],
+    [/\ba_ij\b/g, () => pushMath('a_{ij}')],
+    [/\ba_ji\b/g, () => pushMath('a_{ji}')],
+    [/\ba_ii\b/g, () => pushMath('a_{ii}')],
+    [/λ_max/g, () => pushMath('\\lambda_{\\max}')],
+    [/ε_total/g, () => pushMath('\\varepsilon_{\\text{total}}')],
+    [/ε_i/g, () => pushMath('\\varepsilon_i')],
+    [/e\^ε/g, () => pushMath('e^{\\varepsilon}')],
+    [/2\^\(-值\)/g, () => pushMath('2^{-\\text{值}}')],
+    [/2\^\(-n\)/g, () => pushMath('2^{-n}')],
+    [/2\^10/g, () => pushMath('2^{10}')],
+    [/2\^12/g, () => pushMath('2^{12}')],
+    [/2\^n/g, () => pushMath('2^n')],
+    [/10\^7/g, () => pushMath('10^7')],
+  ];
+
+  for (const [pattern, replacer] of compoundRules) {
+    out = out.replace(pattern, replacer);
+  }
+
+  // 3. 还原受保护的代码胶囊与数学公式
+  out = out.replace(/\uE010C(\d+)\uE011/g, (_, idx) => codeProtected[Number(idx)]);
+  out = out.replace(/\uE010M(\d+)\uE011/g, (_, idx) => mathProtected[Number(idx)]);
+  return out;
+}
+
+/**
+ * 递归规范化数据对象中的所有文本字段（跳过 svg 字段，由 Stage B 专门处理）
+ */
+function normalizeObjectMath(value, stats) {
+  if (typeof value === 'string') {
+    return normalizeTextMath(value, stats);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeObjectMath(item, stats));
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k === 'svg') {
+        out[k] = v;
+      } else {
+        out[k] = normalizeObjectMath(v, stats);
+      }
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Stage B：将 43 张 SVG 的 <text>/<tspan> 内部裸露数学上下标/指数替换为带基线恢复的 <tspan>
+ */
+const SVG_MATH_REPLACEMENTS = [
+  {
+    key: 'flow.kp22',
+    from: '再 ÷ 512 得 S_c (如 8)',
+    to: '再 ÷ 512 得 S<tspan dy="2.5" font-size="7.5">c</tspan><tspan dy="-2.5"> (如 8)</tspan>',
+  },
+  {
+    key: 'flow.kp22',
+    from: '相对扇区 ÷ S_c = MFT簇',
+    to: '相对扇区 ÷ S<tspan dy="2.5" font-size="7.5">c</tspan><tspan dy="-2.5"> = MFT簇</tspan>',
+  },
+  {
+    key: 'flow.kp43',
+    from: 'Pr[M(D1)=y] ≤ e^ε · Pr[M(D2)=y]',
+    to: 'Pr[M(D<tspan dy="2.5" font-size="7.5">1</tspan><tspan dy="-2.5">)=y] ≤ e</tspan><tspan dy="-3.5" font-size="7.5">ε</tspan><tspan dy="3.5"> · Pr[M(D</tspan><tspan dy="2.5" font-size="7.5">2</tspan><tspan dy="-2.5">)=y]</tspan>',
+  },
+  {
+    key: 'flow.kp43',
+    from: '真实查询 f(D2) = 99 (Δf=1)',
+    to: '真实查询 f(D<tspan dy="2.5" font-size="7.5">2</tspan><tspan dy="-2.5">) = 99 (Δf=1)</tspan>',
+  },
+  {
+    key: 'diag.kp11',
+    from: 'Mᵢ = (∏aᵢⱼ)^(1/n)，归一化得 Wᵢ',
+    to: 'Mᵢ = (∏aᵢⱼ)<tspan dy="-4" font-size="8.5">1/n</tspan><tspan dy="4">，归一化得 Wᵢ</tspan>',
+  },
+  {
+    key: 'diag.kp11',
+    from: 'λ_max = (1/n) ∑[(AW)ᵢ / Wᵢ]',
+    to: 'λ<tspan dy="2.5" font-size="8.5">max</tspan><tspan dy="-2.5"> = (1/n) ∑[(AW)ᵢ / Wᵢ]</tspan>',
+  },
+  {
+    key: 'diag.kp11',
+    from: 'CI=(λ_max-n)/(n-1)，CR=CI/RI &lt; 0.1 通过',
+    to: 'CI=(λ<tspan dy="2.5" font-size="8.5">max</tspan><tspan dy="-2.5">-n)/(n-1)，CR=CI/RI &lt; 0.1 通过</tspan>',
+  },
+];
+
+function normalizeSvgTextMath(diagramKey, svg, stats) {
+  let out = svg;
+  for (const rule of SVG_MATH_REPLACEMENTS) {
+    if (rule.key !== diagramKey) continue;
+    if (!out.includes(rule.from)) {
+      throw new Error(`SVG 数学排版规则未命中: ${diagramKey} -> ${rule.from}`);
+    }
+    out = out.replace(rule.from, rule.to);
+    stats.svgTspanReplaced += 1;
+  }
+  return out;
+}
+
+/**
+ * 递归校验导出内容中所有 $$...$$ 块均可通过 KaTeX 严格解析
+ */
+function assertAllKatexValid(scope, value, stats) {
+  if (typeof value === 'string') {
+    for (const m of value.matchAll(/\$\$([\s\S]+?)\$\$/g)) {
+      const tex = m[1].trim();
+      if (!tex) {
+        throw new Error(`空 KaTeX 公式块: ${scope}`);
+      }
+      try {
+        katex.renderToString(tex, { throwOnError: true, strict: 'ignore' });
+        stats.katexBlocks += 1;
+      } catch (err) {
+        throw new Error(`KaTeX 解析失败 (${scope}): $$${tex}$$ -> ${err.message}`);
+      }
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((it, i) => assertAllKatexValid(`${scope}[${i}]`, it, stats));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      if (k === 'svg') continue;
+      assertAllKatexValid(`${scope}.${k}`, v, stats);
+    }
+  }
+}
+
+/**
  * 格式化并写出 TypeScript 文件（统一 LF 换行）
  */
 function writeTsFile(filename, content) {
@@ -494,16 +828,30 @@ function main() {
   const validSvgTokens = loadValidSvgTokens();
 
   const modulesRaw = extractConst(html, 'MODULES');
-  const knowledgePoints = extractConst(html, 'KNOWLEDGE_POINTS');
-  const detailedLectures = extractConst(html, 'DETAILED_LECTURE');
-  const questions = extractConst(html, 'QUESTIONS');
-  const flashcards = extractConst(html, 'FLASHCARDS');
-  const lectureTables = extractConst(html, 'LECTURE_TABLES');
+  const knowledgePointsRaw = extractConst(html, 'KNOWLEDGE_POINTS');
+  const detailedLecturesRaw = extractConst(html, 'DETAILED_LECTURE');
+  const questionsRaw = extractConst(html, 'QUESTIONS');
+  const flashcardsRaw = extractConst(html, 'FLASHCARDS');
+  const lectureTablesRaw = extractConst(html, 'LECTURE_TABLES');
   const hexAnnotations = extractConst(html, 'HEX_ANNOTATIONS');
   const flowSvgsRaw = extractConst(html, 'ANIMATED_FLOW_SVGS');
   const kpDiagramsRaw = extractConst(html, 'KP_DIAGRAMS');
   const chapterRoadmap = extractConst(html, 'CHAPTER_ROADMAP');
-  const svgNodeDetails = extractConst(html, 'SVG_NODE_DETAILS');
+  const svgNodeDetailsRaw = extractConst(html, 'SVG_NODE_DETAILS');
+
+  // Stage A：全量文本字段数学公式规范化
+  const mathStats = {
+    backtickMathConverted: 0,
+    bareMathConverted: 0,
+    svgTspanReplaced: 0,
+    katexBlocks: 0,
+  };
+  const knowledgePoints = normalizeObjectMath(knowledgePointsRaw, mathStats);
+  const detailedLectures = normalizeObjectMath(detailedLecturesRaw, mathStats);
+  const lectureTables = normalizeObjectMath(lectureTablesRaw, mathStats);
+  const questions = normalizeObjectMath(questionsRaw, mathStats);
+  const flashcards = normalizeObjectMath(flashcardsRaw, mathStats);
+  const svgNodeDetails = normalizeObjectMath(svgNodeDetailsRaw, mathStats);
 
   // 校验 kp18c / kp18d 关键变体结构
   const kp18c = hexAnnotations.kp18c;
@@ -539,23 +887,41 @@ function main() {
   const tokenizeGroup = (prefix, map) => {
     const out = {};
     for (const [key, item] of Object.entries(map)) {
-      const tokenized = tokenizeSvg(`${prefix}.${key}`, item.svg, validSvgTokens, svgStats);
+      const diagramKey = `${prefix}.${key}`;
+      const tokenized = tokenizeSvg(diagramKey, item.svg, validSvgTokens, svgStats);
       const residual = tokenized.match(/#[0-9a-fA-F]{3,8}\b/g);
       if (residual) {
         svgStats.residualHex += residual.length;
-        throw new Error(`${prefix}.${key} 仍存在残留硬编码 hex: ${residual.join(', ')}`);
+        throw new Error(`${diagramKey} 仍存在残留硬编码 hex: ${residual.join(', ')}`);
       }
       if (/rgba?\(/i.test(tokenized)) {
-        throw new Error(`${prefix}.${key} 仍存在残留 rgb/rgba 颜色`);
+        throw new Error(`${diagramKey} 仍存在残留 rgb/rgba 颜色`);
       }
+      // Stage B：SVG <text>/<tspan> 数学上下标排版规范化
+      const mathNormalizedSvg = normalizeSvgTextMath(diagramKey, tokenized, mathStats);
       svgStats.diagrams += 1;
-      out[key] = { ...item, svg: tokenized };
+      out[key] = {
+        ...item,
+        title: normalizeTextMath(item.title, mathStats),
+        note: normalizeTextMath(item.note, mathStats),
+        svg: mathNormalizedSvg,
+      };
     }
     return out;
   };
 
   const animatedFlowSvgs = tokenizeGroup('flow', flowSvgsRaw);
   const kpDiagrams = tokenizeGroup('diag', kpDiagramsRaw);
+
+  // 生成前强制 KaTeX 严格解析自检
+  assertAllKatexValid('knowledgePoints', knowledgePoints, mathStats);
+  assertAllKatexValid('detailedLectures', detailedLectures, mathStats);
+  assertAllKatexValid('lectureTables', lectureTables, mathStats);
+  assertAllKatexValid('questions', questions, mathStats);
+  assertAllKatexValid('flashcards', flashcards, mathStats);
+  assertAllKatexValid('animatedFlowSvgs', animatedFlowSvgs, mathStats);
+  assertAllKatexValid('kpDiagrams', kpDiagrams, mathStats);
+  assertAllKatexValid('svgNodeDetails', svgNodeDetails, mathStats);
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -745,6 +1111,7 @@ export type { DataSecurityModuleItem } from './modules';
         kpDiagrams: Object.keys(kpDiagrams).length,
         svgNodeDetails: Object.keys(svgNodeDetails).length,
         svgStats,
+        mathStats,
       },
       null,
       2,

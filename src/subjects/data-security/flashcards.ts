@@ -17,7 +17,7 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     "module": "m1",
     "q": "DFD 攻击面计算公式与 4 种缩减方法？",
-    "a": "公式：N = w_m·m + w_n·n + w_k·k\n4种方法：\n1. Make useless（加密/匿名消除明文）\n2. Combine（合并存储/进程）\n3. Deny access（离线/硬件隔离）\n4. Remove（直接删除非必需组件）",
+    "a": "公式：$$N = w_m \\cdot m + w_n \\cdot n + w_k \\cdot k$$\n4种方法：\n1. Make useless（加密/匿名消除明文）\n2. Combine（合并存储/进程）\n3. Deny access（离线/硬件隔离）\n4. Remove（直接删除非必需组件）",
     "tip": "合并减少攻击面数量，但增大单点泄露影响"
   },
   {
@@ -29,7 +29,7 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     "module": "m2",
     "q": "AHP 一致性检验公式与常用 RI 值？",
-    "a": "CI = (λ_max - n) / (n - 1)\nCR = CI / RI，要求 CR < 0.10\n常用 RI：n=3→0.58，n=4→0.89，n=5→1.12，n=6→1.24",
+    "a": "$$CI = \\frac{\\lambda_{\\max} - n}{n - 1}$$\n$$CR = CI / RI$$，要求 CR < 0.10\n常用 RI：n=3→0.58，n=4→0.89，n=5→1.12，n=6→1.24",
     "tip": "几何平均法：每行求 n 次方根再归一化"
   },
   {
@@ -108,7 +108,7 @@ export const FLASHCARDS: FlashcardItem[] = [
     "module": "m6",
     "q": "PPDP 隐私模型演进与各自短板？",
     "a": "• k-匿名：防记录链接 → 短板：不约束 SA，怕同质性/背景知识攻击\n• l-多样化：防同质性 → 短板：怕倾斜攻击与相似性攻击\n• t-相近：约束分布 TVD≤t → 短板：粒度与可用性损失\n• 差分隐私：数学框架 → 不依赖背景知识假设",
-    "tip": "TVD = 0.5 × Σ |P(x) - Q(x)|"
+    "tip": "$$\\mathrm{TVD} = 0.5 \\times \\sum |P(x) - Q(x)|$$"
   },
   {
     "module": "m6",
@@ -119,7 +119,7 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     "module": "m6",
     "q": "差分隐私拉普拉斯尺度 b 与串行/并行组合性？",
-    "a": "• 噪声尺度：b = Δf / ε（COUNT 查询 Δf = 1）\n• ε 越小 ⇒ b 越大 ⇒ 噪声越宽 ⇒ 隐私越强\n• 串行组合（同一数据集）：ε_total = Σ ε_i\n• 并行组合（不相交子集）：ε_total = max(ε_i)",
+    "a": "• 噪声尺度：$$b = \\Delta f / \\varepsilon$$（COUNT 查询 Δf = 1）\n• ε 越小 ⇒ b 越大 ⇒ 噪声越宽 ⇒ 隐私越强\n• 串行组合（同一数据集）：$$\\varepsilon_{\\text{total}} = \\sum \\varepsilon_i$$\n• 并行组合（不相交子集）：$$\\varepsilon_{\\text{total}} = \\max(\\varepsilon_i)$$",
     "tip": "后处理不变性：不碰原数据的后续变换不损失隐私"
   }
 ];
