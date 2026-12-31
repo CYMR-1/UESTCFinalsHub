@@ -1,6 +1,14 @@
 import type { SubjectPluginBundle, SubjectPluginLoader } from '@/types/plugins';
 
-const pluginLoaders = new Map<string, SubjectPluginLoader>();
+const pluginLoaders = new Map<string, SubjectPluginLoader>([
+  [
+    'data-security',
+    () =>
+      import('../subjects/data-security/plugins/register').then(
+        (m) => m.dataSecurityPlugins,
+      ),
+  ],
+]);
 const pluginCache = new Map<string, SubjectPluginBundle>();
 const pluginPending = new Map<string, Promise<SubjectPluginBundle | null>>();
 

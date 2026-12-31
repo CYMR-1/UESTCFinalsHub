@@ -6,9 +6,14 @@ export type SubjectBundleLoader = () => Promise<SubjectContentBundle>;
 
 /**
  * 动态加载映射表
- * 后续 Wave 在此挂载 `data-security: () => import('./data-security')` 等课程懒加载入口。
+ * 各课程均通过动态 import() 按需分包加载，禁止在入口处静态全量打包所有课程内容。
  */
-const subjectLoaders = new Map<string, SubjectBundleLoader>();
+const subjectLoaders = new Map<string, SubjectBundleLoader>([
+  [
+    'data-security',
+    () => import('./data-security/index').then((m) => m.dataSecurityBundle),
+  ],
+]);
 const bundleCache = new Map<string, SubjectContentBundle>();
 const inflightLoads = new Map<string, Promise<SubjectContentBundle | null>>();
 
