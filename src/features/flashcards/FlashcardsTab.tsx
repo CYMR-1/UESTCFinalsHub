@@ -4,18 +4,21 @@ import { ChevronLeft, ChevronRight, Layers, RotateCcw, Shuffle } from 'lucide-re
 import type { ModuleItem } from '@/types/subject';
 import { cn } from '@/lib/cn';
 import { SPRING_SNAPPY } from '@/lib/motion';
+import { handleTabListKeyDown } from '@/lib/tabKeyboard';
 import { FlashcardDeck } from './FlashcardDeck';
 import type { DeckCard, FlashcardsTabProps } from './types';
 
 export type { FlashcardsTabProps } from './types';
 
-/** 判断是否应忽略全局快捷键（输入框或弹窗打开时） */
+/** 判断是否应忽略全局快捷键（输入框、页签列表导航或弹窗打开时） */
 function shouldIgnoreKeyEvent(target: EventTarget | null): boolean {
   if (document.querySelector('[role="dialog"]')) return true;
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName.toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
-  return target.isContentEditable;
+  if (target.isContentEditable) return true;
+  // 页签列表内的方向键交由页签自身导航，不被全局切卡快捷键抢占
+  return Boolean(target.closest('[role="tablist"], [role="tab"]'));
 }
 
 /** 生成打乱后的卡片顺序（长度 ≥ 2 时确保与原顺序不同） */
@@ -205,6 +208,10 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
     ],
     [allCards.length, bundle.modules, moduleCounts],
   );
+  const filterOptionKeys = useMemo(
+    () => filterOptions.map((opt) => opt.id),
+    [filterOptions],
+  );
 
   return (
     <section aria-label="记忆闪卡" className="space-y-5">
@@ -223,6 +230,15 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
                 type="button"
                 role="tab"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                data-tab-key={opt.id}
+                onKeyDown={(e) =>
+                  handleTabListKeyDown(e, {
+                    keys: filterOptionKeys,
+                    current: opt.id,
+                    onSelect: handleSelectModule,
+                  })
+                }
                 onClick={() => handleSelectModule(opt.id)}
                 className={cn(
                   'relative inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap',

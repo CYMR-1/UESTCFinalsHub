@@ -122,7 +122,11 @@ function DraggableCardStage({
   };
 
   const handleActivate = () => {
-    if (didDragRef.current) return;
+    if (didDragRef.current) {
+      // 拖动结束后紧随的 click 仅被吞掉一次，随后立即复位避免影响下一次正常点击
+      didDragRef.current = false;
+      return;
+    }
     onToggleFlip();
   };
 
