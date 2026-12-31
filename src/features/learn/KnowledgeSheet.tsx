@@ -2,8 +2,6 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
-  ArrowLeft,
-  ArrowRight,
   Binary,
   Check,
   CheckCircle2,
@@ -51,9 +49,6 @@ interface KnowledgeSheetProps {
   onToggleMastered: (kpId: string) => void;
   onStartModulePractice: (moduleId: string) => void;
   onOpenDiagramZoom: () => void;
-  prevKp: KnowledgePoint | null;
-  nextKp: KnowledgePoint | null;
-  onNavigateKp: (kpId: string) => void;
 }
 
 const sheetVariants = {
@@ -73,7 +68,7 @@ const sheetVariants = {
  * - AnimatePresence 方向感知翻页（仅 transform / opacity）
  * - 内部聚焦分栏含 layoutId 弹簧活动标签与单页全览切换
  * - 保留 kp29 特殊排布（WinHex 置于图示分栏内并与 SVG 标记段点击联动）
- * - 底部确认反馈动效、本专题刷题按钮与上/下一考点导航卡
+ * - 底部保留原地确认掌握反馈与本专题刷题入口（上下考点切换统一使用顶部栏）
  */
 export function KnowledgeSheet({
   subjectId,
@@ -95,9 +90,6 @@ export function KnowledgeSheet({
   onToggleMastered,
   onStartModulePractice,
   onOpenDiagramZoom,
-  prevKp,
-  nextKp,
-  onNavigateKp,
 }: KnowledgeSheetProps) {
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [confirmFeedback, setConfirmFeedback] = useState<'none' | 'done' | 'undone'>('none');
@@ -369,7 +361,7 @@ export function KnowledgeSheet({
                         transition={
                           shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY
                         }
-                        className="absolute inset-0 rounded-[5px] bg-subject"
+                        className="pointer-events-none absolute inset-0 rounded-[5px] bg-subject"
                         aria-hidden="true"
                       />
                     ) : null}
@@ -611,59 +603,6 @@ export function KnowledgeSheet({
             </div>
           </div>
         </article>
-
-        {/* 上一考点 / 下一考点导航卡 */}
-        <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-          {prevKp ? (
-            <button
-              type="button"
-              onClick={() => onNavigateKp(prevKp.id)}
-              className="group cursor-pointer rounded-lg border border-hairline bg-card px-4 py-3.5 text-left transition-colors hover:border-subject"
-            >
-              <div className="mb-1 flex items-center gap-1 text-[11px] text-ink-muted">
-                <ArrowLeft
-                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
-                  aria-hidden="true"
-                />
-                <span>上一考点</span>
-              </div>
-              <div className="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-subject">
-                <RichText
-                  content={prevKp.title}
-                  mode="inline"
-                  className="learn-inherit-math"
-                />
-              </div>
-            </button>
-          ) : (
-            <div className="hidden sm:block" />
-          )}
-
-          {nextKp ? (
-            <button
-              type="button"
-              onClick={() => onNavigateKp(nextKp.id)}
-              className="group cursor-pointer rounded-lg border border-hairline bg-card px-4 py-3.5 text-right transition-colors hover:border-subject"
-            >
-              <div className="mb-1 flex items-center justify-end gap-1 text-[11px] text-ink-muted">
-                <span>下一考点</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-subject">
-                <RichText
-                  content={nextKp.title}
-                  mode="inline"
-                  className="learn-inherit-math"
-                />
-              </div>
-            </button>
-          ) : (
-            <div className="hidden sm:block" />
-          )}
-        </div>
       </motion.div>
     </AnimatePresence>
   );

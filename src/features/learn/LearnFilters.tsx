@@ -1,13 +1,22 @@
-import { Filter, Search, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { FileText, Filter, Layers, Search, X } from 'lucide-react';
 import type {
   KnowledgeLevel,
   KnowledgePoint,
   ModuleItem,
 } from '@/types/subject';
+import { SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/cn';
 import { KNOWLEDGE_LEVELS } from './helpers';
 
+/** 知识精讲视图总结模式：按知识点逐页精讲 | 按章节总览精要 */
+export type LearnSummaryMode = 'kp' | 'chapter';
+
 interface LearnFiltersProps {
+  subjectId: string;
+  hasHexAnnotations: boolean;
+  summaryMode: LearnSummaryMode;
+  onSummaryModeChange: (mode: LearnSummaryMode) => void;
   totalKnowledgeCount: number;
   totalDiagramCount: number;
   masteredCount: number;
@@ -25,10 +34,26 @@ interface LearnFiltersProps {
   onToggleUnmastered: () => void;
 }
 
+/** 按科目定制检索框提示词，避免非数据安全科目出现串科关键词 */
+const SUBJECT_SEARCH_PLACEHOLDERS: Record<string, string> = {
+  'data-security':
+    '搜索考点、字节偏移或关键词，如 30H、Data Run、55AA、SOF0、AHP、拉普拉斯...',
+  'netsec-attack':
+    '搜索考点或攻防关键词，如 SYN Flood、缓冲区溢出、SQL注入、XSS、ARP、Nmap...',
+  'network-programming':
+    '搜索考点或 API 关键词，如 socket、epoll、select、三次握手、TIME_WAIT、并发服务器...',
+  'xi-thought':
+    '搜索考点或理论关键词，如 十个明确、中国式现代化、新质生产力、高质量发展、两个结合...',
+};
+
 /**
  * Swiss 建筑感标题条 + 实时 KPI + 精密检索与多维筛选栏
  */
 export function LearnFilters({
+  subjectId,
+  hasHexAnnotations,
+  summaryMode,
+  onSummaryModeChange,
   totalKnowledgeCount,
   totalDiagramCount,
   masteredCount,
@@ -44,16 +69,20 @@ export function LearnFilters({
   onlyUnmastered,
   onToggleUnmastered,
 }: LearnFiltersProps) {
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const hasNonModFilter =
     selectedLevels.size > 0 || onlyUnmastered || query.trim() !== '';
   const allModulesActive = selectedModules.size === 0;
   const allLevelsActive = selectedLevels.size === 0;
+  const searchPlaceholder =
+    SUBJECT_SEARCH_PLACEHOLDERS[subjectId] ??
+    '搜索考点标题、核心概念、公式或易错关键词...';
 
   return (
     <div className="space-y-5">
       {/* Swiss 建筑感标题条与实时 KPI */}
       <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-end">
-        <div className="max-w-4xl space-y-1.5">
+        <div className="max-w-5xl space-y-1.5">
           <h2 className="font-serif-title text-2xl font-bold leading-snug tracking-tight text-ink sm:text-[28px]">
             课程知识体系与考纲详解
           </h2>
@@ -70,7 +99,9 @@ export function LearnFilters({
             <span className="mono font-semibold text-ink tabular-nums">
               {totalDiagramCount}
             </span>{' '}
-            张可交互原理图示，支持关键词检索、WinHex 逐字节拆解与查漏补缺。
+            张可交互原理图示，支持关键词检索、
+            {hasHexAnnotations ? 'WinHex 逐字节拆解' : '结构对照表'}
+            与查漏补缺。
           </p>
         </div>
 
@@ -90,8 +121,59 @@ export function LearnFilters({
         </div>
       </div>
 
-      {/* 搜索、6 级考核标签多选、专题多选与只看未掌握开关 */}
+      {/* 搜索、总结模式切换、6 级考核标签多选、专题多选与只看未掌握开关 */}
       <div className="space-y-3 rounded-lg border border-hairline bg-card p-4 shadow-[var(--shadow-xs)]">
+        {/* 总结视图分段切换器（按知识点总结 | 按章节总结） */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline pb-3">
+          <div
+            role="tablist"
+            aria-label="知识总结视图模式"
+            className="inline-flex rounded-lg border border-hairline bg-subtle p-1"
+          >
+            {(
+              [
+                { key: 'kp', label: '按知识点总结', icon: FileText },
+                { key: 'chapter', label: '按章节总结', icon: Layers },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const active = summaryMode === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onSummaryModeChange(tab.key)}
+                  className={cn(
+                    'relative isolate inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors',
+                    active
+                      ? 'text-[var(--subject-on-accent)]'
+                      : 'text-ink-secondary hover:text-ink',
+                  )}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId={`learn-summary-mode-${subjectId}`}
+                      transition={shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-md bg-subject shadow-[var(--shadow-xs)]"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="text-xs text-ink-muted">
+            {summaryMode === 'kp'
+              ? '逐页聚焦单考点深度精讲、图示与交互演练'
+              : '按章节通览全章考纲主线、精要速记卡、对照表与原理图解'}
+          </p>
+        </div>
+
         <div className="flex flex-col gap-3 lg:flex-row">
           <div className="relative flex-1">
             <Search
@@ -102,7 +184,7 @@ export function LearnFilters({
               type="text"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="搜索考点、字节偏移或关键词，如 30H、Data Run、55AA、SOF0、AHP、拉普拉斯..."
+              placeholder={searchPlaceholder}
               aria-label="搜索考点关键词"
               className="w-full rounded-md border border-hairline bg-subtle py-2 pl-10 pr-9 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-subject focus:bg-card focus:outline-none"
             />

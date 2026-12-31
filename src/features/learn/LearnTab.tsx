@@ -17,9 +17,10 @@ import {
   KP29_JPEG_SEGMENT_MAP,
   type LearnTabProps,
 } from './helpers';
-import { LearnFilters } from './LearnFilters';
+import { LearnFilters, type LearnSummaryMode } from './LearnFilters';
 import { DesktopTocRail, MobileTocDrawer } from './TocRail';
 import { KnowledgeSheet, type KpSubTabKey } from './KnowledgeSheet';
+import { ChapterSummaryView } from './ChapterSummaryView';
 import { DiagramLightbox } from './DiagramLightbox';
 import './learn.css';
 
@@ -50,20 +51,30 @@ export function LearnTab({
     () => new Set(),
   );
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+  const [summaryMode, setSummaryMode] = useState<LearnSummaryMode>('kp');
   const [activeKpId, setActiveKpId] = useState<string | null>(
     () => bundle.knowledgePoints[0]?.id ?? null,
   );
+  const [activeModuleId, setActiveModuleId] = useState<string | null>(
+    () => bundle.modules[0]?.id ?? null,
+  );
   const [direction, setDirection] = useState(1);
+  const [chapterDirection, setChapterDirection] = useState(1);
   const [kpSubTab, setKpSubTab] = useState<KpSubTabKey>('core');
   const [kpShowAll, setKpShowAll] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxKpId, setLightboxKpId] = useState<string | null>(null);
+  const [chapterTargetKp, setChapterTargetKp] = useState<{
+    kpId: string;
+    nonce: number;
+  } | null>(null);
   const [hexVariants, setHexVariants] = useState<Record<string, string>>({});
   const [pluginBundle, setPluginBundle] = useState<SubjectPluginBundle | null>(
     () => getSubjectPlugins(subjectId),
   );
 
   const readingColRef = useRef<HTMLDivElement>(null);
+  const chapterKpNonceRef = useRef(0);
 
   // 课程切换时重置局部状态并按需加载对应课程插件包（kp16/kp19/kp20 沙盒）
   useEffect(() => {
@@ -71,12 +82,16 @@ export function LearnTab({
     setSelectedLevels(new Set());
     setSelectedModules(new Set());
     setOnlyUnmastered(false);
+    setSummaryMode('kp');
     setActiveKpId(bundle.knowledgePoints[0]?.id ?? null);
+    setActiveModuleId(bundle.modules[0]?.id ?? null);
     setDirection(1);
+    setChapterDirection(1);
     setKpSubTab('core');
     setKpShowAll(false);
     setMobileTocOpen(false);
-    setLightboxOpen(false);
+    setLightboxKpId(null);
+    setChapterTargetKp(null);
     setHexVariants({});
 
     const cached = getSubjectPlugins(subjectId);
@@ -152,7 +167,28 @@ export function LearnTab({
       ? filteredItems[curIdx + 1]
       : null;
 
-  // 若筛选结果变动导致原 activeKpId 不在列表内，自动回落到首项
+  const visibleModules = useMemo(
+    () =>
+      bundle.modules.filter((mod) =>
+        filteredItems.some((kp) => kp.module === mod.id),
+      ),
+    [bundle.modules, filteredItems],
+  );
+
+  const curModIdx = useMemo(() => {
+    if (visibleModules.length === 0) return -1;
+    const found = visibleModules.findIndex((mod) => mod.id === activeModuleId);
+    return found >= 0 ? found : 0;
+  }, [visibleModules, activeModuleId]);
+
+  const activeChapterMod = curModIdx >= 0 ? visibleModules[curModIdx] : null;
+  const prevMod = curModIdx > 0 ? visibleModules[curModIdx - 1] : null;
+  const nextMod =
+    curModIdx >= 0 && curModIdx < visibleModules.length - 1
+      ? visibleModules[curModIdx + 1]
+      : null;
+
+  // 若筛选结果变动导致原 activeKpId 或 activeModuleId 不在列表内，自动回落到首项
   useEffect(() => {
     if (filteredItems.length === 0) return;
     if (!activeKpId || !filteredItems.some((item) => item.id === activeKpId)) {
@@ -160,11 +196,27 @@ export function LearnTab({
     }
   }, [filteredItems, activeKpId]);
 
+  useEffect(() => {
+    if (visibleModules.length === 0) return;
+    if (
+      !activeModuleId ||
+      !visibleModules.some((mod) => mod.id === activeModuleId)
+    ) {
+      setActiveModuleId(visibleModules[0].id);
+    }
+  }, [visibleModules, activeModuleId]);
+
   const kpOrderMap = useMemo(() => {
     const map = new Map<string, number>();
     bundle.knowledgePoints.forEach((kp, idx) => map.set(kp.id, idx));
     return map;
   }, [bundle.knowledgePoints]);
+
+  const moduleOrderMap = useMemo(() => {
+    const map = new Map<string, number>();
+    bundle.modules.forEach((mod, idx) => map.set(mod.id, idx));
+    return map;
+  }, [bundle.modules]);
 
   const navigateToKp = useCallback(
     (nextId: string, clearBlockingFilters = false) => {
@@ -188,6 +240,7 @@ export function LearnTab({
       const nextOrder = kpOrderMap.get(nextId) ?? 0;
       setDirection(nextOrder >= prevOrder ? 1 : -1);
       setActiveKpId(nextId);
+      setActiveModuleId(target.module);
       setKpSubTab('core');
       setLastActiveKp(nextId);
 
@@ -201,11 +254,68 @@ export function LearnTab({
     [bundle.knowledgePoints, activeKpId, kpOrderMap, masteredSet, setLastActiveKp],
   );
 
+  const navigateToModule = useCallback(
+    (nextModId: string) => {
+      const prevOrder = activeModuleId
+        ? (moduleOrderMap.get(activeModuleId) ?? 0)
+        : 0;
+      const nextOrder = moduleOrderMap.get(nextModId) ?? 0;
+      setChapterDirection(nextOrder >= prevOrder ? 1 : -1);
+      setActiveModuleId(nextModId);
+      setChapterTargetKp(null);
+
+      window.requestAnimationFrame(() => {
+        readingColRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      });
+    },
+    [activeModuleId, moduleOrderMap],
+  );
+
+  // 章节目录中点击具体考点：保持在「按章节总结」模式，自动切章并平滑滚动定位到对应精要卡
+  const handleSelectChapterKp = useCallback(
+    (moduleId: string, kpId: string) => {
+      if (moduleId !== activeModuleId) {
+        const prevOrder = activeModuleId
+          ? (moduleOrderMap.get(activeModuleId) ?? 0)
+          : 0;
+        const nextOrder = moduleOrderMap.get(moduleId) ?? 0;
+        setChapterDirection(nextOrder >= prevOrder ? 1 : -1);
+        setActiveModuleId(moduleId);
+      }
+      chapterKpNonceRef.current += 1;
+      setChapterTargetKp({ kpId, nonce: chapterKpNonceRef.current });
+    },
+    [activeModuleId, moduleOrderMap],
+  );
+
+  const handleSummaryModeChange = useCallback(
+    (nextMode: LearnSummaryMode) => {
+      setSummaryMode(nextMode);
+      // 切至按章节总结时自动对齐当前正在阅读考点所属章节
+      if (nextMode === 'chapter' && activeKp) {
+        setActiveModuleId(activeKp.module);
+      }
+    },
+    [activeKp],
+  );
+
+  const handleEnterKpFromChapter = useCallback(
+    (kpId: string) => {
+      setSummaryMode('kp');
+      navigateToKp(kpId);
+    },
+    [navigateToKp],
+  );
+
   // 响应来自 ⌘K 搜索或首页「继续复习」的 targetKpId 直跳指令
   useEffect(() => {
     if (!targetKpId) return;
     const exists = bundle.knowledgePoints.some((k) => k.id === targetKpId);
     if (exists) {
+      setSummaryMode('kp');
       navigateToKp(targetKpId, true);
     }
     onConsumeTargetKp?.();
@@ -220,6 +330,7 @@ export function LearnTab({
       const next = filteredItems[nextIdx];
       setDirection(delta >= 0 ? 1 : -1);
       setActiveKpId(next.id);
+      setActiveModuleId(next.module);
       setKpSubTab('core');
       setLastActiveKp(next.id);
       readingColRef.current?.scrollIntoView({
@@ -230,22 +341,44 @@ export function LearnTab({
     [filteredItems, curIdx, setLastActiveKp],
   );
 
-  // 键盘左右方向键翻页（焦点在表单输入或任何弹窗打开时禁用）
+  const stepChapter = useCallback(
+    (delta: number) => {
+      if (visibleModules.length === 0) return;
+      const baseIdx = curModIdx >= 0 ? curModIdx : 0;
+      const nextIdx = baseIdx + delta;
+      if (nextIdx < 0 || nextIdx >= visibleModules.length) return;
+      const next = visibleModules[nextIdx];
+      setChapterDirection(delta >= 0 ? 1 : -1);
+      setActiveModuleId(next.id);
+      readingColRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    },
+    [visibleModules, curModIdx],
+  );
+
+  // 键盘左右方向键翻页（按知识点模式切考点，按章节模式切章节；输入框或弹窗打开时禁用）
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (lightboxOpen) return;
+      if (lightboxKpId !== null) return;
       if (isEditableElement(e.target)) return;
       if (document.querySelector('[role="dialog"]')) return;
 
       e.preventDefault();
-      stepPage(e.key === 'ArrowLeft' ? -1 : 1);
+      const delta = e.key === 'ArrowLeft' ? -1 : 1;
+      if (summaryMode === 'chapter') {
+        stepChapter(delta);
+      } else {
+        stepPage(delta);
+      }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [lightboxOpen, stepPage]);
+  }, [lightboxKpId, summaryMode, stepChapter, stepPage]);
 
   const handleToggleLevel = useCallback((lvl: KnowledgeLevel | 'all') => {
     setSelectedLevels((prev) => {
@@ -293,11 +426,29 @@ export function LearnTab({
     return pluginBundle.kpDemos.find((d) => d.kpId === activeKp.id) ?? null;
   }, [activeKp, pluginBundle]);
 
-  const activeDiagram = activeKp ? bundle.kpDiagrams[activeKp.id] ?? null : null;
+  const activeChapterItems = useMemo(() => {
+    if (!activeChapterMod) return [];
+    return filteredItems.filter((kp) => kp.module === activeChapterMod.id);
+  }, [activeChapterMod, filteredItems]);
+
+  const allActiveChapterItems = useMemo(() => {
+    if (!activeChapterMod) return [];
+    return bundle.knowledgePoints.filter(
+      (kp) => kp.module === activeChapterMod.id,
+    );
+  }, [activeChapterMod, bundle.knowledgePoints]);
+
+  const lightboxDiagram = lightboxKpId
+    ? (bundle.kpDiagrams[lightboxKpId] ?? null)
+    : null;
 
   return (
     <section className="space-y-6" aria-label="知识讲解工作台">
       <LearnFilters
+        subjectId={subjectId}
+        hasHexAnnotations={Object.keys(bundle.hexAnnotations).length > 0}
+        summaryMode={summaryMode}
+        onSummaryModeChange={handleSummaryModeChange}
         totalKnowledgeCount={bundle.knowledgePoints.length}
         totalDiagramCount={totalDiagramCount}
         masteredCount={masteredSet.size}
@@ -314,111 +465,156 @@ export function LearnTab({
         onToggleUnmastered={() => setOnlyUnmastered((v) => !v)}
       />
 
-      {/* 移动端可折叠目录 */}
+      {/* 移动端可折叠目录（按模式自动切换考点目录 / 章节目录） */}
       <MobileTocDrawer
         subjectId={subjectId}
+        mode={summaryMode}
         modules={bundle.modules}
         allKnowledgePoints={bundle.knowledgePoints}
         filteredKnowledgePoints={filteredItems}
         masteredSet={masteredSet}
         activeKpId={activeKp?.id ?? null}
+        activeModuleId={activeChapterMod?.id ?? null}
+        activeChapterKpId={chapterTargetKp?.kpId ?? null}
         isFiltered={isFiltered}
         onSelectKp={(id) => navigateToKp(id)}
+        onSelectModule={navigateToModule}
+        onSelectChapterKp={handleSelectChapterKp}
         mobileOpen={mobileTocOpen}
         onMobileOpenChange={setMobileTocOpen}
       />
 
-      {/* 非对称双栏阅读工作台 */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[290px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
+      {/* 非对称双栏阅读工作台（宽屏舒展比例：加宽左侧目录并充分释放右侧精讲/章节总结区） */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[332px_minmax(0,1fr)] xl:gap-7 2xl:grid-cols-[356px_minmax(0,1fr)]">
         <DesktopTocRail
           subjectId={subjectId}
+          mode={summaryMode}
           modules={bundle.modules}
           allKnowledgePoints={bundle.knowledgePoints}
           filteredKnowledgePoints={filteredItems}
           masteredSet={masteredSet}
           activeKpId={activeKp?.id ?? null}
+          activeModuleId={activeChapterMod?.id ?? null}
+          activeChapterKpId={chapterTargetKp?.kpId ?? null}
           isFiltered={isFiltered}
           onSelectKp={(id) => navigateToKp(id)}
+          onSelectModule={navigateToModule}
+          onSelectChapterKp={handleSelectChapterKp}
         />
 
         <div ref={readingColRef} className="min-w-0 scroll-mt-20 space-y-4">
-          {/* 顶部页码与翻页控制栏 */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-ink-secondary">
-            <span className="mono font-semibold text-ink tabular-nums">
-              {activeKp && activeModule
-                ? `第 ${curIdx + 1} / ${filteredItems.length} 页 · ${activeModule.chapter} ${activeModule.name}`
-                : '第 0 / 0 页'}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={!prevKp}
-                onClick={() => stepPage(-1)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-card px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:text-subject disabled:pointer-events-none disabled:opacity-40"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>上一考点</span>
-              </button>
-              <button
-                type="button"
-                disabled={!nextKp}
-                onClick={() => stepPage(1)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-card px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:text-subject disabled:pointer-events-none disabled:opacity-40"
-              >
-                <span>下一考点</span>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {activeKp && activeModule ? (
-            <KnowledgeSheet
-              subjectId={subjectId}
-              bundle={bundle}
-              kp={activeKp}
-              seqNum={(kpOrderMap.get(activeKp.id) ?? 0) + 1}
-              mod={activeModule}
-              modDoneCount={modDoneCount}
-              modTotalCount={modTotalCount}
-              mastered={masteredSet.has(activeKp.id)}
-              direction={direction}
-              subTab={kpSubTab}
-              onSubTabChange={setKpSubTab}
-              showAll={kpShowAll}
-              onToggleShowAll={() => setKpShowAll((v) => !v)}
-              kpDemo={activeDemo}
-              hexVariantKey={hexVariants[activeKp.id]}
-              onHexVariantChange={handleHexVariantChange}
-              onToggleMastered={toggleMastered}
-              onStartModulePractice={onStartModulePractice}
-              onOpenDiagramZoom={() => setLightboxOpen(true)}
-              prevKp={prevKp}
-              nextKp={nextKp}
-              onNavigateKp={(id) => navigateToKp(id)}
-            />
-          ) : (
-            <div className="space-y-2 rounded-lg border border-hairline bg-card p-10 text-center">
-              <div className="text-sm font-semibold text-ink">
-                当前筛选条件下没有匹配的考点
+          {summaryMode === 'chapter' ? (
+            activeChapterMod ? (
+              <ChapterSummaryView
+                bundle={bundle}
+                mod={activeChapterMod}
+                chapterIndex={curModIdx}
+                totalChapters={visibleModules.length}
+                direction={chapterDirection}
+                prevMod={prevMod}
+                nextMod={nextMod}
+                items={activeChapterItems}
+                allChapterItems={allActiveChapterItems}
+                kpOrderMap={kpOrderMap}
+                masteredSet={masteredSet}
+                isFiltered={isFiltered}
+                targetKpRequest={chapterTargetKp}
+                onNavigateModule={navigateToModule}
+                onToggleMastered={toggleMastered}
+                onEnterKp={handleEnterKpFromChapter}
+                onStartModulePractice={onStartModulePractice}
+                onOpenDiagramZoom={(kpId) => setLightboxKpId(kpId)}
+              />
+            ) : (
+              <div className="space-y-2 rounded-lg border border-hairline bg-card p-10 text-center">
+                <div className="text-sm font-semibold text-ink">
+                  当前筛选条件下没有匹配的章节或考点
+                </div>
+                <p className="text-xs text-ink-secondary">
+                  请清除搜索关键词、取消“只看未掌握”或切换专题筛选。
+                </p>
               </div>
-              <p className="text-xs text-ink-secondary">
-                请清除搜索关键词、取消“只看未掌握”或切换专题筛选。
-              </p>
-            </div>
+            )
+          ) : (
+            <>
+              {/* 顶部页码与翻页控制栏 */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-ink-secondary">
+                <span className="mono font-semibold text-ink tabular-nums">
+                  {activeKp && activeModule
+                    ? `第 ${curIdx + 1} / ${filteredItems.length} 页 · ${activeModule.chapter} ${activeModule.name}`
+                    : '第 0 / 0 页'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!prevKp}
+                    onClick={() => stepPage(-1)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-card px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:text-subject disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>上一考点</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!nextKp}
+                    onClick={() => stepPage(1)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-card px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:text-subject disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <span>下一考点</span>
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {activeKp && activeModule ? (
+                <KnowledgeSheet
+                  subjectId={subjectId}
+                  bundle={bundle}
+                  kp={activeKp}
+                  seqNum={(kpOrderMap.get(activeKp.id) ?? 0) + 1}
+                  mod={activeModule}
+                  modDoneCount={modDoneCount}
+                  modTotalCount={modTotalCount}
+                  mastered={masteredSet.has(activeKp.id)}
+                  direction={direction}
+                  subTab={kpSubTab}
+                  onSubTabChange={setKpSubTab}
+                  showAll={kpShowAll}
+                  onToggleShowAll={() => setKpShowAll((v) => !v)}
+                  kpDemo={activeDemo}
+                  hexVariantKey={hexVariants[activeKp.id]}
+                  onHexVariantChange={handleHexVariantChange}
+                  onToggleMastered={toggleMastered}
+                  onStartModulePractice={onStartModulePractice}
+                  onOpenDiagramZoom={() => setLightboxKpId(activeKp.id)}
+                />
+              ) : (
+                <div className="space-y-2 rounded-lg border border-hairline bg-card p-10 text-center">
+                  <div className="text-sm font-semibold text-ink">
+                    当前筛选条件下没有匹配的考点
+                  </div>
+                  <p className="text-xs text-ink-secondary">
+                    请清除搜索关键词、取消“只看未掌握”或切换专题筛选。
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
 
       {/* 全屏 SVG 图示缩放查看器 */}
-      {activeKp ? (
+      {lightboxKpId ? (
         <DiagramLightbox
-          open={lightboxOpen}
-          onOpenChange={setLightboxOpen}
-          kpId={activeKp.id}
-          diagram={activeDiagram}
+          open={lightboxKpId !== null}
+          onOpenChange={(open) => {
+            if (!open) setLightboxKpId(null);
+          }}
+          kpId={lightboxKpId}
+          diagram={lightboxDiagram}
           bundle={bundle}
           onNodeMatch={(label) => {
-            if (activeKp.id !== 'kp29') return;
+            if (lightboxKpId !== 'kp29') return;
             const upper = label.toUpperCase();
             for (const [kw, vKey] of KP29_JPEG_SEGMENT_MAP) {
               if (upper.includes(kw)) {
