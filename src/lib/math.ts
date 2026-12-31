@@ -41,8 +41,12 @@ export function renderTexToHtml(rawTex: string, displayMode = false): string {
 
 /**
  * 行内富文本高亮：与基线 `code_artifact.html` 等价，顺序处理公式、反引号代码、加粗与 NTFS/Hex 标记
+ * @param allowBlock 为 false 时即使整段仅含一条 `$$...$$` 也强制按行内 KaTeX 渲染
  */
-export function highlightInlineTokens(safeText: string): string {
+export function highlightInlineTokens(
+  safeText: string,
+  allowBlock = true,
+): string {
   if (!safeText) return '';
   const mathBlocks: string[] = [];
   const codeBlocks: string[] = [];
@@ -51,7 +55,7 @@ export function highlightInlineTokens(safeText: string): string {
   // 0. 优先提取并渲染 $$ ... $$ LaTeX 公式（避免与 NTFS $MFT/$Bitmap 规则冲突）
   let out = safeText.replace(/\$\$([\s\S]+?)\$\$/g, (full, inner: string) => {
     const idx = mathBlocks.length;
-    const isBlock = trimmedWhole === full.trim();
+    const isBlock = allowBlock && trimmedWhole === full.trim();
     mathBlocks.push(renderTexToHtml(inner, isBlock));
     return `\uE000MATH${idx}\uE001`;
   });
