@@ -1,0 +1,15 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dev-dist/
+
+# Python 虚拟环境
+.venv/
+
+# 本地环境与系统临时文件
+*.local
+.DS_Store
+Thumbs.db
+
+# 只读本地对照基线（不入库）
+code_artifact.html
