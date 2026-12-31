@@ -10,14 +10,30 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
+  Binary,
   BookOpen,
+  Bug,
+  Building2,
+  Cable,
   ChevronDown,
   ClipboardCheck,
+  Cpu,
   Database,
   FlaskConical,
+  GraduationCap,
+  Info,
+  Landmark,
   Layers,
+  Network,
   RotateCcw,
+  Scale,
+  ScrollText,
   Search,
+  Server,
+  ShieldAlert,
+  ShieldCheck,
+  Sigma,
+  Terminal,
   TriangleExclamationPoint,
   type LucideIcon,
 } from 'lucide-react';
@@ -70,6 +86,29 @@ const VALID_TABS: readonly WorkbenchTab[] = [
   'labs',
   'flashcards',
 ];
+
+/** 课程图标映射表（与 PortalHome 保持一致，便于新课程图标无缝渲染） */
+const SUBJECT_ICON_MAP: Record<string, LucideIcon> = {
+  ShieldCheck,
+  ShieldAlert,
+  Bug,
+  Cpu,
+  Network,
+  Terminal,
+  Server,
+  Cable,
+  Sigma,
+  Binary,
+  BookOpen,
+  Landmark,
+  GraduationCap,
+  Scale,
+  ScrollText,
+};
+
+function getSubjectIcon(iconName: string): LucideIcon {
+  return SUBJECT_ICON_MAP[iconName] ?? BookOpen;
+}
 
 const TAB_ITEMS: { id: WorkbenchTab; label: string; shortLabel: string; icon: LucideIcon }[] = [
   { id: 'learn', label: '知识精讲', shortLabel: '精讲', icon: BookOpen },
@@ -147,6 +186,13 @@ export function SubjectWorkbench() {
   const activeTab = parseTab(tabParam);
   const progress = useSubjectProgress(subjectId);
 
+  // 无演练台插件的科目自动隐藏“计算演练台”页签
+  const hasLabs = (meta?.stats.labs ?? 0) > 0;
+  const visibleTabs = useMemo(
+    () => (hasLabs ? TAB_ITEMS : TAB_ITEMS.filter((item) => item.id !== 'labs')),
+    [hasLabs],
+  );
+
   const [bundle, setBundle] = useState<SubjectContentBundle | null>(null);
   const [plugins, setPlugins] = useState<SubjectPluginBundle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -154,6 +200,7 @@ export function SubjectWorkbench() {
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [courseInfoOpen, setCourseInfoOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
 
@@ -392,18 +439,18 @@ export function SubjectWorkbench() {
       style={subjectVars}
       className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]"
     >
-      {/* Sticky 顶部建筑感报头 */}
+      {/* Sticky 顶部建筑感报头（宽屏舒展容器，与课程内容区对齐） */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-card/92 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8">
-          {/* 左侧：返回大厅 + 科目切换 */}
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="mx-auto flex h-14 max-w-[1640px] items-center justify-between gap-2 px-2.5 sm:h-16 sm:px-6 lg:px-8 xl:px-10">
+          {/* 左侧：返回大厅 + 科目切换（移动端弹性占宽，避免长简称挤掉下拉箭头） */}
+          <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-initial sm:gap-2.5">
             <SimpleTooltip content="返回课程大厅">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/')}
                 aria-label="返回课程大厅"
-                className="px-2 sm:px-2.5"
+                className="shrink-0 px-1.5 sm:px-2.5"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">大厅</span>
@@ -420,7 +467,7 @@ export function SubjectWorkbench() {
                 <button
                   type="button"
                   aria-label="切换课程"
-                  className="flex min-h-[40px] max-w-[11rem] cursor-pointer items-center gap-1.5 rounded-[var(--p-radius-md)] px-2 py-1 text-left transition-colors duration-[140ms] hover:bg-[var(--surface-subtle)] max-sm:min-h-[44px] sm:max-w-[14rem]"
+                  className="flex min-h-[40px] min-w-0 max-w-full flex-1 cursor-pointer items-center gap-1.5 overflow-hidden rounded-[var(--p-radius-md)] px-1.5 py-1 pr-1 text-left transition-colors duration-[140ms] hover:bg-[var(--surface-subtle)] max-sm:min-h-[44px] sm:flex-initial sm:max-w-[14rem] sm:px-2"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold leading-tight text-[var(--ink-primary)]">
@@ -441,23 +488,37 @@ export function SubjectWorkbench() {
                 {SUBJECT_REGISTRY.map((subject) => {
                   const active = subject.status === 'active';
                   const isCurrent = subject.id === meta.id;
+                  const SubjectIcon = getSubjectIcon(subject.icon);
                   return (
                     <DropdownMenuItem
                       key={subject.id}
                       disabled={!active}
                       onSelect={() => {
                         if (active && !isCurrent) {
-                          navigate(`/subject/${subject.id}/${activeTab}`);
+                          const targetTab: WorkbenchTab =
+                            subject.stats.labs === 0 && activeTab === 'labs'
+                              ? 'learn'
+                              : activeTab;
+                          navigate(`/subject/${subject.id}/${targetTab}`);
                         }
                       }}
-                      className="justify-between"
+                      className="justify-between gap-2"
                     >
-                      <span className="min-w-0 truncate">
-                        <span className={cn('block truncate', isCurrent && 'font-bold text-[var(--subject-accent)]')}>
-                          {subject.name}
-                        </span>
-                        <span className="mono block text-[10px] text-[var(--ink-muted)]">
-                          {subject.code}
+                      <span className="flex min-w-0 items-center gap-2">
+                        <SubjectIcon
+                          className={cn(
+                            'h-4 w-4 shrink-0',
+                            isCurrent ? 'text-[var(--subject-accent)]' : 'text-[var(--ink-muted)]',
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 truncate">
+                          <span className={cn('block truncate', isCurrent && 'font-bold text-[var(--subject-accent)]')}>
+                            {subject.name}
+                          </span>
+                          <span className="block truncate text-[10px] text-[var(--ink-muted)]">
+                            <span className="mono">{subject.code}</span> · {subject.college}
+                          </span>
                         </span>
                       </span>
                       {isCurrent ? (
@@ -481,12 +542,12 @@ export function SubjectWorkbench() {
             </DropdownMenu>
           </div>
 
-          {/* 中部：桌面端 4-Tab 导航栏（layoutId 弹簧共享指示器） */}
+          {/* 中部：桌面端导航栏（layoutId 弹簧共享指示器，无演练台科目隐藏 labs 页签） */}
           <nav
             aria-label="课程工作台视图切换"
             className="hidden h-full items-center gap-1 md:flex"
           >
-            {TAB_ITEMS.map((item) => {
+            {visibleTabs.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -521,8 +582,8 @@ export function SubjectWorkbench() {
             })}
           </nav>
 
-          {/* 右侧：进度读数 + 搜索 + 备份 + 重置 + 主题 */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* 右侧：进度读数 + 课程信息/成绩构成（移动端由正文顶部速览卡提供，释放顶栏呼吸空间）+ 搜索 + 备份 + 重置 + 主题 */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <span
               className="mono hidden items-center gap-1.5 rounded-[var(--p-radius-sm)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-secondary)] tabular-nums xl:inline-flex"
               title={`已掌握 ${masteredCount} / ${totalKps} 个考点`}
@@ -530,6 +591,19 @@ export function SubjectWorkbench() {
               <span>{masteredCount}/{totalKps}</span>
               <span className="text-[var(--subject-accent)]">{percent}%</span>
             </span>
+
+            <SimpleTooltip content="开课学院与成绩构成详情">
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="查看课程信息与成绩构成"
+                onClick={() => setCourseInfoOpen(true)}
+                className="hidden px-2.5 sm:inline-flex"
+              >
+                <Scale className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
+                <span className="hidden lg:inline">成绩构成</span>
+              </Button>
+            </SimpleTooltip>
 
             <SimpleTooltip content="全局搜索 (⌘K)">
               <Button
@@ -580,8 +654,79 @@ export function SubjectWorkbench() {
         />
       </header>
 
-      {/* 主体区域 */}
-      <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 md:pb-14 lg:px-8">
+      {/* 主体区域（宽屏舒展主容器） */}
+      <main className="mx-auto max-w-[1640px] px-4 pb-24 pt-5 sm:px-6 md:pb-14 lg:px-8 xl:px-10">
+        {/* 当前课程开课学院与成绩构成速览卡片 */}
+        <section
+          aria-label="课程开课学院与成绩构成"
+          className="mb-5 rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3.5 shadow-[var(--shadow-xs)] sm:px-5"
+        >
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-col gap-1.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+              <div className="flex min-w-0 items-start gap-1.5 font-semibold text-[var(--ink-primary)] sm:items-center">
+                <Building2
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)] sm:mt-0"
+                  aria-hidden="true"
+                />
+                <span className="shrink-0 whitespace-nowrap">开课学院：</span>
+                <span className="min-w-0 leading-snug text-[var(--ink-secondary)]">
+                  {meta.college}
+                </span>
+              </div>
+              <span
+                aria-hidden="true"
+                className="hidden h-3.5 w-px bg-[var(--border-hairline)] sm:inline-block"
+              />
+              <div className="flex min-w-0 items-start gap-1.5 font-semibold text-[var(--ink-primary)] sm:items-center">
+                <Scale
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)] sm:mt-0"
+                  aria-hidden="true"
+                />
+                <span className="shrink-0 whitespace-nowrap">成绩构成：</span>
+                <span className="min-w-0 rounded-[var(--p-radius-sm)] bg-[var(--subject-accent-soft)] px-2 py-0.5 text-[11px] font-semibold leading-snug text-[var(--subject-accent)]">
+                  {meta.grading.summary}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {meta.grading.items.map((item) => (
+                <div
+                  key={`${meta.id}-bar-${item.label}`}
+                  className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--p-radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs"
+                >
+                  <span className="font-semibold text-[var(--ink-primary)]">
+                    {item.label}
+                  </span>
+                  <span className="mono font-bold text-[var(--subject-accent)] tabular-nums">
+                    {item.weight}
+                  </span>
+                  {item.note ? (
+                    <span className="hidden text-[11px] text-[var(--ink-muted)] 2xl:inline">
+                      · {item.note}
+                    </span>
+                  ) : null}
+                </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setCourseInfoOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--p-radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-[140ms] hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)]"
+              >
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>细则</span>
+              </button>
+            </div>
+          </div>
+
+          {meta.grading.note ? (
+            <p className="mt-2 border-t border-dashed border-[var(--border-hairline)] pt-2 text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
+              {meta.grading.note}
+            </p>
+          ) : null}
+        </section>
+
         {loading ? (
           <WorkbenchSkeleton />
         ) : loadError || !bundle ? (
@@ -631,11 +776,38 @@ export function SubjectWorkbench() {
                   onConsumeLaunchRequest={handleConsumeLaunchRequest}
                 />
               ) : activeTab === 'labs' ? (
-                <LabsTabSlot
-                  subjectId={subjectId}
-                  bundle={bundle}
-                  initialLabId={initialLabId}
-                />
+                hasLabs ? (
+                  <LabsTabSlot
+                    subjectId={subjectId}
+                    bundle={bundle}
+                    initialLabId={initialLabId}
+                  />
+                ) : (
+                  <section
+                    aria-label="计算演练台暂未配置"
+                    className="mx-auto max-w-xl rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] p-8 text-center shadow-[var(--shadow-xs)]"
+                  >
+                    <span className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--subject-accent-soft)] text-[var(--subject-accent)]">
+                      <FlaskConical className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h2 className="font-serif-title mt-4 text-xl font-bold text-[var(--ink-primary)]">
+                      《{meta.name}》暂未配置独立计算演练台
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      本科目核心机制图示、对照表与交互式考点内容均已整合在知识精讲与题库演练中，可直接前往复习。
+                    </p>
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                      <Button variant="primary" onClick={() => switchTab('learn')}>
+                        <BookOpen className="h-4 w-4" aria-hidden="true" />
+                        <span>前往知识精讲</span>
+                      </Button>
+                      <Button variant="outline" onClick={() => switchTab('practice')}>
+                        <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                        <span>进入题库演练</span>
+                      </Button>
+                    </div>
+                  </section>
+                )
               ) : (
                 <FlashcardsTabSlot subjectId={subjectId} bundle={bundle} />
               )}
@@ -644,13 +816,18 @@ export function SubjectWorkbench() {
         )}
       </main>
 
-      {/* 移动端底部固定 4-Tab 导航栏（≥44px 触摸目标 + safe-area 留白） */}
+      {/* 移动端底部固定导航栏（≥44px 触摸目标 + safe-area 留白，按可见页签数等分列宽） */}
       <nav
         aria-label="移动端视图导航"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-hairline)] bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        <div className="grid grid-cols-4">
-          {TAB_ITEMS.map((item) => {
+        <div
+          className={cn(
+            'grid',
+            visibleTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-4',
+          )}
+        >
+          {visibleTabs.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
@@ -694,12 +871,19 @@ export function SubjectWorkbench() {
         onOpenChange={setPaletteOpen}
         bundle={bundle}
         currentSubjectId={subjectId}
-        labs={plugins?.labs}
+        labs={hasLabs ? plugins?.labs : undefined}
         onNavigateHome={() => navigate('/')}
-        onSelectSubject={(id) => navigate(`/subject/${id}/${activeTab}`)}
+        onSelectSubject={(id) => {
+          const targetMeta = getSubjectMeta(id);
+          const targetTab: WorkbenchTab =
+            targetMeta && targetMeta.stats.labs === 0 && activeTab === 'labs'
+              ? 'learn'
+              : activeTab;
+          navigate(`/subject/${id}/${targetTab}`);
+        }}
         onSelectKp={handleSelectKp}
         onSelectModule={handleSelectModule}
-        onSelectLab={handleSelectLab}
+        onSelectLab={hasLabs ? handleSelectLab : undefined}
         onOpenWrongQuestions={handleOpenWrongQuestions}
         onOpenBackup={() => setBackupOpen(true)}
       />
@@ -711,6 +895,82 @@ export function SubjectWorkbench() {
         currentSubjectId={subjectId}
         currentSubjectName={meta.name}
       />
+
+      {/* 课程信息与成绩构成详情弹窗 */}
+      <Dialog open={courseInfoOpen} onOpenChange={setCourseInfoOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{meta.name} · 课程信息与成绩构成</DialogTitle>
+            <DialogDescription>
+              <span className="mono font-semibold text-[var(--subject-accent)]">
+                {meta.code}
+              </span>{' '}
+              · {meta.term}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 px-6 py-5">
+            <div className="rounded-[var(--p-radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3.5 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--ink-primary)]">
+                <Building2
+                  className="h-3.5 w-3.5 text-[var(--subject-accent)]"
+                  aria-hidden="true"
+                />
+                <span>开课学院</span>
+              </div>
+              <p className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
+                {meta.college}
+              </p>
+              <p className="mt-1.5 leading-relaxed text-[var(--ink-secondary)]">
+                {meta.description}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
+                  <Scale
+                    className="h-3.5 w-3.5 text-[var(--subject-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>成绩构成分项</span>
+                </span>
+                <Badge tone="subject" size="sm">
+                  {meta.grading.summary}
+                </Badge>
+              </div>
+
+              <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--p-radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-card)]">
+                {meta.grading.items.map((item) => (
+                  <div
+                    key={`${meta.id}-dialog-${item.label}`}
+                    className="flex items-start justify-between gap-4 px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                        {item.label}
+                      </p>
+                      {item.note ? (
+                        <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                          {item.note}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span className="mono shrink-0 rounded-[var(--p-radius-sm)] bg-[var(--subject-accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--subject-accent)] tabular-nums">
+                      {item.weight}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {meta.grading.note ? (
+                <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                  备注：{meta.grading.note}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* 重置当前科目进度确认弹窗 */}
       <Dialog open={resetOpen} onOpenChange={setResetOpen}>
