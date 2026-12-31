@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { KnowledgeLevel } from '@/types/subject';
 import type { SubjectPluginBundle } from '@/types/plugins';
@@ -42,6 +43,7 @@ export function LearnTab({
     toggleMastered,
     setLastActiveKp,
   } = useSubjectProgress(subjectId);
+  const shouldReduceMotion = Boolean(useReducedMotion());
 
   const [query, setQuery] = useState('');
   const [selectedLevels, setSelectedLevels] = useState<Set<KnowledgeLevel>>(
@@ -68,6 +70,10 @@ export function LearnTab({
     kpId: string;
     nonce: number;
   } | null>(null);
+  // 章节目录展开列表中的高亮考点（与一次性定位请求分离，避免请求消费后高亮丢失）
+  const [chapterHighlightKpId, setChapterHighlightKpId] = useState<string | null>(
+    null,
+  );
   const [hexVariants, setHexVariants] = useState<Record<string, string>>({});
   const [pluginBundle, setPluginBundle] = useState<SubjectPluginBundle | null>(
     () => getSubjectPlugins(subjectId),
@@ -75,6 +81,18 @@ export function LearnTab({
 
   const readingColRef = useRef<HTMLDivElement>(null);
   const chapterKpNonceRef = useRef(0);
+  const navigateToKpRef = useRef<(nextId: string, clearBlockingFilters?: boolean) => void>(
+    () => {},
+  );
+  const consumedTargetKpRef = useRef<string | null>(null);
+
+  // 统一的阅读列滚动：遵循系统“减少动态效果”偏好
+  const scrollReadingCol = useCallback(() => {
+    readingColRef.current?.scrollIntoView({
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, [shouldReduceMotion]);
 
   // 课程切换时重置局部状态并按需加载对应课程插件包（kp16/kp19/kp20 沙盒）
   useEffect(() => {
@@ -92,15 +110,23 @@ export function LearnTab({
     setMobileTocOpen(false);
     setLightboxKpId(null);
     setChapterTargetKp(null);
+    setChapterHighlightKpId(null);
     setHexVariants({});
 
     const cached = getSubjectPlugins(subjectId);
     setPluginBundle(cached);
     if (!cached && hasSubjectPlugins(subjectId)) {
       let cancelled = false;
-      void loadSubjectPlugins(subjectId).then((loaded) => {
-        if (!cancelled) setPluginBundle(loaded);
-      });
+      void loadSubjectPlugins(subjectId)
+        .then((loaded) => {
+          if (!cancelled) setPluginBundle(loaded);
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) setPluginBundle(null);
+          if (import.meta.env.DEV) {
+            console.warn('[learn] 加载课程插件包失败', subjectId, err);
+          }
+        });
       return () => {
         cancelled = true;
       };
@@ -242,17 +268,21 @@ export function LearnTab({
       setActiveKpId(nextId);
       setActiveModuleId(target.module);
       setKpSubTab('core');
+      setKpShowAll(false);
       setLastActiveKp(nextId);
 
-      window.requestAnimationFrame(() => {
-        readingColRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      });
+      window.requestAnimationFrame(scrollReadingCol);
     },
-    [bundle.knowledgePoints, activeKpId, kpOrderMap, masteredSet, setLastActiveKp],
+    [
+      bundle.knowledgePoints,
+      activeKpId,
+      kpOrderMap,
+      masteredSet,
+      setLastActiveKp,
+      scrollReadingCol,
+    ],
   );
+  navigateToKpRef.current = navigateToKp;
 
   const navigateToModule = useCallback(
     (nextModId: string) => {
@@ -263,15 +293,11 @@ export function LearnTab({
       setChapterDirection(nextOrder >= prevOrder ? 1 : -1);
       setActiveModuleId(nextModId);
       setChapterTargetKp(null);
+      setChapterHighlightKpId(null);
 
-      window.requestAnimationFrame(() => {
-        readingColRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      });
+      window.requestAnimationFrame(scrollReadingCol);
     },
-    [activeModuleId, moduleOrderMap],
+    [activeModuleId, moduleOrderMap, scrollReadingCol],
   );
 
   // 章节目录中点击具体考点：保持在「按章节总结」模式，自动切章并平滑滚动定位到对应精要卡
@@ -286,10 +312,15 @@ export function LearnTab({
         setActiveModuleId(moduleId);
       }
       chapterKpNonceRef.current += 1;
+      setChapterHighlightKpId(kpId);
       setChapterTargetKp({ kpId, nonce: chapterKpNonceRef.current });
     },
     [activeModuleId, moduleOrderMap],
   );
+
+  const handleConsumeChapterTargetKp = useCallback(() => {
+    setChapterTargetKp(null);
+  }, []);
 
   const handleSummaryModeChange = useCallback(
     (nextMode: LearnSummaryMode) => {
@@ -312,14 +343,20 @@ export function LearnTab({
 
   // 响应来自 ⌘K 搜索或首页「继续复习」的 targetKpId 直跳指令
   useEffect(() => {
-    if (!targetKpId) return;
+    if (!targetKpId) {
+      consumedTargetKpRef.current = null;
+      return;
+    }
+    // 同一目标只消费一次，避免记录变化或 StrictMode 导致重复跳转与重复写库
+    if (consumedTargetKpRef.current === targetKpId) return;
+    consumedTargetKpRef.current = targetKpId;
     const exists = bundle.knowledgePoints.some((k) => k.id === targetKpId);
     if (exists) {
       setSummaryMode('kp');
-      navigateToKp(targetKpId, true);
+      navigateToKpRef.current(targetKpId, true);
     }
     onConsumeTargetKp?.();
-  }, [targetKpId, bundle.knowledgePoints, navigateToKp, onConsumeTargetKp]);
+  }, [targetKpId, bundle.knowledgePoints, onConsumeTargetKp]);
 
   const stepPage = useCallback(
     (delta: number) => {
@@ -332,13 +369,11 @@ export function LearnTab({
       setActiveKpId(next.id);
       setActiveModuleId(next.module);
       setKpSubTab('core');
+      setKpShowAll(false);
       setLastActiveKp(next.id);
-      readingColRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
+      scrollReadingCol();
     },
-    [filteredItems, curIdx, setLastActiveKp],
+    [filteredItems, curIdx, setLastActiveKp, scrollReadingCol],
   );
 
   const stepChapter = useCallback(
@@ -350,21 +385,28 @@ export function LearnTab({
       const next = visibleModules[nextIdx];
       setChapterDirection(delta >= 0 ? 1 : -1);
       setActiveModuleId(next.id);
-      readingColRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
+      setChapterTargetKp(null);
+      setChapterHighlightKpId(null);
+      scrollReadingCol();
     },
-    [visibleModules, curModIdx],
+    [visibleModules, curModIdx, scrollReadingCol],
   );
 
-  // 键盘左右方向键翻页（按知识点模式切考点，按章节模式切章节；输入框或弹窗打开时禁用）
+  // 键盘左右方向键翻页（按知识点模式切考点，按章节模式切章节；输入框、交互控件或弹窗打开时禁用）
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (lightboxKpId !== null) return;
       if (isEditableElement(e.target)) return;
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest(
+          'button, a, [role="button"], [role="tab"], [role="tablist"], [role="menuitem"], [contenteditable="true"]',
+        )
+      ) {
+        return;
+      }
       if (document.querySelector('[role="dialog"]')) return;
 
       e.preventDefault();
@@ -475,7 +517,7 @@ export function LearnTab({
         masteredSet={masteredSet}
         activeKpId={activeKp?.id ?? null}
         activeModuleId={activeChapterMod?.id ?? null}
-        activeChapterKpId={chapterTargetKp?.kpId ?? null}
+        activeChapterKpId={chapterHighlightKpId}
         isFiltered={isFiltered}
         onSelectKp={(id) => navigateToKp(id)}
         onSelectModule={navigateToModule}
@@ -495,7 +537,7 @@ export function LearnTab({
           masteredSet={masteredSet}
           activeKpId={activeKp?.id ?? null}
           activeModuleId={activeChapterMod?.id ?? null}
-          activeChapterKpId={chapterTargetKp?.kpId ?? null}
+          activeChapterKpId={chapterHighlightKpId}
           isFiltered={isFiltered}
           onSelectKp={(id) => navigateToKp(id)}
           onSelectModule={navigateToModule}
@@ -519,6 +561,7 @@ export function LearnTab({
                 masteredSet={masteredSet}
                 isFiltered={isFiltered}
                 targetKpRequest={chapterTargetKp}
+                onConsumeTargetKp={handleConsumeChapterTargetKp}
                 onNavigateModule={navigateToModule}
                 onToggleMastered={toggleMastered}
                 onEnterKp={handleEnterKpFromChapter}

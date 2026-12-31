@@ -46,23 +46,40 @@ function useAccordionExpandedGroups(
 
   const prevFilteredRef = useRef(isFiltered);
   const prevSubjectRef = useRef(subjectId);
+  const prevVisibleIdsRef = useRef<readonly string[]>(visibleGroupIds);
 
   // 切换科目时重置为仅展开当前或首个分组
   useEffect(() => {
     if (prevSubjectRef.current === subjectId) return;
     prevSubjectRef.current = subjectId;
     prevFilteredRef.current = isFiltered;
+    prevVisibleIdsRef.current = visibleGroupIds;
     const initial = activeGroupId ?? visibleGroupIds[0] ?? null;
     setExpanded(initial ? new Set([initial]) : new Set());
   }, [subjectId, activeGroupId, visibleGroupIds, isFiltered]);
 
-  // 筛选态联动：开启筛选展开全部命中组；关闭筛选恢复为仅展开当前所在组
+  // 筛选态联动：仅在进入筛选态时展开全部命中组，筛选条件变化时仅补充新命中组，不覆盖用户手动折叠
   useEffect(() => {
     if (isFiltered) {
-      setExpanded(new Set(visibleGroupIds));
-    } else if (prevFilteredRef.current && !isFiltered) {
+      if (!prevFilteredRef.current) {
+        setExpanded(new Set(visibleGroupIds));
+        prevVisibleIdsRef.current = visibleGroupIds;
+      } else {
+        const prevVisible = new Set(prevVisibleIdsRef.current);
+        const newlyVisible = visibleGroupIds.filter((id) => !prevVisible.has(id));
+        prevVisibleIdsRef.current = visibleGroupIds;
+        if (newlyVisible.length > 0) {
+          setExpanded((prev) => {
+            const next = new Set(prev);
+            for (const id of newlyVisible) next.add(id);
+            return next;
+          });
+        }
+      }
+    } else if (prevFilteredRef.current) {
       const target = activeGroupId ?? visibleGroupIds[0] ?? null;
       setExpanded(target ? new Set([target]) : new Set());
+      prevVisibleIdsRef.current = visibleGroupIds;
     }
     prevFilteredRef.current = isFiltered;
   }, [isFiltered, visibleGroupIds, activeGroupId]);
@@ -624,6 +641,10 @@ export function MobileTocDrawer({
   const filteredDone = filteredKnowledgePoints.filter((kp) =>
     masteredSet.has(kp.id),
   ).length;
+  // 与桌面端口径保持一致：仅统计当前课程内已掌握考点数，避免历史残留 ID 虚增
+  const totalDone = allKnowledgePoints.filter((kp) =>
+    masteredSet.has(kp.id),
+  ).length;
   const visibleModuleCount = modules.filter((mod) =>
     filteredKnowledgePoints.some((kp) => kp.module === mod.id),
   ).length;
@@ -632,7 +653,7 @@ export function MobileTocDrawer({
       ? `${visibleModuleCount}/${modules.length} 章`
       : isFiltered
         ? `${filteredDone}/${filteredKnowledgePoints.length}`
-        : `${masteredSet.size}/${allKnowledgePoints.length}`;
+        : `${totalDone}/${allKnowledgePoints.length}`;
 
   return (
     <div className="lg:hidden">

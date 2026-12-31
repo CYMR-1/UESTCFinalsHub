@@ -50,6 +50,8 @@ interface ChapterSummaryViewProps {
   isFiltered: boolean;
   /** 本章内平滑滚动并短暂高亮某具体考点的定位请求 */
   targetKpRequest?: { kpId: string; nonce: number } | null;
+  /** 定位请求处理完成（或目标不可见）后通知父级清空一次性请求 */
+  onConsumeTargetKp?: () => void;
   onNavigateModule: (moduleId: string) => void;
   onToggleMastered: (kpId: string) => void;
   /** 一键切回「按知识点总结」模式并定位到对应考点 */
@@ -84,6 +86,7 @@ export function ChapterSummaryView({
   masteredSet,
   isFiltered,
   targetKpRequest = null,
+  onConsumeTargetKp,
   onNavigateModule,
   onToggleMastered,
   onEnterKp,
@@ -94,31 +97,51 @@ export function ChapterSummaryView({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [highlightedKpId, setHighlightedKpId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const retryTimerRef = useRef<number | null>(null);
+  const lastHandledNonceRef = useRef<number | null>(null);
 
   // 切换章节或课程时重置展开态
   useEffect(() => {
     setExpandedIds(new Set());
   }, [bundle.subjectId, mod.id]);
 
-  // 清理短暂高亮定时器
+  // 清理短暂高亮与定位重试定时器
   useEffect(() => {
     return () => {
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
+      }
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
       }
     };
   }, []);
 
   // 响应章节目录点击具体考点：等待章节切换动画完成后平滑滚动定位并短暂高亮对应精要卡
   useEffect(() => {
-    if (!targetKpRequest) return;
-    if (!items.some((kp) => kp.id === targetKpRequest.kpId)) return;
+    if (!targetKpRequest) {
+      lastHandledNonceRef.current = null;
+      return;
+    }
+    // 仅在新请求（nonce 变化）时执行，避免 items 变化（如标记掌握/筛选）导致重复滚动高亮
+    if (lastHandledNonceRef.current === targetKpRequest.nonce) return;
+
+    const consumeRequest = () => {
+      lastHandledNonceRef.current = targetKpRequest.nonce;
+      onConsumeTargetKp?.();
+    };
+
+    if (!items.some((kp) => kp.id === targetKpRequest.kpId)) {
+      consumeRequest();
+      return;
+    }
 
     let cancelled = false;
     let attempt = 0;
 
     const tryScroll = () => {
       if (cancelled) return;
+      retryTimerRef.current = null;
       const el = document.getElementById(`chapter-kp-${targetKpRequest.kpId}`);
       if (el) {
         el.scrollIntoView({
@@ -132,20 +155,26 @@ export function ChapterSummaryView({
         highlightTimerRef.current = window.setTimeout(() => {
           setHighlightedKpId(null);
         }, 1800);
+        consumeRequest();
         return;
       }
       if (attempt < 12) {
         attempt += 1;
-        window.setTimeout(tryScroll, 45);
+        retryTimerRef.current = window.setTimeout(tryScroll, 45);
+      } else {
+        consumeRequest();
       }
     };
 
-    const startTimer = window.setTimeout(tryScroll, 30);
+    retryTimerRef.current = window.setTimeout(tryScroll, 30);
     return () => {
       cancelled = true;
-      window.clearTimeout(startTimer);
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
     };
-  }, [targetKpRequest, items, shouldReduceMotion]);
+  }, [targetKpRequest, items, shouldReduceMotion, onConsumeTargetKp]);
 
   const toggleExpand = useCallback((kpId: string) => {
     setExpandedIds((prev) => {
