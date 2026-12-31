@@ -1,0 +1,235 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@import "./tokens.css";
+
+/* 将核心语义 Token 映射到 Tailwind v4 @theme 工具类 */
+@theme inline {
+  --color-canvas: var(--surface-canvas);
+  --color-card: var(--surface-card);
+  --color-subtle: var(--surface-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-strong: var(--border-strong);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-soft: var(--accent-soft);
+  --color-subject: var(--subject-accent);
+  --color-subject-soft: var(--subject-accent-soft);
+  --color-ok: var(--status-ok);
+  --color-ok-soft: var(--status-ok-soft);
+  --color-warn: var(--status-warn);
+  --color-warn-soft: var(--status-warn-soft);
+  --color-amber: var(--status-amber);
+  --color-amber-soft: var(--status-amber-soft);
+  --color-violet: var(--status-violet);
+  --color-violet-soft: var(--status-violet-soft);
+
+  --font-sans: var(--p-font-sans);
+  --font-serif: var(--p-font-serif);
+  --font-mono: var(--p-font-mono);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--p-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* 主题切换瞬间抑制全部 CSS 过渡，避免亮暗切换闪烁与不同步 */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* 排版工具类 */
+.font-serif-title {
+  font-family: var(--p-font-serif);
+  letter-spacing: -0.015em;
+}
+
+.mono {
+  font-family: var(--p-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 精讲正文与行内标记（全部使用语义 Token，兼容亮暗双模式） */
+.lecture-prose {
+  color: var(--ink-secondary);
+}
+
+.lecture-code-pill {
+  padding: 0.1rem 0.4rem;
+  margin-inline: 0.15rem;
+  border-radius: var(--p-radius-sm);
+  background-color: var(--code-pill-bg);
+  color: var(--code-pill-fg);
+  border: 1px solid var(--code-pill-border);
+  font-family: var(--p-font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lecture-strong {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.lecture-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--p-radius-sm);
+  background-color: var(--badge-soft-bg);
+  color: var(--badge-soft-fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.lecture-circled-group {
+  border-left: 2px solid var(--lead-bar-border);
+  padding-left: 0.875rem;
+}
+
+/* KaTeX 本地公式样式（引用语义 Token，适配亮暗主题） */
+.math-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline: 0.12rem;
+  color: var(--ink-primary);
+}
+
+.math-inline .katex {
+  font-size: 0.98em;
+}
+
+.math-block {
+  display: block;
+  margin: 0.65rem 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--p-radius-md);
+  background-color: var(--math-block-bg);
+  border: 1px solid var(--math-block-border);
+  color: var(--ink-primary);
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.math-block .katex-display {
+  margin: 0;
+}
+
+.math-pending {
+  font-family: var(--p-font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* SVG 流动线与可点击热点交互（遵守 transform-box 约定） */
+@keyframes svg-flow-dash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes svg-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.svg-flow-line {
+  stroke-dasharray: 6 6;
+  animation: svg-flow-dash 1.3s linear infinite;
+}
+
+.svg-pulse-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svg-pulse-soft 2.2s ease-in-out infinite;
+}
+
+.svg-hotspot {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--p-duration-fast) var(--p-ease-enter),
+    opacity var(--p-duration-fast) var(--p-ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .svg-hotspot:hover {
+    opacity: 0.92;
+  }
+}
+
+.svg-hotspot:active {
+  transform: scale(0.98);
+}
+
+.svg-hotspot[data-active="true"] {
+  opacity: 1;
+}
+
+/* 尊重用户减少动效偏好：循环装饰暂停而非隐藏 */
+@media (prefers-reduced-motion: reduce) {
+  .svg-flow-line,
+  .svg-pulse-node {
+    animation-play-state: paused;
+  }
+}
+
+/* 3D 闪卡翻转工具类 */
+.flashcard-perspective {
+  perspective: 1200px;
+}
+
+.flashcard-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--p-ease-enter);
+}
+
+.flashcard-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}

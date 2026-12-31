@@ -1,0 +1,244 @@
+/* ==========================================================================
+ * Swiss Modernism 2.0 三层设计 Token 系统
+ * 分层顺序：Primitive（原始色板与尺度）→ Semantic（主题语义别名）→ Component（组件级变量）
+ * 组件与 SVG 严禁硬编码浅色 hex，必须引用 Semantic 或 Component 层变量。
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * Layer 1: Primitive Tokens（原始色值、字体栈与圆角/阴影基准）
+ * -------------------------------------------------------------------------- */
+:root {
+  /* 中性灰阶（Slate 家族） */
+  --p-slate-0: #FFFFFF;
+  --p-slate-50: #F8F9FA;
+  --p-slate-100: #F1F3F5;
+  --p-slate-150: #E2E6EC;
+  --p-slate-200: #CBD3DE;
+  --p-slate-300: #CBD5E1;
+  --p-slate-400: #94A3B8;
+  --p-slate-500: #64748B;
+  --p-slate-600: #475569;
+  --p-slate-700: #334155;
+  --p-slate-800: #1E293B;
+  --p-slate-850: #1F2937;
+  --p-slate-900: #111827;
+  --p-slate-925: #0F172A;
+  --p-slate-950: #0B1120;
+
+  /* 品牌主色（电子科大深海蓝 / 亮蓝） */
+  --p-navy-50: #EBF1F6;
+  --p-navy-700: #1E3A5F;
+  --p-navy-800: #162C49;
+  --p-blue-400: #60A5FA;
+  --p-blue-500: #3B82F6;
+  --p-blue-950: #172554;
+
+  /* 语义状态色阶 */
+  --p-emerald-50: #ECFDF5;
+  --p-emerald-400: #34D399;
+  --p-emerald-600: #059669;
+  --p-emerald-700: #047857;
+  --p-emerald-950: #064E3B;
+
+  --p-coral-50: #FDF2F0;
+  --p-coral-400: #F87171;
+  --p-coral-600: #C84B31;
+  --p-coral-700: #B91C1C;
+  --p-coral-950: #450A0A;
+
+  --p-amber-100: #FEF3C7;
+  --p-amber-400: #FBBF24;
+  --p-amber-600: #D97706;
+  --p-amber-700: #B45309;
+  --p-amber-950: #451A03;
+
+  --p-violet-50: #F3F0FF;
+  --p-violet-400: #A78BFA;
+  --p-violet-600: #7C3AED;
+  --p-violet-800: #5B21B6;
+  --p-violet-950: #2E1065;
+
+  /* 字体栈 */
+  --p-font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --p-font-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --p-font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 尺度与动效基准（仅作用于 transform / opacity 等合成属性） */
+  --p-radius-sm: 6px;
+  --p-radius-md: 10px;
+  --p-radius-lg: 14px;
+  --p-radius-xl: 18px;
+  --p-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --p-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
+  --p-duration-fast: 140ms;
+  --p-duration-base: 220ms;
+}
+
+/* --------------------------------------------------------------------------
+ * Layer 2: Semantic Tokens — Light Mode（默认亮色主题）
+ * -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* 表面与边框 */
+  --surface-canvas: var(--p-slate-50);      /* #F8F9FA */
+  --surface-card: var(--p-slate-0);         /* #FFFFFF */
+  --surface-subtle: var(--p-slate-100);     /* #F1F3F5 */
+  --border-hairline: var(--p-slate-150);    /* #E2E6EC */
+  --border-strong: var(--p-slate-200);      /* #CBD3DE */
+
+  /* 文本层级 */
+  --ink-primary: var(--p-slate-925);        /* #0F172A */
+  --ink-secondary: var(--p-slate-600);      /* #475569 */
+  --ink-muted: var(--p-slate-500);          /* #64748B */
+  --ink-on-accent: var(--p-slate-0);
+
+  /* 主强调色 */
+  --accent-primary: var(--p-navy-700);      /* #1E3A5F */
+  --accent-hover: var(--p-navy-800);        /* #162C49 */
+  --accent-soft: var(--p-navy-50);          /* #EBF1F6 */
+
+  /* 状态语义色 */
+  --status-ok: var(--p-emerald-700);        /* #047857 */
+  --status-ok-soft: var(--p-emerald-50);    /* #ECFDF5 */
+  --status-warn: var(--p-coral-600);        /* #C84B31 */
+  --status-warn-soft: var(--p-coral-50);    /* #FDF2F0 */
+  --status-amber: var(--p-amber-700);       /* #B45309 */
+  --status-amber-soft: var(--p-amber-100);  /* #FEF3C7 */
+  --status-violet: var(--p-violet-800);     /* #5B21B6 */
+  --status-violet-soft: var(--p-violet-50); /* #F3F0FF */
+
+  /* 科目主题覆盖钩子（可在课程容器上覆写） */
+  --subject-accent: var(--accent-primary);
+  --subject-accent-soft: var(--accent-soft);
+  --subject-on-accent: var(--ink-on-accent);
+
+  /* 投影与遮罩 */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+  --backdrop-scrim: rgba(15, 23, 42, 0.42);
+
+  /* SVG 语义变量（Light Mode） */
+  --svg-bg: #F8FAFC;
+  --svg-surface: #FFFFFF;
+  --svg-surface-alt: #F1F5F9;
+  --svg-ink: #0F172A;
+  --svg-ink-muted: #475569;
+  --svg-on-solid: #FFFFFF;
+  --svg-border: #CBD5E1;
+  --svg-border-soft: #E2E8F0;
+  --svg-accent: #1E3A5F;
+  --svg-accent-solid: #1E3A5F;
+  --svg-accent-soft: #EBF1F6;
+  --svg-ok: #047857;
+  --svg-ok-solid: #059669;
+  --svg-ok-soft: #ECFDF5;
+  --svg-warn: #B91C1C;
+  --svg-warn-solid: #C84B31;
+  --svg-warn-soft: #FDF2F0;
+  --svg-amber: #B45309;
+  --svg-amber-solid: #D97706;
+  --svg-amber-soft: #FEF3C7;
+  --svg-violet: #5B21B6;
+  --svg-violet-solid: #7C3AED;
+  --svg-violet-soft: #F3F0FF;
+}
+
+/* --------------------------------------------------------------------------
+ * Layer 2: Semantic Tokens — Dark Mode（暗色护眼主题）
+ * -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 表面与边框 */
+  --surface-canvas: var(--p-slate-950);     /* #0B1120 */
+  --surface-card: var(--p-slate-900);       /* #111827 */
+  --surface-subtle: var(--p-slate-800);     /* #1E293B */
+  --border-hairline: var(--p-slate-850);    /* #1F2937 */
+  --border-strong: var(--p-slate-700);      /* #334155 */
+
+  /* 文本层级 */
+  --ink-primary: #F8FAFC;
+  --ink-secondary: var(--p-slate-300);      /* #CBD5E1 */
+  --ink-muted: var(--p-slate-400);          /* #94A3B8 */
+  --ink-on-accent: var(--p-slate-950);
+
+  /* 主强调色 */
+  --accent-primary: var(--p-blue-400);      /* #60A5FA */
+  --accent-hover: #93C5FD;
+  --accent-soft: var(--p-blue-950);         /* #172554 */
+
+  /* 状态语义色 */
+  --status-ok: var(--p-emerald-400);        /* #34D399 */
+  --status-ok-soft: var(--p-emerald-950);   /* #064E3B */
+  --status-warn: var(--p-coral-400);        /* #F87171 */
+  --status-warn-soft: var(--p-coral-950);   /* #450A0A */
+  --status-amber: var(--p-amber-400);       /* #FBBF24 */
+  --status-amber-soft: var(--p-amber-950);  /* #451A03 */
+  --status-violet: var(--p-violet-400);     /* #A78BFA */
+  --status-violet-soft: var(--p-violet-950);/* #2E1065 */
+
+  /* 科目主题覆盖钩子 */
+  --subject-accent: var(--accent-primary);
+  --subject-accent-soft: var(--accent-soft);
+  --subject-on-accent: var(--ink-on-accent);
+
+  /* 投影与遮罩 */
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.45);
+  --shadow-sm: 0 2px 10px rgba(2, 6, 23, 0.55);
+  --shadow-lg: 0 20px 50px rgba(2, 6, 23, 0.72);
+  --backdrop-scrim: rgba(2, 6, 23, 0.72);
+
+  /* SVG 语义变量（Dark Mode，保证节点与文字高对比度） */
+  --svg-bg: #0F172A;
+  --svg-surface: #1E293B;
+  --svg-surface-alt: #0B1120;
+  --svg-ink: #F1F5F9;
+  --svg-ink-muted: #94A3B8;
+  --svg-on-solid: #F8FAFC;
+  --svg-border: #475569;
+  --svg-border-soft: #334155;
+  --svg-accent: #93C5FD;
+  --svg-accent-solid: #2563EB;
+  --svg-accent-soft: #172554;
+  --svg-ok: #6EE7B7;
+  --svg-ok-solid: #059669;
+  --svg-ok-soft: #064E3B;
+  --svg-warn: #FCA5A5;
+  --svg-warn-solid: #DC2626;
+  --svg-warn-soft: #450A0A;
+  --svg-amber: #FCD34D;
+  --svg-amber-solid: #B45309;
+  --svg-amber-soft: #451A03;
+  --svg-violet: #C4B5FD;
+  --svg-violet-solid: #6D28D9;
+  --svg-violet-soft: #2E1065;
+}
+
+/* --------------------------------------------------------------------------
+ * Layer 3: Component Tokens（高频组件语义映射）
+ * -------------------------------------------------------------------------- */
+:root {
+  /* 卡片 */
+  --card-bg: var(--surface-card);
+  --card-border: var(--border-hairline);
+  --card-border-hover: var(--border-strong);
+  --card-radius: var(--p-radius-lg);
+
+  /* 行内代码与公式 */
+  --code-pill-bg: var(--surface-subtle);
+  --code-pill-fg: var(--ink-primary);
+  --code-pill-border: var(--border-hairline);
+  --math-block-bg: var(--surface-subtle);
+  --math-block-border: var(--border-hairline);
+
+  /* 焦点环与交互控件 */
+  --focus-ring: var(--subject-accent);
+  --btn-primary-bg: var(--subject-accent);
+  --btn-primary-fg: var(--subject-on-accent);
+  --badge-soft-bg: var(--subject-accent-soft);
+  --badge-soft-fg: var(--subject-accent);
+  --lead-bar-border: var(--border-strong);
+}
