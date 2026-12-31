@@ -236,7 +236,7 @@ export function QuizRunner({
       };
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       {/* 顶部会话信息栏 */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-card px-4 py-3 shadow-[var(--shadow-xs)]">
         <div className="flex min-w-0 items-center gap-3">

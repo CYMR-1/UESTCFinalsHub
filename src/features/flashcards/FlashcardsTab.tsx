@@ -236,7 +236,7 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
                   <motion.span
                     layoutId={`fc-module-pill-${subjectId}`}
                     transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-xl bg-subject"
+                    className="pointer-events-none absolute inset-0 rounded-xl bg-subject"
                     aria-hidden="true"
                   />
                 )}

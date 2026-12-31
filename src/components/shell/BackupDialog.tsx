@@ -488,11 +488,9 @@ export function BackupDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            关闭
-          </Button>
-          {activeTab === 'import' ? (
+        {/* 仅在导入页签展示提交操作栏（关闭操作统一使用弹窗右上角 × 或 Esc） */}
+        {activeTab === 'import' ? (
+          <DialogFooter>
             <Button
               variant={importMode === 'replace' ? 'danger' : 'primary'}
               disabled={busy}
@@ -501,8 +499,8 @@ export function BackupDialog({
               <Upload className="h-4 w-4" aria-hidden="true" />
               <span>{busy ? '校验导入中…' : '执行导入'}</span>
             </Button>
-          ) : null}
-        </DialogFooter>
+          </DialogFooter>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

@@ -289,7 +289,7 @@ export function CommandPalette({
 
                     <Command.List className="min-h-0 flex-1 overflow-y-auto p-2">
                       <Command.Empty className="py-10 text-center text-sm text-[var(--ink-muted)]">
-                        未找到匹配项，请尝试其他关键词或考点编号（如 kp18）。
+                        未找到匹配项，请尝试其他关键词或考点编号。
                       </Command.Empty>
 
                       {/* 快捷操作 */}

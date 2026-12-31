@@ -40,7 +40,7 @@ export function PracticeLauncher({
   const wrongCount = questions.filter((q) => wrongSet.has(q.id)).length;
 
   const isAllDisabled = totalCount === 0;
-  const isCalcDisabled = calcCount === 0;
+  const hasCalcQuestions = calcCount > 0;
   const isWrongDisabled = wrongCount === 0;
 
   return (
@@ -67,8 +67,13 @@ export function PracticeLauncher({
         </div>
       )}
 
-      {/* 核心刷题模式网格 */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 核心刷题模式网格（无计算题科目自动隐藏高频计算专项并切换 3 列均分） */}
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-3.5 sm:grid-cols-2',
+          hasCalcQuestions ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+        )}
+      >
         {/* 全量顺序刷题 */}
         <motion.button
           type="button"
@@ -127,36 +132,32 @@ export function PracticeLauncher({
           </p>
         </motion.button>
 
-        {/* 计算题专项 */}
-        <motion.button
-          type="button"
-          disabled={isCalcDisabled}
-          whileTap={isCalcDisabled ? undefined : { scale: 0.985 }}
-          transition={SPRING_SNAPPY}
-          onClick={() => onStartQuiz('calc')}
-          className={cn(
-            'group flex min-h-[144px] flex-col rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
-            'transition-[border-color,background-color,box-shadow] duration-150',
-            isCalcDisabled
-              ? 'cursor-not-allowed opacity-55'
-              : 'cursor-pointer hover:border-amber hover:shadow-[var(--shadow-sm)]',
-          )}
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-soft text-amber transition-colors duration-150 group-hover:bg-amber group-hover:text-[var(--surface-card)]">
-              <Sigma className="h-5 w-5" aria-hidden="true" />
+        {/* 计算题专项（仅当本科目存在计算题时展示） */}
+        {hasCalcQuestions ? (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.985 }}
+            transition={SPRING_SNAPPY}
+            onClick={() => onStartQuiz('calc')}
+            className={cn(
+              'group flex min-h-[144px] cursor-pointer flex-col rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
+              'transition-[border-color,background-color,box-shadow] duration-150 hover:border-amber hover:shadow-[var(--shadow-sm)]',
+            )}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-soft text-amber transition-colors duration-150 group-hover:bg-amber group-hover:text-[var(--surface-card)]">
+                <Sigma className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <span className="tabular-nums rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
+                {calcCount} 题
+              </span>
             </div>
-            <span className="tabular-nums rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
-              {calcCount} 题
-            </span>
-          </div>
-          <h3 className="text-[15px] font-semibold text-ink">高频计算专项</h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            {isCalcDisabled
-              ? '当前科目暂无标注的计算专项题'
-              : '集中攻克核心公式推导与数值换算实战题'}
-          </p>
-        </motion.button>
+            <h3 className="text-[15px] font-semibold text-ink">高频计算专项</h3>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+              集中攻克核心公式推导与数值换算实战题
+            </p>
+          </motion.button>
+        ) : null}
 
         {/* 错题本专项（空时禁用并提示） */}
         <motion.button
