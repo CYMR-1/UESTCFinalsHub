@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Grid3x3 } from 'lucide-react';
 import {
   LabField,
+  MathFormula,
   PresetButton,
   labCardClass,
   labInputClass,
@@ -150,7 +151,7 @@ export function KpBitmapDemo() {
 
         <div className="space-y-1.5" role="group" aria-labelledby="bmp-spc-group-label">
           <span id="bmp-spc-group-label" className="block text-xs font-medium text-ink-secondary">
-            每簇扇区数 (S_c)
+            每簇扇区数 (<MathFormula tex="S_c" />)
           </span>
           <div className="flex flex-wrap gap-1">
             {SPC_OPTIONS.map((n) => (
@@ -206,8 +207,8 @@ export function KpBitmapDemo() {
           <div className="text-[11px] font-bold text-[var(--subject-accent)]">
             ① $Bitmap 起始逻辑扇区
           </div>
-          <div className="mono text-[11px] text-ink-secondary tabular-nums">
-            {calc.bmpStartCluster.toLocaleString()} × {calc.spc}
+          <div className="text-[11px] text-ink-secondary tabular-nums">
+            <MathFormula tex={`${calc.bmpStartCluster} \\times ${calc.spc}`} />
           </div>
           <div className="mono text-base font-bold text-ink tabular-nums">
             {calc.bmpStartSec.toLocaleString()}
@@ -219,9 +220,8 @@ export function KpBitmapDemo() {
           <div className="text-[11px] font-bold text-[var(--subject-accent)]">
             ② 定位到哪个扇区 (÷ 4096)
           </div>
-          <div className="mono text-[11px] text-ink-secondary tabular-nums">
-            {calc.targetLcn.toLocaleString()} ÷ 4096 ={' '}
-            <strong className="text-ink">{calc.secOffset.toLocaleString()}</strong> 余{' '}
+          <div className="text-[11px] text-ink-secondary tabular-nums">
+            <MathFormula tex={`${calc.targetLcn} \\div 4096 = ${calc.secOffset}`} /> 余{' '}
             {calc.remInSec}
           </div>
           <div className="mono text-base font-bold text-warn tabular-nums">
@@ -234,8 +234,8 @@ export function KpBitmapDemo() {
 
         <div className="space-y-1 rounded-[var(--p-radius-md)] border border-hairline bg-card p-3">
           <div className="text-[11px] font-bold text-ok">③ 扇区内第几字节 (÷ 8)</div>
-          <div className="mono text-[11px] text-ink-secondary tabular-nums">
-            余数 {calc.remInSec} ÷ 8 = <strong className="text-ink">{calc.byteOffset}</strong> 余{' '}
+          <div className="text-[11px] text-ink-secondary tabular-nums">
+            余数 <MathFormula tex={`${calc.remInSec} \\div 8 = ${calc.byteOffset}`} /> 余{' '}
             {calc.bitOffset}
           </div>
           <div className="mono text-base font-bold text-ok tabular-nums">
@@ -247,8 +247,8 @@ export function KpBitmapDemo() {
 
         <div className="space-y-1 rounded-[var(--p-radius-md)] border border-hairline bg-card p-3">
           <div className="text-[11px] font-bold text-amber">④ 字节内第几位 (LSB 低位在前)</div>
-          <div className="mono text-[11px] text-ink-secondary tabular-nums">
-            {calc.remInSec} mod 8 = <strong className="text-ink">{calc.bitOffset}</strong>
+          <div className="text-[11px] text-ink-secondary tabular-nums">
+            <MathFormula tex={`${calc.remInSec} \\bmod 8 = ${calc.bitOffset}`} />
           </div>
           <div className="mono text-base font-bold text-amber tabular-nums">
             bit {calc.bitOffset}（从右数第 {calc.bitOffset + 1} 位）

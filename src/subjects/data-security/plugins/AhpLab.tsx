@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  MathFormula,
   MetricCard,
   PresetButton,
   StatusBanner,
@@ -106,9 +107,10 @@ export function AhpLab() {
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-ink-muted">
           采用课件「几何平均法」求归一化权重向量，计算最大特征值{' '}
-          <span className="mono">λ_max</span>、
-          <span className="mono">CI = (λ_max - n)/(n - 1)</span> 与{' '}
-          <span className="mono">CR = CI / RI</span>（n=3 时 RI = 0.58，CR &lt; 0.1 通过）。
+          <MathFormula tex="\lambda_{\max}" />、
+          <MathFormula tex="CI = \frac{\lambda_{\max} - n}{n - 1}" /> 与{' '}
+          <MathFormula tex="CR = \frac{CI}{RI}" />（<MathFormula tex="n=3" /> 时{' '}
+          <MathFormula tex="RI = 0.58" />，<MathFormula tex="CR < 0.1" /> 通过）。
         </p>
       </div>
 
@@ -131,7 +133,7 @@ export function AhpLab() {
             </div>
             <div>
               <label htmlFor="ahp-a12" className="mb-0.5 block text-[10px] font-medium text-ink-muted">
-                a12 (C1/C2)
+                <MathFormula tex="a_{12}" /> (C1/C2)
               </label>
               <input
                 id="ahp-a12"
@@ -145,7 +147,7 @@ export function AhpLab() {
             </div>
             <div>
               <label htmlFor="ahp-a13" className="mb-0.5 block text-[10px] font-medium text-ink-muted">
-                a13 (C1/C3)
+                <MathFormula tex="a_{13}" /> (C1/C3)
               </label>
               <input
                 id="ahp-a13"
@@ -167,7 +169,7 @@ export function AhpLab() {
             </div>
             <div>
               <label htmlFor="ahp-a23" className="mb-0.5 block text-[10px] font-medium text-ink-muted">
-                a23 (C2/C3)
+                <MathFormula tex="a_{23}" /> (C2/C3)
               </label>
               <input
                 id="ahp-a23"
@@ -213,31 +215,41 @@ export function AhpLab() {
         <div className={`${labSubPanelClass} space-y-3`}>
           <div className="grid grid-cols-3 gap-2">
             <MetricCard
-              label="w1 (C1)"
+              label={<><MathFormula tex="w_1" /> (C1)</>}
               value={result.valid ? result.w[0].toFixed(4) : '—'}
             />
             <MetricCard
-              label="w2 (C2)"
+              label={<><MathFormula tex="w_2" /> (C2)</>}
               value={result.valid ? result.w[1].toFixed(4) : '—'}
             />
             <MetricCard
-              label="w3 (C3)"
+              label={<><MathFormula tex="w_3" /> (C3)</>}
               value={result.valid ? result.w[2].toFixed(4) : '—'}
             />
           </div>
 
-          <div className="mono space-y-1.5 rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs leading-relaxed text-ink-secondary tabular-nums">
+          <div className="space-y-1.5 overflow-x-auto rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs leading-relaxed text-ink-secondary tabular-nums">
             {result.valid ? (
               <>
                 <div>
-                  几何均值 M = [{result.g.map((x) => x.toFixed(4)).join(', ')}]
+                  几何均值{' '}
+                  <MathFormula
+                    tex={`M = [${result.g.map((x) => x.toFixed(4)).join(',\\ ')}]`}
+                  />
                 </div>
-                <div>最大特征值 λ_max = {result.lambdaMax.toFixed(4)}</div>
                 <div>
-                  CI = ({result.lambdaMax.toFixed(4)} - 3) / (3 - 1) = {result.ci.toFixed(4)}
+                  最大特征值{' '}
+                  <MathFormula tex={`\\lambda_{\\max} = ${result.lambdaMax.toFixed(4)}`} />
                 </div>
                 <div>
-                  CR = CI / RI(0.58) = <strong className="text-ink">{result.cr.toFixed(4)}</strong>
+                  <MathFormula
+                    tex={`CI = \\frac{${result.lambdaMax.toFixed(4)} - 3}{3 - 1} = ${result.ci.toFixed(4)}`}
+                  />
+                </div>
+                <div>
+                  <MathFormula
+                    tex={`CR = \\frac{CI}{RI(0.58)} = \\mathbf{${result.cr.toFixed(4)}}`}
+                  />
                 </div>
               </>
             ) : (
@@ -251,11 +263,11 @@ export function AhpLab() {
             </StatusBanner>
           ) : result.passed ? (
             <StatusBanner tone="ok">
-              ✓ CR = {result.cr.toFixed(4)} &lt; 0.10，判断矩阵通过一致性检验！
+              ✓ <MathFormula tex={`CR = ${result.cr.toFixed(4)} < 0.10`} />，判断矩阵通过一致性检验！
             </StatusBanner>
           ) : (
             <StatusBanner tone="warn">
-              ✗ CR = {result.cr.toFixed(4)} ≥ 0.10，存在逻辑矛盾，未通过一致性检验，需调整打分。
+              ✗ <MathFormula tex={`CR = ${result.cr.toFixed(4)} \\ge 0.10`} />，存在逻辑矛盾，未通过一致性检验，需调整打分。
             </StatusBanner>
           )}
         </div>

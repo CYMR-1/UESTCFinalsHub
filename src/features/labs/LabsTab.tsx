@@ -13,6 +13,7 @@ import type { SubjectContentBundle } from '@/types/subject';
 import type { SubjectLabDef, SubjectPluginBundle } from '@/types/plugins';
 import { getSubjectPlugins, loadSubjectPlugins } from '@/plugins/registry';
 import { cn } from '@/lib/cn';
+import { escapeHtml, highlightInlineTokens } from '@/lib/math';
 import { DURATION_FAST, EASE_ENTER, SPRING_SNAPPY } from '@/lib/motion';
 
 /** 计算演练台 Tab 入参契约（与 workbenchTabs.ts 严格一致） */
@@ -149,6 +150,12 @@ export function LabsTab({ subjectId, bundle, initialLabId }: LabsTabProps) {
     return bundle.modules.find((m) => m.id === activeLab.moduleId) ?? null;
   }, [activeLab, bundle.modules]);
 
+  // 渲染演练台副标题中的 KaTeX 公式（如 $$N = w_m \cdot m + ...$$）
+  const activeSubtitleHtml = useMemo(() => {
+    if (!activeLab?.subtitle) return '';
+    return highlightInlineTokens(escapeHtml(activeLab.subtitle));
+  }, [activeLab?.subtitle]);
+
   if (isLoadingPlugins) {
     return <LabLoadingFallback />;
   }
@@ -234,7 +241,10 @@ export function LabsTab({ subjectId, bundle, initialLabId }: LabsTabProps) {
               {activeModule.chapter} · {activeModule.short}
             </span>
           )}
-          <span className="text-ink-muted">{activeLab.subtitle}</span>
+          <span
+            className="text-ink-muted [&_.math-block]:my-0 [&_.math-block]:inline-block [&_.math-block]:border-0 [&_.math-block]:bg-transparent [&_.math-block]:p-0 [&_.math-inline]:mx-0.5"
+            dangerouslySetInnerHTML={{ __html: activeSubtitleHtml }}
+          />
         </div>
         {activeLab.kpIds && activeLab.kpIds.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">

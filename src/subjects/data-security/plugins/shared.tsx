@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useMemo, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { renderTexToHtml } from '@/lib/math';
 
 /**
  * 演练台与内嵌交互沙盒共享语义原语
@@ -35,6 +36,28 @@ export function formatCompactNumber(val: number, maxDecimals = 2): string {
   return Number.isInteger(val) ? String(val) : val.toFixed(maxDecimals);
 }
 
+/** 本地 KaTeX 数学公式渲染组件（行内默认无块级外框，零外网依赖） */
+export function MathFormula({
+  tex,
+  display = false,
+  className,
+}: {
+  tex: string;
+  display?: boolean;
+  className?: string;
+}) {
+  const html = useMemo(() => renderTexToHtml(tex, display), [tex, display]);
+  return (
+    <span
+      className={cn(
+        display ? 'block' : 'inline-block align-baseline [&_.math-inline]:mx-0.5',
+        className,
+      )}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 /** 带可见 label 的表单字段容器 */
 export function LabField({
   htmlFor,
@@ -44,7 +67,7 @@ export function LabField({
   className,
 }: {
   htmlFor: string;
-  label: string;
+  label: ReactNode;
   hint?: string;
   children: ReactNode;
   className?: string;
@@ -132,7 +155,7 @@ export function MetricCard({
   sub,
   tone = 'accent',
 }: {
-  label: string;
+  label: ReactNode;
   value: string;
   sub?: string;
   tone?: 'accent' | 'ok' | 'warn' | 'amber' | 'ink';

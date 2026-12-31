@@ -32,14 +32,14 @@ export const dataSecurityPlugins: SubjectPluginBundle = {
     {
       id: 'dfd',
       title: 'DFD 攻击面计算',
-      subtitle: 'N = w_m×m + w_n×n + w_k×k 敏感数据攻击面量化与四大缩减策略',
+      subtitle: '$$N = w_m \\cdot m + w_n \\cdot n + w_k \\cdot k$$ 敏感数据攻击面量化与四大缩减策略',
       moduleId: 'm1',
       component: DfdLab,
     },
     {
       id: 'ahp',
       title: 'AHP 权重与一致性',
-      subtitle: '3 阶判断矩阵几何平均法求权重、λ_max、CI 与 CR 检验（RI=0.58）',
+      subtitle: '3 阶判断矩阵几何平均法求权重、$$\\lambda_{\\max}$$、$$CI$$ 与 $$CR$$ 检验（$$RI=0.58$$）',
       moduleId: 'm2',
       component: AhpLab,
     },
@@ -62,7 +62,7 @@ export const dataSecurityPlugins: SubjectPluginBundle = {
     {
       id: 'dp',
       title: '差分隐私 / 随机应答 / t-相近',
-      subtitle: '拉普拉斯尺度与组合性、抛硬币随机应答估计及 TVD 总变差距离判定',
+      subtitle: '拉普拉斯尺度 $$b = \\Delta f / \\varepsilon$$ 与组合性、抛硬币随机应答估计及 $$\\mathrm{TVD}$$ 总变差距离判定',
       moduleId: 'm6',
       component: DpLab,
     },

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { SPRING_SNAPPY } from '@/lib/motion';
 import {
   LabField,
+  MathFormula,
   PresetButton,
   formatCompactNumber,
   labCardClass,
@@ -78,10 +79,12 @@ export function DfdLab() {
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-ink-muted">
           公式：
-          <span className="mono font-semibold text-ink-secondary">
-            N = w_m × m + w_n × n + w_k × k
-          </span>
-          （m：明文传输链路数，n：明文数据存储数，k：处理过程数）。预设为课件第2章在线商品销售系统案例。
+          <MathFormula
+            tex="N = w_m \cdot m + w_n \cdot n + w_k \cdot k"
+            className="font-semibold text-ink-secondary"
+          />
+          （<MathFormula tex="m" />：明文传输链路数，<MathFormula tex="n" />：明文数据存储数，
+          <MathFormula tex="k" />：处理过程数）。预设为课件第2章在线商品销售系统案例。
         </p>
       </div>
 
@@ -125,7 +128,7 @@ export function DfdLab() {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <LabField htmlFor="dfd-wm" label="传输权重 w_m">
+            <LabField htmlFor="dfd-wm" label={<>传输权重 <MathFormula tex="w_m" /></>}>
               <input
                 id="dfd-wm"
                 type="number"
@@ -136,7 +139,7 @@ export function DfdLab() {
                 className={labInputClass}
               />
             </LabField>
-            <LabField htmlFor="dfd-wn" label="存储权重 w_n">
+            <LabField htmlFor="dfd-wn" label={<>存储权重 <MathFormula tex="w_n" /></>}>
               <input
                 id="dfd-wn"
                 type="number"
@@ -147,7 +150,7 @@ export function DfdLab() {
                 className={labInputClass}
               />
             </LabField>
-            <LabField htmlFor="dfd-wk" label="处理权重 w_k">
+            <LabField htmlFor="dfd-wk" label={<>处理权重 <MathFormula tex="w_k" /></>}>
               <input
                 id="dfd-wk"
                 type="number"
@@ -202,11 +205,10 @@ export function DfdLab() {
               )}
             </div>
 
-            <div className="mono rounded-[var(--p-radius-sm)] border border-hairline bg-card px-3 py-2 text-xs text-ink-secondary tabular-nums">
-              N = {formatCompactNumber(calc.wmv)}×{formatCompactNumber(calc.mv)} +{' '}
-              {formatCompactNumber(calc.wnv)}×{formatCompactNumber(calc.nv)} +{' '}
-              {formatCompactNumber(calc.wkv)}×{formatCompactNumber(calc.kv)} ={' '}
-              <strong className="text-ink">{formattedN}</strong>
+            <div className="overflow-x-auto rounded-[var(--p-radius-sm)] border border-hairline bg-card px-3 py-2 text-xs text-ink-secondary tabular-nums">
+              <MathFormula
+                tex={`N = ${formatCompactNumber(calc.wmv)} \\cdot ${formatCompactNumber(calc.mv)} + ${formatCompactNumber(calc.wnv)} \\cdot ${formatCompactNumber(calc.nv)} + ${formatCompactNumber(calc.wkv)} \\cdot ${formatCompactNumber(calc.kv)} = \\mathbf{${formattedN}}`}
+              />
             </div>
 
             {/* 仅用 GPU scaleX 表现相对初始基线的攻击面比例 */}

@@ -4,6 +4,7 @@ import { Calculator } from 'lucide-react';
 import { SPRING_SNAPPY } from '@/lib/motion';
 import {
   LabField,
+  MathFormula,
   PresetButton,
   labCardClass,
   labInputClass,
@@ -148,7 +149,7 @@ export function KpClusterDemo() {
       <div className={`${labSubPanelClass} grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4`}>
         <div className="space-y-1.5" role="group" aria-labelledby="cluster-spc-label">
           <span id="cluster-spc-label" className="block text-xs font-medium text-ink-secondary">
-            每簇扇区数 (S_c)
+            每簇扇区数 (<MathFormula tex="S_c" />)
           </span>
           <div className="flex flex-wrap gap-1">
             {SPC_OPTIONS.map((n) => (
@@ -181,7 +182,7 @@ export function KpClusterDemo() {
 
         <LabField
           htmlFor="cluster-start-lba"
-          label="分区起始物理扇区 (S_start)"
+          label={<>分区起始物理扇区 (<MathFormula tex="S_{\text{start}}" />)</>}
           hint="常见：MBR旧盘 63，Win7+ 对齐 2048"
         >
           <input
@@ -309,9 +310,9 @@ export function KpClusterDemo() {
           <div className="space-y-1.5 leading-relaxed text-ink-secondary tabular-nums">
             <div>
               ① 占用簇数 ={' '}
-              <span className="mono font-semibold">
-                ⌈{calc.fileBytes.toLocaleString()} ÷ {calc.bytesPerCluster.toLocaleString()}⌉
-              </span>{' '}
+              <MathFormula
+                tex={`\\left\\lceil \\frac{${calc.fileBytes}}{${calc.bytesPerCluster}} \\right\\rceil`}
+              />{' '}
               = <strong className="mono text-ok">{calc.clustersUsed.toLocaleString()} 簇</strong>
             </div>
             <div>

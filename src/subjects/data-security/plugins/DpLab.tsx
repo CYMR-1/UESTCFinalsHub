@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   LabField,
+  MathFormula,
   StatusBanner,
   labCardClass,
   labInputClass,
@@ -131,7 +132,7 @@ export function DpLab() {
         <div className={`${labSubPanelClass} space-y-3.5`}>
           <h3 className="text-sm font-bold text-ink">拉普拉斯机制噪声尺度 &amp; 组合性</h3>
           <div className="grid grid-cols-3 gap-2.5">
-            <LabField htmlFor="dp-sens" label="全局灵敏度 Δf">
+            <LabField htmlFor="dp-sens" label={<>全局灵敏度 <MathFormula tex="\Delta f" /></>}>
               <input
                 id="dp-sens"
                 type="number"
@@ -142,7 +143,7 @@ export function DpLab() {
                 className={labInputClass}
               />
             </LabField>
-            <LabField htmlFor="dp-eps" label="隐私预算 ε">
+            <LabField htmlFor="dp-eps" label={<>隐私预算 <MathFormula tex="\varepsilon" /></>}>
               <input
                 id="dp-eps"
                 type="number"
@@ -153,7 +154,7 @@ export function DpLab() {
                 className={labInputClass}
               />
             </LabField>
-            <LabField htmlFor="dp-k" label="查询次数 k">
+            <LabField htmlFor="dp-k" label={<>查询次数 <MathFormula tex="k" /></>}>
               <input
                 id="dp-k"
                 type="number"
@@ -166,26 +167,32 @@ export function DpLab() {
             </LabField>
           </div>
 
-          <div className="mono space-y-1.5 rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs leading-relaxed text-ink-secondary tabular-nums">
+          <div className="space-y-1.5 overflow-x-auto rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs leading-relaxed text-ink-secondary tabular-nums">
             <div>
-              拉普拉斯尺度 b = Δf / ε = {lapCalc.sens} / {lapCalc.eps} ={' '}
-              <strong className="text-[var(--subject-accent)]">{lapCalc.bText}</strong>
+              拉普拉斯尺度{' '}
+              <MathFormula
+                tex={`b = \\frac{\\Delta f}{\\varepsilon} = \\frac{${lapCalc.sens}}{${lapCalc.eps}} =`}
+              />{' '}
+              <strong className="mono text-[var(--subject-accent)]">{lapCalc.bText}</strong>
             </div>
             <div>
-              输出分布最大倍率 e^ε = <strong className="text-ink">{lapCalc.ratioText}</strong>
+              输出分布最大倍率 <MathFormula tex="e^{\varepsilon}" /> ={' '}
+              <strong className="mono text-ink">{lapCalc.ratioText}</strong>
             </div>
             <div>
-              串行组合（同数据集 {lapCalc.k} 次）：ε_total ={' '}
-              <strong className="text-ink">{lapCalc.seqText}</strong>
+              串行组合（同数据集 {lapCalc.k} 次）：
+              <MathFormula tex={`\\varepsilon_{\\text{total}} =`} />{' '}
+              <strong className="mono text-ink">{lapCalc.seqText}</strong>
             </div>
             <div>
-              并行组合（不相交子集 {lapCalc.k} 次）：ε_total ={' '}
-              <strong className="text-ink">{lapCalc.parText}</strong>
+              并行组合（不相交子集 {lapCalc.k} 次）：
+              <MathFormula tex={`\\varepsilon_{\\text{total}} =`} />{' '}
+              <strong className="mono text-ink">{lapCalc.parText}</strong>
             </div>
           </div>
           {lapCalc.invalidInput && (
             <p className="text-[11px] font-medium text-amber" role="status">
-              Δf 与 ε 须大于 0，当前已按默认值安全兜底计算。
+              <MathFormula tex="\Delta f" /> 与 <MathFormula tex="\varepsilon" /> 须大于 0，当前已按默认值安全兜底计算。
             </p>
           )}
         </div>
@@ -218,23 +225,30 @@ export function DpLab() {
             </LabField>
           </div>
 
-          <div className="mono space-y-1.5 rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs leading-relaxed text-ink-secondary tabular-nums">
+          <div className="space-y-1.5 overflow-x-auto rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs leading-relaxed text-ink-secondary tabular-nums">
             <div>
-              公式：x = 2S - 0.5N = 2×{rrCalc.S} - 0.5×{rrCalc.N}
+              公式：
+              <MathFormula
+                tex={`x = 2S - 0.5N = 2 \\times ${rrCalc.S} - 0.5 \\times ${rrCalc.N}`}
+              />
             </div>
             <div>
-              估计真实 &quot;Yes&quot; 人数：x ={' '}
-              <strong className="text-[var(--subject-accent)]">{rrCalc.x.toFixed(1)} 人</strong>
-              （真实比例 <strong className="text-ink">{rrCalc.pctText}%</strong>）
+              估计真实 &quot;Yes&quot; 人数：<MathFormula tex="x =" />{' '}
+              <strong className="mono text-[var(--subject-accent)]">{rrCalc.x.toFixed(1)} 人</strong>
+              （真实比例 <strong className="mono text-ink">{rrCalc.pctText}%</strong>）
             </div>
             <div className="text-[11px] text-ink-muted">
-              理论有效区间：S ∈ [{rrCalc.lowBound.toFixed(1)}, {rrCalc.highBound.toFixed(1)}]
+              理论有效区间：
+              <MathFormula
+                tex={`S \\in [${rrCalc.lowBound.toFixed(1)},\\ ${rrCalc.highBound.toFixed(1)}]`}
+              />
             </div>
           </div>
 
           {rrCalc.outOfRange && (
             <StatusBanner tone="amber">
-              提示：当前 S 超出理论期望区间 [0.25N, 0.75N]，样本波动导致估计越界。
+              提示：当前 <MathFormula tex="S" /> 超出理论期望区间{' '}
+              <MathFormula tex="[0.25N,\ 0.75N]" />，样本波动导致估计越界。
             </StatusBanner>
           )}
         </div>
@@ -244,7 +258,7 @@ export function DpLab() {
       <div className={`${labSubPanelClass} space-y-3.5`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-ink">
-            t-相近：总变差距离 TVD = ½ Σ |P(x) - Q(x)| 判定
+            t-相近：总变差距离 <MathFormula tex="\mathrm{TVD} = \frac{1}{2}\sum |P(x) - Q(x)|" /> 判定
           </h3>
           <span className="text-xs text-ink-muted">输入以逗号分隔的概率分布（和为 1）</span>
         </div>
@@ -286,10 +300,10 @@ export function DpLab() {
           <StatusBanner tone="warn">{tvdCalc.reason}</StatusBanner>
         ) : (
           <div className="space-y-2">
-            <div className="mono flex flex-wrap items-center gap-2 rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 overflow-x-auto rounded-[var(--p-radius-md)] border border-hairline bg-card p-3 text-xs tabular-nums">
               <span className="text-ink-secondary">
-                TVD = 0.5 × ({tvdCalc.terms.join(' + ')}) ={' '}
-                <strong className={tvdCalc.pass ? 'text-ok' : 'text-warn'}>
+                <MathFormula tex={`\\mathrm{TVD} = 0.5 \\times (${tvdCalc.terms.join(' + ')}) =`} />{' '}
+                <strong className={`mono ${tvdCalc.pass ? 'text-ok' : 'text-warn'}`}>
                   {tvdCalc.tvd.toFixed(4)}
                 </strong>
               </span>
@@ -300,14 +314,21 @@ export function DpLab() {
                     : 'border-[var(--status-warn)]/35 bg-warn-soft text-warn'
                 }`}
               >
-                {tvdCalc.pass
-                  ? `✓ ≤ ${tvdCalc.t} 满足 t-相近`
-                  : `✗ > ${tvdCalc.t} 不满足 t-相近`}
+                {tvdCalc.pass ? (
+                  <>
+                    ✓ <MathFormula tex={`\\le ${tvdCalc.t}`} /> 满足 t-相近
+                  </>
+                ) : (
+                  <>
+                    ✗ <MathFormula tex={`> ${tvdCalc.t}`} /> 不满足 t-相近
+                  </>
+                )}
               </span>
             </div>
             {tvdCalc.sumWarn && (
               <p className="text-[11px] font-medium text-amber tabular-nums" role="status">
-                提示：当前概率和 ΣP = {tvdCalc.sumP.toFixed(3)}，ΣQ = {tvdCalc.sumQ.toFixed(3)}
+                提示：当前概率和 <MathFormula tex={`\\sum P = ${tvdCalc.sumP.toFixed(3)}`} />，
+                <MathFormula tex={`\\sum Q = ${tvdCalc.sumQ.toFixed(3)}`} />
                 （标准分布建议归一化至 1.0）。
               </p>
             )}
