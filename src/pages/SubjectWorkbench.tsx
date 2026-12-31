@@ -1,0 +1,778 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ArrowLeft,
+  BookOpen,
+  ChevronDown,
+  ClipboardCheck,
+  Database,
+  FlaskConical,
+  Layers,
+  RotateCcw,
+  Search,
+  TriangleExclamationPoint,
+  type LucideIcon,
+} from 'lucide-react';
+import type { SubjectContentBundle } from '@/types/subject';
+import type { SubjectPluginBundle } from '@/types/plugins';
+import { SUBJECT_REGISTRY, getSubjectMeta } from '@/subjects/registry';
+import { loadSubjectBundle } from '@/subjects/loader';
+import { loadSubjectPlugins } from '@/plugins/registry';
+import { useSubjectProgress } from '@/storage/progress';
+import { useTheme } from '@/lib/theme';
+import { DURATION_FAST, EASE_ENTER, SPRING_SNAPPY } from '@/lib/motion';
+import { cn } from '@/lib/cn';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  ProgressBar,
+  SimpleTooltip,
+} from '@/components/ui';
+import {
+  BackupDialog,
+  CommandPalette,
+  ThemeToggle,
+  useToast,
+} from '@/components/shell';
+import {
+  FlashcardsTabSlot,
+  LabsTabSlot,
+  LearnTabSlot,
+  PracticeTabSlot,
+  type PracticeLaunchRequest,
+} from '@/pages/workbenchTabs';
+
+type WorkbenchTab = 'learn' | 'practice' | 'labs' | 'flashcards';
+
+const VALID_TABS: readonly WorkbenchTab[] = [
+  'learn',
+  'practice',
+  'labs',
+  'flashcards',
+];
+
+const TAB_ITEMS: { id: WorkbenchTab; label: string; shortLabel: string; icon: LucideIcon }[] = [
+  { id: 'learn', label: '知识精讲', shortLabel: '精讲', icon: BookOpen },
+  { id: 'practice', label: '题库演练', shortLabel: '题库', icon: ClipboardCheck },
+  { id: 'labs', label: '计算演练台', shortLabel: '演练', icon: FlaskConical },
+  { id: 'flashcards', label: '速记闪卡', shortLabel: '闪卡', icon: Layers },
+];
+
+function parseTab(raw?: string): WorkbenchTab {
+  if (raw && (VALID_TABS as readonly string[]).includes(raw)) {
+    return raw as WorkbenchTab;
+  }
+  return 'learn';
+}
+
+function parsePracticeMode(
+  raw: string | null,
+): PracticeLaunchRequest['mode'] | null {
+  if (
+    raw === 'all' ||
+    raw === 'random' ||
+    raw === 'calc' ||
+    raw === 'wrong' ||
+    raw === 'module'
+  ) {
+    return raw;
+  }
+  return null;
+}
+
+/** 乾淨的 Swiss 骨架屏（仅使用语义背景与 opacity 脉动） */
+function WorkbenchSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="正在加载课程内容"
+      className="space-y-5"
+    >
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="h-36 animate-pulse rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] lg:col-span-8" />
+        <div className="h-36 animate-pulse rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] lg:col-span-4" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((n) => (
+          <div
+            key={n}
+            className="h-44 animate-pulse rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5"
+          >
+            <div className="h-4 w-20 rounded bg-[var(--surface-subtle)]" />
+            <div className="mt-4 h-5 w-3/4 rounded bg-[var(--surface-subtle)]" />
+            <div className="mt-3 h-3 w-full rounded bg-[var(--surface-subtle)]" />
+            <div className="mt-2 h-3 w-5/6 rounded bg-[var(--surface-subtle)]" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 课程复习工作台页面
+ * 负责动态加载课程内容包与插件、注入科目主题变量、驱动 4-Tab 路由切换与全局工具栏。
+ */
+export function SubjectWorkbench() {
+  const { subjectId = '', tab: tabParam } = useParams<{
+    subjectId: string;
+    tab?: string;
+  }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { resolvedTheme } = useTheme();
+  const { toast } = useToast();
+
+  const meta = getSubjectMeta(subjectId);
+  const activeTab = parseTab(tabParam);
+  const progress = useSubjectProgress(subjectId);
+
+  const [bundle, setBundle] = useState<SubjectContentBundle | null>(null);
+  const [plugins, setPlugins] = useState<SubjectPluginBundle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
+
+  const [targetKpId, setTargetKpId] = useState<string | null>(null);
+  const [initialLabId, setInitialLabId] = useState<string | null>(null);
+  const [launchRequest, setLaunchRequest] = useState<PracticeLaunchRequest | null>(
+    null,
+  );
+  const nonceRef = useRef(0);
+
+  // 动态按需加载课程内容包与专属插件包
+  useEffect(() => {
+    let cancelled = false;
+    setBundle(null);
+    setPlugins(null);
+    setLoadError(null);
+
+    if (!meta || meta.status !== 'active') {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    void Promise.allSettled([
+      loadSubjectBundle(subjectId),
+      loadSubjectPlugins(subjectId),
+    ]).then(([bundleResult, pluginResult]) => {
+      if (cancelled) return;
+
+      if (bundleResult.status === 'fulfilled') {
+        setBundle(bundleResult.value);
+        if (!bundleResult.value) {
+          setLoadError('当前课程内容包加载器尚未注册，请等待后续模块集成。');
+        }
+      } else {
+        setLoadError(
+          bundleResult.reason instanceof Error
+            ? bundleResult.reason.message
+            : '加载课程内容包时发生未知错误。',
+        );
+      }
+
+      if (pluginResult.status === 'fulfilled') {
+        setPlugins(pluginResult.value);
+      }
+
+      setLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [meta, subjectId]);
+
+  // 解析 URL 深链接参数（?kp= / ?mode=&module= / ?lab=）
+  useEffect(() => {
+    const kp = searchParams.get('kp');
+    const mode = parsePracticeMode(searchParams.get('mode'));
+    const moduleId = searchParams.get('module') ?? undefined;
+    const lab = searchParams.get('lab');
+
+    if (kp) {
+      setTargetKpId(kp);
+    }
+    if (mode) {
+      nonceRef.current += 1;
+      setLaunchRequest({
+        mode,
+        moduleId,
+        nonce: nonceRef.current,
+      });
+    }
+    if (lab) {
+      setInitialLabId(lab);
+    }
+  }, [searchParams]);
+
+  // 清除一次性 URL 参数的通用方法
+  const clearQueryKeys = useCallback(
+    (keys: string[]) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          let changed = false;
+          for (const key of keys) {
+            if (next.has(key)) {
+              next.delete(key);
+              changed = true;
+            }
+          }
+          return changed ? next : prev;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  const handleConsumeTargetKp = useCallback(() => {
+    setTargetKpId(null);
+    clearQueryKeys(['kp']);
+  }, [clearQueryKeys]);
+
+  const handleConsumeLaunchRequest = useCallback(() => {
+    setLaunchRequest(null);
+    clearQueryKeys(['mode', 'module']);
+  }, [clearQueryKeys]);
+
+  const switchTab = useCallback(
+    (nextTab: WorkbenchTab, query?: string) => {
+      navigate(`/subject/${subjectId}/${nextTab}${query ? `?${query}` : ''}`);
+    },
+    [navigate, subjectId],
+  );
+
+  const handleStartModulePractice = useCallback(
+    (moduleId: string) => {
+      nonceRef.current += 1;
+      setLaunchRequest({
+        mode: 'module',
+        moduleId,
+        nonce: nonceRef.current,
+      });
+      switchTab('practice', `mode=module&module=${encodeURIComponent(moduleId)}`);
+    },
+    [switchTab],
+  );
+
+  const handleOpenWrongQuestions = useCallback(() => {
+    nonceRef.current += 1;
+    setLaunchRequest({ mode: 'wrong', nonce: nonceRef.current });
+    switchTab('practice', 'mode=wrong');
+  }, [switchTab]);
+
+  const handleSelectKp = useCallback(
+    (kpId: string) => {
+      setTargetKpId(kpId);
+      switchTab('learn', `kp=${encodeURIComponent(kpId)}`);
+    },
+    [switchTab],
+  );
+
+  const handleSelectModule = useCallback(
+    (moduleId: string) => {
+      const firstKp = bundle?.knowledgePoints.find((kp) => kp.module === moduleId);
+      if (firstKp) {
+        setTargetKpId(firstKp.id);
+        switchTab('learn', `kp=${encodeURIComponent(firstKp.id)}`);
+      } else {
+        handleStartModulePractice(moduleId);
+      }
+    },
+    [bundle, handleStartModulePractice, switchTab],
+  );
+
+  const handleSelectLab = useCallback(
+    (labId: string) => {
+      setInitialLabId(labId);
+      switchTab('labs', `lab=${encodeURIComponent(labId)}`);
+    },
+    [switchTab],
+  );
+
+  const handleConfirmReset = useCallback(async () => {
+    setResetting(true);
+    try {
+      await progress.resetProgress();
+      setResetOpen(false);
+      toast({
+        tone: 'ok',
+        title: '已重置本科目进度',
+        description: `${meta?.name ?? subjectId} 的已掌握与错题记录已清空。`,
+      });
+    } catch (err) {
+      toast({
+        tone: 'error',
+        title: '重置失败',
+        description: err instanceof Error ? err.message : '清空本地进度时发生异常',
+      });
+    } finally {
+      setResetting(false);
+    }
+  }, [meta?.name, progress, subjectId, toast]);
+
+  // 注入当前科目专属主题 CSS 变量
+  const subjectVars = useMemo<CSSProperties>(() => {
+    if (!meta) return {};
+    const isDark = resolvedTheme === 'dark';
+    return {
+      '--subject-accent': isDark ? meta.theme.accentDark : meta.theme.accentLight,
+      '--subject-accent-soft': isDark
+        ? meta.theme.accentSoftDark
+        : meta.theme.accentSoftLight,
+      '--subject-on-accent': isDark
+        ? meta.theme.onAccentDark
+        : meta.theme.onAccentLight,
+    } as CSSProperties;
+  }, [meta, resolvedTheme]);
+
+  const totalKps = bundle?.knowledgePoints.length || meta?.stats.knowledgePoints || 0;
+  const masteredCount = progress.masteredIds.length;
+  const wrongCount = progress.wrongIds.length;
+  const percent = totalKps > 0 ? Math.round((masteredCount / totalKps) * 100) : 0;
+
+  // 科目不存在或处于筹备中：友好引导返回大厅
+  if (!meta || meta.status !== 'active') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--surface-canvas)] px-4 py-16 text-[var(--ink-primary)]">
+        <div className="w-full max-w-md rounded-[var(--p-radius-xl)] border border-[var(--border-hairline)] bg-[var(--surface-card)] p-8 text-center shadow-[var(--shadow-sm)]">
+          <Badge tone={meta ? 'neutral' : 'warn'} size="sm">
+            {meta ? '筹备中' : '未找到课程'}
+          </Badge>
+          <h1 className="font-serif-title mt-4 text-2xl font-bold">
+            {meta ? meta.name : '课程工作台不存在'}
+          </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {meta
+              ? '该课程尚在筹备规划中，暂未发布内容包。请先返回大厅学习已上线课程。'
+              : `未在课程清单中找到标识为 “${subjectId}” 的课程，请确认链接是否正确。`}
+          </p>
+          <Button
+            variant="primary"
+            className="mt-6"
+            onClick={() => navigate('/')}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>返回课程大厅</span>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={subjectVars}
+      className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]"
+    >
+      {/* Sticky 顶部建筑感报头 */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-card/92 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8">
+          {/* 左侧：返回大厅 + 科目切换 */}
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <SimpleTooltip content="返回课程大厅">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate('/')}
+                aria-label="返回课程大厅"
+                className="px-2 sm:px-2.5"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">大厅</span>
+              </Button>
+            </SimpleTooltip>
+
+            <span
+              aria-hidden="true"
+              className="h-5 w-px shrink-0 bg-[var(--border-hairline)]"
+            />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="切换课程"
+                  className="flex min-h-[40px] max-w-[11rem] cursor-pointer items-center gap-1.5 rounded-[var(--p-radius-md)] px-2 py-1 text-left transition-colors duration-[140ms] hover:bg-[var(--surface-subtle)] max-sm:min-h-[44px] sm:max-w-[14rem]"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold leading-tight text-[var(--ink-primary)]">
+                      {meta.shortName}
+                    </span>
+                    <span className="mono hidden text-[10px] font-semibold leading-tight text-[var(--subject-accent)] sm:block">
+                      {meta.code}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]"
+                    aria-hidden="true"
+                  />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-60">
+                <DropdownMenuLabel>切换复习课程</DropdownMenuLabel>
+                {SUBJECT_REGISTRY.map((subject) => {
+                  const active = subject.status === 'active';
+                  const isCurrent = subject.id === meta.id;
+                  return (
+                    <DropdownMenuItem
+                      key={subject.id}
+                      disabled={!active}
+                      onSelect={() => {
+                        if (active && !isCurrent) {
+                          navigate(`/subject/${subject.id}/${activeTab}`);
+                        }
+                      }}
+                      className="justify-between"
+                    >
+                      <span className="min-w-0 truncate">
+                        <span className={cn('block truncate', isCurrent && 'font-bold text-[var(--subject-accent)]')}>
+                          {subject.name}
+                        </span>
+                        <span className="mono block text-[10px] text-[var(--ink-muted)]">
+                          {subject.code}
+                        </span>
+                      </span>
+                      {isCurrent ? (
+                        <Badge tone="subject" size="sm">
+                          当前
+                        </Badge>
+                      ) : active ? null : (
+                        <Badge tone="neutral" size="sm">
+                          筹备中
+                        </Badge>
+                      )}
+                    </DropdownMenuItem>
+                  );
+                })}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => navigate('/')}>
+                  <ArrowLeft className="h-3.5 w-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+                  <span>返回全部课程大厅</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {/* 中部：桌面端 4-Tab 导航栏（layoutId 弹簧共享指示器） */}
+          <nav
+            aria-label="课程工作台视图切换"
+            className="hidden h-full items-center gap-1 md:flex"
+          >
+            {TAB_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => switchTab(item.id)}
+                  className={cn(
+                    'relative flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 text-sm font-medium transition-colors duration-[140ms] lg:px-4',
+                    isActive
+                      ? 'text-[var(--subject-accent)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]',
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{item.label}</span>
+                  {item.id === 'practice' && wrongCount > 0 ? (
+                    <span className="mono ml-0.5 rounded-full bg-[var(--status-warn-soft)] px-1.5 py-0 text-[10px] font-bold text-[var(--status-warn)] tabular-nums">
+                      {wrongCount}
+                    </span>
+                  ) : null}
+                  {isActive ? (
+                    <motion.span
+                      layoutId="workbench-tab-indicator"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[var(--subject-accent)]"
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* 右侧：进度读数 + 搜索 + 备份 + 重置 + 主题 */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <span
+              className="mono hidden items-center gap-1.5 rounded-[var(--p-radius-sm)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-secondary)] tabular-nums xl:inline-flex"
+              title={`已掌握 ${masteredCount} / ${totalKps} 个考点`}
+            >
+              <span>{masteredCount}/{totalKps}</span>
+              <span className="text-[var(--subject-accent)]">{percent}%</span>
+            </span>
+
+            <SimpleTooltip content="全局搜索 (⌘K)">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="打开全局搜索命令面板"
+                onClick={() => setPaletteOpen(true)}
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </SimpleTooltip>
+
+            <SimpleTooltip content="备份与恢复进度">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="打开数据备份与恢复"
+                onClick={() => setBackupOpen(true)}
+              >
+                <Database className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </SimpleTooltip>
+
+            <SimpleTooltip content="重置本科目进度">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="重置当前科目学习进度"
+                onClick={() => setResetOpen(true)}
+                className="text-[var(--ink-muted)] hover:text-[var(--status-warn)]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </SimpleTooltip>
+
+            <ThemeToggle compact />
+          </div>
+        </div>
+
+        {/* 贴合报头底边的弹簧 scaleX 掌握进度条 */}
+        <ProgressBar
+          value={masteredCount}
+          max={totalKps || 1}
+          label={`${meta.shortName}学习进度`}
+          size="xs"
+          tone="subject"
+          flush
+        />
+      </header>
+
+      {/* 主体区域 */}
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 md:pb-14 lg:px-8">
+        {loading ? (
+          <WorkbenchSkeleton />
+        ) : loadError || !bundle ? (
+          <section className="mx-auto max-w-xl rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] p-8 text-center">
+            <span className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--status-amber-soft)] text-[var(--status-amber)]">
+              <TriangleExclamationPoint className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h1 className="font-serif-title mt-4 text-xl font-bold text-[var(--ink-primary)]">
+              暂时无法加载《{meta.name}》内容包
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {loadError ?? '课程内容包返回为空，请检查内容注册表配置。'}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+              <Button variant="primary" onClick={() => navigate('/')}>
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>返回课程大厅</span>
+              </Button>
+              <Button variant="outline" onClick={() => setBackupOpen(true)}>
+                <Database className="h-4 w-4" aria-hidden="true" />
+                <span>备份已有进度</span>
+              </Button>
+            </div>
+          </section>
+        ) : (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${subjectId}-${activeTab}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: DURATION_FAST, ease: EASE_ENTER }}
+            >
+              {activeTab === 'learn' ? (
+                <LearnTabSlot
+                  subjectId={subjectId}
+                  bundle={bundle}
+                  targetKpId={targetKpId}
+                  onConsumeTargetKp={handleConsumeTargetKp}
+                  onStartModulePractice={handleStartModulePractice}
+                />
+              ) : activeTab === 'practice' ? (
+                <PracticeTabSlot
+                  subjectId={subjectId}
+                  bundle={bundle}
+                  launchRequest={launchRequest}
+                  onConsumeLaunchRequest={handleConsumeLaunchRequest}
+                />
+              ) : activeTab === 'labs' ? (
+                <LabsTabSlot
+                  subjectId={subjectId}
+                  bundle={bundle}
+                  initialLabId={initialLabId}
+                />
+              ) : (
+                <FlashcardsTabSlot subjectId={subjectId} bundle={bundle} />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
+
+      {/* 移动端底部固定 4-Tab 导航栏（≥44px 触摸目标 + safe-area 留白） */}
+      <nav
+        aria-label="移动端视图导航"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-hairline)] bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <div className="grid grid-cols-4">
+          {TAB_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => switchTab(item.id)}
+                className={cn(
+                  'relative flex min-h-[54px] cursor-pointer flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-[140ms]',
+                  isActive
+                    ? 'text-[var(--subject-accent)]'
+                    : 'text-[var(--ink-muted)]',
+                )}
+              >
+                {isActive ? (
+                  <motion.span
+                    layoutId="workbench-mobile-tab-indicator"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-x-4 top-0 h-[2.5px] rounded-b-full bg-[var(--subject-accent)]"
+                  />
+                ) : null}
+                <span className="relative">
+                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  {item.id === 'practice' && wrongCount > 0 ? (
+                    <span className="mono absolute -right-2.5 -top-1.5 rounded-full bg-[var(--status-warn)] px-1 text-[9px] font-bold leading-3.5 text-[var(--ink-on-accent)] tabular-nums">
+                      {wrongCount > 99 ? '99+' : wrongCount}
+                    </span>
+                  ) : null}
+                </span>
+                <span>{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* 全局命令面板 */}
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        bundle={bundle}
+        currentSubjectId={subjectId}
+        labs={plugins?.labs}
+        onNavigateHome={() => navigate('/')}
+        onSelectSubject={(id) => navigate(`/subject/${id}/${activeTab}`)}
+        onSelectKp={handleSelectKp}
+        onSelectModule={handleSelectModule}
+        onSelectLab={handleSelectLab}
+        onOpenWrongQuestions={handleOpenWrongQuestions}
+        onOpenBackup={() => setBackupOpen(true)}
+      />
+
+      {/* 数据备份与恢复弹窗 */}
+      <BackupDialog
+        open={backupOpen}
+        onOpenChange={setBackupOpen}
+        currentSubjectId={subjectId}
+        currentSubjectName={meta.name}
+      />
+
+      {/* 重置当前科目进度确认弹窗 */}
+      <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>重置《{meta.shortName}》学习进度</DialogTitle>
+            <DialogDescription>
+              此操作将清空该课程本地保存的全部已掌握考点与错题记录，且无法撤销。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 px-6 py-5">
+            <div className="grid grid-cols-2 gap-3 rounded-[var(--p-radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+              <div>
+                <p className="text-[11px] font-medium text-[var(--ink-muted)]">
+                  将清空已掌握
+                </p>
+                <p className="mono mt-1 text-xl font-bold text-[var(--ink-primary)] tabular-nums">
+                  {masteredCount}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-[var(--ink-muted)]">
+                  将清空错题
+                </p>
+                <p className="mono mt-1 text-xl font-bold text-[var(--status-warn)] tabular-nums">
+                  {wrongCount}
+                </p>
+              </div>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+              建议在重置前先导出一份 JSON 备份文件，便于随时恢复历史记录。
+            </p>
+          </div>
+          <DialogFooter className="justify-between">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setResetOpen(false);
+                setBackupOpen(true);
+              }}
+            >
+              <Database className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>先去备份</span>
+            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" onClick={() => setResetOpen(false)}>
+                取消
+              </Button>
+              <Button
+                variant="danger"
+                disabled={resetting}
+                onClick={() => void handleConfirmReset()}
+              >
+                {resetting ? '正在重置…' : '确认重置'}
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export default SubjectWorkbench;
