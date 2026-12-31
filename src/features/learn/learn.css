@@ -234,3 +234,9 @@
 .learn-inline-rich .math-inline .katex {
   font-size: 0.96em;
 }
+
+/* 标题与目录按钮内公式继承宿主文字色（适配选中/悬停与亮暗双模式） */
+.learn-inherit-math .math-inline,
+.learn-inherit-math .math-block {
+  color: inherit;
+}

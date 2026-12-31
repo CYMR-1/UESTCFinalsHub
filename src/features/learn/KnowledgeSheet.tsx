@@ -326,7 +326,11 @@ export function KnowledgeSheet({
             </div>
 
             <h4 className="font-serif-title text-xl font-bold leading-snug text-ink sm:text-[22px]">
-              {kp.title}
+              <RichText
+                content={kp.title}
+                mode="inline"
+                className="learn-inherit-math"
+              />
             </h4>
             <p className="text-sm leading-[1.8] text-ink-secondary sm:text-[15px]">
               <RichText content={kp.summary} mode="inline" />
@@ -624,7 +628,11 @@ export function KnowledgeSheet({
                 <span>上一考点</span>
               </div>
               <div className="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-subject">
-                {prevKp.title}
+                <RichText
+                  content={prevKp.title}
+                  mode="inline"
+                  className="learn-inherit-math"
+                />
               </div>
             </button>
           ) : (
@@ -645,7 +653,11 @@ export function KnowledgeSheet({
                 />
               </div>
               <div className="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-subject">
-                {nextKp.title}
+                <RichText
+                  content={nextKp.title}
+                  mode="inline"
+                  className="learn-inherit-math"
+                />
               </div>
             </button>
           ) : (

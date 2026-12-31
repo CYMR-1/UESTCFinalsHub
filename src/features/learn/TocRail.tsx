@@ -3,6 +3,7 @@ import { Check, ChevronDown, ListTree } from 'lucide-react';
 import type { KnowledgePoint, ModuleItem } from '@/types/subject';
 import { EASE_ENTER, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/cn';
+import { RichText } from './RichText';
 
 interface TocRailProps {
   subjectId: string;
@@ -112,7 +113,11 @@ function TocListContent({
                       {String(idxNum).padStart(2, '0')}
                     </span>
                     <span className="relative z-[1] line-clamp-1 flex-1">
-                      {kp.title}
+                      <RichText
+                        content={kp.title}
+                        mode="inline"
+                        className="learn-inherit-math"
+                      />
                     </span>
                     {mastered ? (
                       <Check
