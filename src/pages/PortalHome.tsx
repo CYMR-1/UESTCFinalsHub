@@ -176,7 +176,7 @@ export function PortalHome() {
             <p className="mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-primary)]">
               MULTI-SUBJECT STUDY WORKSPACE · OFFLINE-FIRST
             </p>
-            <h1 className="font-serif-title mt-2.5 text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+            <h1 className="font-serif-title mt-2.5 text-balance text-3xl font-bold leading-tight text-[var(--ink-primary)] sm:text-4xl">
               电子科技大学期末复习工作台
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">

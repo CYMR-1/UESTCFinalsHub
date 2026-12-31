@@ -20,6 +20,7 @@ import type { SubjectLabDef } from '@/types/plugins';
 import { SUBJECT_REGISTRY } from '@/subjects/registry';
 import { useTheme } from '@/lib/theme';
 import { DURATION_FAST, EASE_ENTER } from '@/lib/motion';
+import { escapeHtml, highlightInlineTokens, renderTexToHtml } from '@/lib/math';
 import { cn } from '@/lib/cn';
 import { Badge, KnowledgeLevelBadge } from '@/components/ui';
 
@@ -39,6 +40,70 @@ export interface CommandPaletteProps {
   onOpenWrongQuestions?: () => void;
   onOpenBackup?: () => void;
 }
+
+/** 将单个纯公式或混排文本渲染为紧凑行内 HTML，避免命令项内出现居中大块公式框 */
+function renderCompactRichHtml(raw: string): string {
+  const trimmed = raw.trim();
+  const singleMath = trimmed.match(/^\$\$([\s\S]+?)\$\$$/);
+  if (singleMath && singleMath[1] && !singleMath[1].includes('$$')) {
+    return renderTexToHtml(escapeHtml(singleMath[1]), false);
+  }
+  return highlightInlineTokens(escapeHtml(raw));
+}
+
+/** 从含 LaTeX 的文本中提取去除 $$、反斜杠与花括号后的纯文本检索别名 */
+function extractSearchAliases(raw: string): string[] {
+  if (!raw) return [];
+  const aliases = new Set<string>();
+  const plain = raw
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex: string) => {
+      const normalized = tex
+        .replace(/\\(?:text|mathrm|operatorname|mathbf|mathit)\{([^{}]*)\}/g, '$1')
+        .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+        .replace(/\\lambda/g, 'lambda λ')
+        .replace(/\\varepsilon|\\epsilon/g, 'epsilon ε')
+        .replace(/\\Delta/g, 'Delta Δ')
+        .replace(/\\cdot/g, '·')
+        .replace(/\\times/g, '×')
+        .replace(/\\leq|\\le/g, '≤')
+        .replace(/\\geq|\\ge/g, '≥')
+        .replace(/\\sum/g, 'sum ∑')
+        .replace(/\\prod/g, 'prod ∏')
+        .replace(/\\in/g, '∈')
+        .replace(/\\[a-zA-Z]+/g, ' ')
+        .replace(/[{}]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (normalized) {
+        aliases.add(normalized);
+        // 拆分出不含空格的独立数学符号别名（如 S_c、w_m、lambda_max）
+        const compactTex = tex
+          .replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/g, '$1')
+          .replace(/\\([a-zA-Z]+)/g, '$1')
+          .replace(/[{}]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (compactTex) {
+          aliases.add(compactTex);
+          for (const token of compactTex.split(/[\s,;:()[\]=+*/·×≤≥-]+/)) {
+            if (token.length >= 2) aliases.add(token);
+          }
+        }
+      }
+      return ` ${normalized} `;
+    })
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (plain) aliases.add(plain);
+  return Array.from(aliases);
+}
+
+const COMPACT_RICH_TEXT_CLASS =
+  '[&_.math-inline]:mx-0.5 [&_.math-inline]:align-baseline [&_.math-inline]:text-inherit [&_.math-inline_.katex]:text-[0.92em] ' +
+  '[&_.math-block]:m-0 [&_.math-block]:inline [&_.math-block]:border-0 [&_.math-block]:bg-transparent [&_.math-block]:p-0 [&_.math-block]:text-inherit ' +
+  '[&_.lecture-code-pill]:px-1 [&_.lecture-code-pill]:py-0 [&_.lecture-code-pill]:text-[11px]';
 
 /** 中文友好的命令匹配函数（大小写不敏感子串评分） */
 function chineseCommandFilter(
@@ -124,6 +189,49 @@ export function CommandPalette({
     }
     return map;
   }, [bundle]);
+
+  // 预计算演练台与考点的 KaTeX 行内 HTML 和纯文本检索别名，避免打开时重复解析
+  const labEntries = useMemo(
+    () =>
+      labs.map((lab) => ({
+        lab,
+        subtitleHtml: renderCompactRichHtml(lab.subtitle),
+        keywords: [
+          lab.title,
+          lab.subtitle,
+          lab.id,
+          ...extractSearchAliases(lab.title),
+          ...extractSearchAliases(lab.subtitle),
+          ...(lab.kpIds ?? []),
+        ],
+      })),
+    [labs],
+  );
+
+  const kpEntries = useMemo(
+    () =>
+      (bundle?.knowledgePoints ?? []).map((kp) => {
+        const modShort = moduleMap.get(kp.module) ?? kp.module;
+        return {
+          kp,
+          titleHtml: renderCompactRichHtml(kp.title),
+          summaryHtml: renderCompactRichHtml(kp.summary),
+          keywords: [
+            kp.title,
+            kp.id,
+            kp.summary,
+            kp.examTip,
+            kp.level,
+            modShort,
+            ...extractSearchAliases(kp.title),
+            ...extractSearchAliases(kp.summary),
+            ...extractSearchAliases(kp.examTip),
+            ...(kp.formula ? extractSearchAliases(kp.formula) : []),
+          ],
+        };
+      }),
+    [bundle, moduleMap],
+  );
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -346,20 +454,15 @@ export function CommandPalette({
                       ) : null}
 
                       {/* 计算演练台 */}
-                      {labs.length > 0 && onSelectLab ? (
+                      {labEntries.length > 0 && onSelectLab ? (
                         <>
                           <Command.Separator className="my-1.5 h-px bg-[var(--border-hairline)]" />
                           <Command.Group heading="计算演练台" className={GROUP_HEADING_CLASS}>
-                            {labs.map((lab) => (
+                            {labEntries.map(({ lab, subtitleHtml, keywords }) => (
                               <Command.Item
                                 key={lab.id}
                                 value={`lab-${lab.id}`}
-                                keywords={[
-                                  lab.title,
-                                  lab.subtitle,
-                                  lab.id,
-                                  ...(lab.kpIds ?? []),
-                                ]}
+                                keywords={keywords}
                                 onSelect={() =>
                                   runAndClose(() => onSelectLab(lab.id))
                                 }
@@ -371,9 +474,15 @@ export function CommandPalette({
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate font-medium">{lab.title}</p>
-                                  <p className="truncate text-xs text-[var(--ink-muted)]">
-                                    {lab.subtitle}
-                                  </p>
+                                  <p
+                                    className={cn(
+                                      'truncate text-xs text-[var(--ink-muted)]',
+                                      COMPACT_RICH_TEXT_CLASS,
+                                    )}
+                                    dangerouslySetInnerHTML={{
+                                      __html: subtitleHtml,
+                                    }}
+                                  />
                                 </div>
                               </Command.Item>
                             ))}
@@ -382,47 +491,49 @@ export function CommandPalette({
                       ) : null}
 
                       {/* 当前科目全部考点 */}
-                      {bundle && bundle.knowledgePoints.length > 0 && onSelectKp ? (
+                      {kpEntries.length > 0 && onSelectKp ? (
                         <>
                           <Command.Separator className="my-1.5 h-px bg-[var(--border-hairline)]" />
                           <Command.Group
-                            heading={`全部考点（${bundle.knowledgePoints.length}）`}
+                            heading={`全部考点（${kpEntries.length}）`}
                             className={cn(GROUP_HEADING_CLASS)}
                           >
-                            {bundle.knowledgePoints.map((kp) => {
-                              const modShort = moduleMap.get(kp.module) ?? kp.module;
-                              return (
-                                <Command.Item
-                                  key={kp.id}
-                                  value={`kp-${kp.id}`}
-                                  keywords={[
-                                    kp.title,
-                                    kp.id,
-                                    kp.summary,
-                                    kp.examTip,
-                                    kp.level,
-                                    modShort,
-                                  ]}
-                                  onSelect={() => runAndClose(() => onSelectKp(kp.id))}
-                                  className={ITEM_CLASS}
-                                >
-                                  <span className="mono w-12 shrink-0 text-[11px] font-semibold uppercase text-[var(--ink-muted)]">
-                                    {kp.id}
-                                  </span>
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2">
-                                      <span className="truncate font-medium">
-                                        {kp.title}
-                                      </span>
-                                    </div>
-                                    <p className="mt-0.5 truncate text-xs text-[var(--ink-muted)]">
-                                      {kp.summary}
-                                    </p>
+                            {kpEntries.map(({ kp, titleHtml, summaryHtml, keywords }) => (
+                              <Command.Item
+                                key={kp.id}
+                                value={`kp-${kp.id}`}
+                                keywords={keywords}
+                                onSelect={() => runAndClose(() => onSelectKp(kp.id))}
+                                className={ITEM_CLASS}
+                              >
+                                <span className="mono w-12 shrink-0 text-[11px] font-semibold uppercase text-[var(--ink-muted)]">
+                                  {kp.id}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={cn(
+                                        'truncate font-medium',
+                                        COMPACT_RICH_TEXT_CLASS,
+                                      )}
+                                      dangerouslySetInnerHTML={{
+                                        __html: titleHtml,
+                                      }}
+                                    />
                                   </div>
-                                  <KnowledgeLevelBadge level={kp.level} size="sm" />
-                                </Command.Item>
-                              );
-                            })}
+                                  <p
+                                    className={cn(
+                                      'mt-0.5 truncate text-xs text-[var(--ink-muted)]',
+                                      COMPACT_RICH_TEXT_CLASS,
+                                    )}
+                                    dangerouslySetInnerHTML={{
+                                      __html: summaryHtml,
+                                    }}
+                                  />
+                                </div>
+                                <KnowledgeLevelBadge level={kp.level} size="sm" />
+                              </Command.Item>
+                            ))}
                           </Command.Group>
                         </>
                       ) : null}
