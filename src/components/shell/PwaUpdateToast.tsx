@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { RefreshCw, X } from 'lucide-react';
 import { DURATION_FAST, EASE_ENTER } from '@/lib/motion';
 import { Button } from '@/components/ui';
@@ -41,9 +41,34 @@ export function PwaUpdateToast() {
   const [updating, setUpdating] = useState(false);
   const applyFnRef = useRef<(() => Promise<void> | void) | null>(null);
   const waitingWorkerRef = useRef<ServiceWorker | null>(null);
+  const updatingResetTimerRef = useRef<number | null>(null);
+  const shouldReduceMotion = Boolean(useReducedMotion());
+
+  // 更新按钮兜底复位：若 Service Worker 未触发页面自动刷新，避免一直停留在“正在更新…”
+  const scheduleUpdatingReset = useCallback(() => {
+    if (updatingResetTimerRef.current !== null) {
+      window.clearTimeout(updatingResetTimerRef.current);
+    }
+    updatingResetTimerRef.current = window.setTimeout(() => {
+      updatingResetTimerRef.current = null;
+      setUpdating(false);
+    }, 4000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (updatingResetTimerRef.current !== null) {
+        window.clearTimeout(updatingResetTimerRef.current);
+        updatingResetTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    let disposed = false;
+    const swCleanups: Array<() => void> = [];
 
     const handleUpdateEvent = (event: Event) => {
       const custom = event as CustomEvent<PwaUpdateEventDetail | undefined>;
@@ -61,7 +86,6 @@ export function PwaUpdateToast() {
     window.addEventListener(PWA_UPDATE_EVENT, handleUpdateEvent);
     window.addEventListener(PWA_OFFLINE_READY_EVENT, handleOfflineReady);
 
-    let cleanupSw: (() => void) | undefined;
     try {
       if ('serviceWorker' in navigator && navigator.serviceWorker) {
         const sw = navigator.serviceWorker;
@@ -74,9 +98,10 @@ export function PwaUpdateToast() {
         };
 
         sw.addEventListener('controllerchange', onControllerChange);
+        swCleanups.push(() => sw.removeEventListener('controllerchange', onControllerChange));
 
         void sw.getRegistration().then((registration) => {
-          if (!registration) return;
+          if (disposed || !registration) return;
 
           if (registration.waiting) {
             waitingWorkerRef.current = registration.waiting;
@@ -86,19 +111,25 @@ export function PwaUpdateToast() {
           const onUpdateFound = () => {
             const installing = registration.installing;
             if (!installing) return;
-            installing.addEventListener('statechange', () => {
+            const onStateChange = () => {
               if (installing.state === 'installed' && sw.controller) {
                 waitingWorkerRef.current = installing;
                 setNeedRefresh(true);
               }
-            });
+              if (installing.state === 'installed' || installing.state === 'redundant') {
+                installing.removeEventListener('statechange', onStateChange);
+              }
+            };
+            installing.addEventListener('statechange', onStateChange);
+            swCleanups.push(() =>
+              installing.removeEventListener('statechange', onStateChange),
+            );
           };
 
           registration.addEventListener('updatefound', onUpdateFound);
-          cleanupSw = () => {
-            sw.removeEventListener('controllerchange', onControllerChange);
-            registration.removeEventListener('updatefound', onUpdateFound);
-          };
+          swCleanups.push(() =>
+            registration.removeEventListener('updatefound', onUpdateFound),
+          );
         }).catch(() => {
           // 忽略非安全上下文或未注册 SW 时的异常
         });
@@ -108,9 +139,10 @@ export function PwaUpdateToast() {
     }
 
     return () => {
+      disposed = true;
       window.removeEventListener(PWA_UPDATE_EVENT, handleUpdateEvent);
       window.removeEventListener(PWA_OFFLINE_READY_EVENT, handleOfflineReady);
-      cleanupSw?.();
+      for (const cleanup of swCleanups) cleanup();
     };
   }, []);
 
@@ -125,17 +157,19 @@ export function PwaUpdateToast() {
     try {
       if (applyFnRef.current) {
         await applyFnRef.current();
+        scheduleUpdatingReset();
         return;
       }
       if (waitingWorkerRef.current) {
         waitingWorkerRef.current.postMessage({ type: 'SKIP_WAITING' });
+        scheduleUpdatingReset();
         return;
       }
       window.location.reload();
     } catch {
       setUpdating(false);
     }
-  }, []);
+  }, [scheduleUpdatingReset]);
 
   const visible = needRefresh || offlineReady;
 
@@ -154,7 +188,9 @@ export function PwaUpdateToast() {
           <div className="flex items-start gap-3">
             <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--p-radius-md)] bg-[var(--subject-accent-soft)] text-[var(--subject-accent)]">
               <RefreshCw
-                className={updating ? 'h-4 w-4 animate-spin' : 'h-4 w-4'}
+                className={
+                  updating && !shouldReduceMotion ? 'h-4 w-4 animate-spin' : 'h-4 w-4'
+                }
                 aria-hidden="true"
               />
             </span>
