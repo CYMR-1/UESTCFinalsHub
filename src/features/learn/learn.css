@@ -1,0 +1,213 @@
+/* ==========================================================================
+ * 知识讲解模块（src/features/learn）专属样式
+ * 严格使用语义 CSS Token 与暗色变体，禁止硬编码浅色 hex 与 transition: all。
+ * ========================================================================== */
+
+/* 隐藏横向筛选栏滚动条 */
+.learn-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.learn-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 响应式图示容器：保持 SVG 比例居中缩放 */
+.learn-diagram-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* 扩展 SVG 流动线与脉冲动画类（配合 src/styles/index.css 基础规则） */
+@keyframes learn-svg-dash-rev {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 28;
+  }
+}
+
+@keyframes learn-svg-pulse-warn {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes learn-svg-scan-sweep {
+  0% {
+    transform: translateX(0px);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateX(470px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 0.78;
+  }
+}
+
+.svg-flow-line-slow {
+  stroke-dasharray: 8 6;
+  animation: svg-flow-dash 2s linear infinite;
+}
+
+.svg-flow-line-rev {
+  stroke-dasharray: 8 6;
+  animation: learn-svg-dash-rev 1.5s linear infinite;
+}
+
+.svg-pulse-warn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: learn-svg-pulse-warn 1.9s ease-in-out infinite;
+}
+
+.svg-scan-beam {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: learn-svg-scan-sweep 4.6s ease-in-out infinite;
+}
+
+/* 离屏或手动暂停时冻结全部 SVG 循环装饰 */
+.svg-anim-paused .svg-flow-line,
+.svg-anim-paused .svg-flow-line-slow,
+.svg-anim-paused .svg-flow-line-rev,
+.svg-anim-paused .svg-pulse-node,
+.svg-anim-paused .svg-pulse-warn,
+.svg-anim-paused .svg-scan-beam {
+  animation-play-state: paused !important;
+}
+
+/* 尊重系统减少动效偏好：暂停循环而非隐藏元素 */
+@media (prefers-reduced-motion: reduce) {
+  .svg-flow-line,
+  .svg-flow-line-slow,
+  .svg-flow-line-rev,
+  .svg-pulse-node,
+  .svg-pulse-warn,
+  .svg-scan-beam {
+    animation-play-state: paused !important;
+  }
+}
+
+/* SVG 可点击热点高亮与焦点样式 */
+.svg-hotspot {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--p-duration-fast) var(--p-ease-enter),
+    stroke-width var(--p-duration-fast) var(--p-ease-enter),
+    filter var(--p-duration-fast) var(--p-ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .svg-hotspot:hover {
+    opacity: 0.94;
+    filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--subject-accent) 28%, transparent));
+  }
+}
+
+.svg-hotspot:focus-visible {
+  outline: none;
+  stroke: var(--subject-accent) !important;
+  stroke-width: 2.5px !important;
+}
+
+.svg-hotspot-active {
+  opacity: 1 !important;
+  stroke: var(--status-warn) !important;
+  stroke-width: 2.8px !important;
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--status-warn) 38%, transparent));
+}
+
+/* GSAP 高亮扫过层：仅作用于 <g> 容器 */
+.gsap-sweep-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+/* WinHex 头部子字段折叠抽屉（grid-template-rows 平滑过渡） */
+.hex-sub-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition: grid-template-rows 0.34s var(--p-ease-enter),
+    opacity 0.24s ease,
+    margin-top 0.34s var(--p-ease-enter);
+}
+
+.hex-sub-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.75rem;
+}
+
+.hex-sub-drawer > div {
+  overflow: hidden;
+}
+
+/* WinHex 字节按钮显式属性过渡（严禁 transition: all） */
+.hex-byte-btn {
+  transition: background-color 0.24s ease,
+    color 0.24s ease,
+    border-color 0.24s ease,
+    transform 0.18s var(--p-ease-enter),
+    box-shadow 0.18s ease;
+}
+
+/* 可编辑常驻标志位字节（0x08）脉冲提示圆点 */
+.hex-flag-editable {
+  position: relative;
+  box-shadow: 0 0 0 2px var(--status-amber),
+    0 0 10px color-mix(in srgb, var(--status-amber) 45%, transparent);
+}
+
+.hex-flag-editable::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--status-amber);
+  border: 1px solid var(--svg-bg);
+}
+
+@keyframes learn-hex-variant-swap {
+  from {
+    opacity: 0.38;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hex-variant-swap {
+  animation: learn-hex-variant-swap 0.26s var(--p-ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex-sub-drawer,
+  .hex-byte-btn {
+    transition: none !important;
+  }
+
+  .hex-variant-swap {
+    animation: none !important;
+  }
+}
