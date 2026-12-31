@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
@@ -121,17 +121,20 @@ export function QuizRunner({
     [q],
   );
 
-  const handleChoose = (optionIndex: number) => {
-    if (!q || isSubmitted) return;
-    if (optionIndex !== q.answer) {
-      setShakeToken((prev) => ({
-        qId: q.id,
-        optionIdx: optionIndex,
-        n: (prev?.n ?? 0) + 1,
-      }));
-    }
-    onSelectOption(q.id, optionIndex);
-  };
+  const handleChoose = useCallback(
+    (optionIndex: number) => {
+      if (!q || isSubmitted) return;
+      if (optionIndex !== q.answer) {
+        setShakeToken((prev) => ({
+          qId: q.id,
+          optionIdx: optionIndex,
+          n: (prev?.n ?? 0) + 1,
+        }));
+      }
+      onSelectOption(q.id, optionIndex);
+    },
+    [q, isSubmitted, onSelectOption],
+  );
 
   const handleRemoveFromWrong = (questionId: string) => {
     onRemoveWrong(questionId);
@@ -201,7 +204,7 @@ export function QuizRunner({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, [q, idx, isLast, isSubmitted, onNavigate, onFinish, handleChoose]);
 
   if (!q) {
     return (

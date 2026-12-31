@@ -126,20 +126,19 @@ export function PracticeTab({
 
   const handleSelectOption = useCallback(
     (questionId: string, optionIndex: number) => {
-      setSession((prev) => {
-        if (!prev || prev.submitted[questionId]) return prev;
-        const q = prev.items.find((item) => item.id === questionId);
-        if (q && optionIndex !== q.answer) {
-          addWrong(questionId);
-        }
-        return {
-          ...prev,
-          answers: { ...prev.answers, [questionId]: optionIndex },
-          submitted: { ...prev.submitted, [questionId]: true },
-        };
+      // 在事件处理阶段完成判定与副作用，避免在 setSession updater 内触发跨 Provider 更新
+      if (!session || session.submitted[questionId]) return;
+      const q = session.items.find((item) => item.id === questionId);
+      if (q && optionIndex !== q.answer) {
+        addWrong(questionId);
+      }
+      setSession({
+        ...session,
+        answers: { ...session.answers, [questionId]: optionIndex },
+        submitted: { ...session.submitted, [questionId]: true },
       });
     },
-    [addWrong],
+    [addWrong, session],
   );
 
   const handleNavigate = useCallback((delta: -1 | 1) => {
@@ -174,7 +173,8 @@ export function PracticeTab({
 
   const handleRestart = useCallback(() => {
     if (!session) return;
-    if (session.mode === 'custom') {
+    if (session.mode === 'custom' || session.mode === 'wrong') {
+      // 错题本重练按原题集重启，避免中途移出错题导致题目数量变化
       startQuiz('custom', session.items);
     } else if (session.mode === 'module') {
       startQuiz('module', session.moduleId);
