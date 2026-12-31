@@ -77,41 +77,73 @@ export function getHubDb(): Promise<IDBPDatabase<FinalsHubDBSchema> | null> {
   return dbPromise;
 }
 
+/** 从 localStorage 降级存储中移除指定课程的旧快照 */
+function removeFallbackProgress(subjectId: string): void {
+  const map = readFallbackMap<SubjectProgressRecord>(FALLBACK_PROGRESS_KEY);
+  if (!(subjectId in map)) return;
+  delete map[subjectId];
+  writeFallbackMap(FALLBACK_PROGRESS_KEY, map);
+}
+
+/** 合并 IndexedDB 与 localStorage 两份进度快照：按 updatedAt 取新，时间相同优先 IndexedDB */
+function pickNewerProgress(
+  primary: SubjectProgressRecord | undefined,
+  fallback: SubjectProgressRecord | undefined,
+): SubjectProgressRecord | undefined {
+  if (!primary) return fallback;
+  if (!fallback) return primary;
+  return fallback.updatedAt > primary.updatedAt ? fallback : primary;
+}
+
 /** 读取指定课程的学习进度 */
 export async function readSubjectProgress(
   subjectId: string,
 ): Promise<SubjectProgressRecord> {
+  const fallbackMap = readFallbackMap<SubjectProgressRecord>(FALLBACK_PROGRESS_KEY);
+  const fallbackRecord = fallbackMap[subjectId];
   const db = await getHubDb();
   if (db) {
     try {
       const record = await db.get('subjectProgress', subjectId);
-      return record ?? createEmptyProgress(subjectId);
+      return (
+        pickNewerProgress(record, fallbackRecord) ??
+        createEmptyProgress(subjectId)
+      );
     } catch {
       // 回退到 localStorage
     }
   }
-  const map = readFallbackMap<SubjectProgressRecord>(FALLBACK_PROGRESS_KEY);
-  return map[subjectId] ?? createEmptyProgress(subjectId);
+  return fallbackRecord ?? createEmptyProgress(subjectId);
 }
 
 /** 读取所有课程的学习进度 */
 export async function readAllSubjectProgress(): Promise<
   Record<string, SubjectProgressRecord>
 > {
+  const fallbackMap = readFallbackMap<SubjectProgressRecord>(FALLBACK_PROGRESS_KEY);
   const db = await getHubDb();
   if (db) {
     try {
       const rows = await db.getAll('subjectProgress');
       const result: Record<string, SubjectProgressRecord> = {};
       for (const row of rows) {
-        result[row.subjectId] = row;
+        result[row.subjectId] = pickNewerProgress(
+          row,
+          fallbackMap[row.subjectId],
+        ) as SubjectProgressRecord;
+      }
+      // 合并仅在 localStorage 中存在的降级记录，避免 IDB 恢复后历史进度“消失”
+      for (const [subjectId, fallback] of Object.entries(fallbackMap)) {
+        if (!result[subjectId]) {
+          result[subjectId] = fallback;
+        }
       }
       return result;
     } catch {
       // 回退到 localStorage
     }
   }
-  return readFallbackMap<SubjectProgressRecord>(FALLBACK_PROGRESS_KEY);
+  return fallbackMap;
 }
 
 /** 写入指定课程的学习进度 */
@@ -130,6 +162,8 @@ export async function writeSubjectProgress(
   if (db) {
     try {
       await db.put('subjectProgress', normalized);
+      // 主存储已写入最新快照，清理降级存储中的旧副本，避免后续合并读回旧值
+      removeFallbackProgress(normalized.subjectId);
       return;
     } catch {
       // 回退到 localStorage
@@ -208,6 +242,7 @@ export async function writeAppSetting(
 /** 清空指定课程（或全部）的学习进度 */
 export async function clearSubjectProgress(subjectId?: string): Promise<void> {
   const db = await getHubDb();
+  let clearedInDb = false;
   if (db) {
     try {
       if (subjectId) {
@@ -215,13 +250,18 @@ export async function clearSubjectProgress(subjectId?: string): Promise<void> {
       } else {
         await db.clear('subjectProgress');
       }
-      return;
+      clearedInDb = true;
     } catch {
       // 回退到 localStorage
     }
   }
   if (!subjectId) {
+    // 无论主存储是否清理成功，都同步清空降级存储，避免旧数据被合并读回
     writeFallbackMap(FALLBACK_PROGRESS_KEY, {});
+    return;
+  }
+  if (clearedInDb) {
+    removeFallbackProgress(subjectId);
     return;
   }
   const map = readFallbackMap<SubjectProgressRecord>(FALLBACK_PROGRESS_KEY);

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -49,11 +50,75 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   );
   const [isReady, setIsReady] = useState(false);
 
+  // 以 ref 同步最新快照，保证事件处理中连续更新与异步加载合并都能拿到最新值
+  const recordsRef = useRef<Record<string, SubjectProgressRecord>>({});
+  const readyRef = useRef(false);
+  // 记录启动加载完成前被乐观修改的科目，加载完成后合并而不是被旧快照覆盖
+  const dirtySubjectIdsRef = useRef<Set<string>>(new Set());
+  // 串行化写入队列，避免并发 IndexedDB 写入乱序覆盖
+  const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  const enqueueWrite = useCallback(
+    (subjectId: string, record: SubjectProgressRecord) => {
+      writeQueueRef.current = writeQueueRef.current
+        .then(() => writeSubjectProgress(record))
+        .catch(() => {
+          // 写入失败时保留脏标记，等待后续刷新或更新重试
+          dirtySubjectIdsRef.current.add(subjectId);
+          if (import.meta.env.DEV) {
+            console.warn('[progress] 写入学习进度失败', subjectId);
+          }
+        });
+    },
+    [],
+  );
+
   const refreshAll = useCallback(async () => {
+    // 等待已排队的进度写入完成后再读取，避免刷新读到旧快照
+    await writeQueueRef.current;
     const loaded = await readAllSubjectProgress();
-    setRecords(loaded);
+    const merged: Record<string, SubjectProgressRecord> = { ...loaded };
+    const dirty = dirtySubjectIdsRef.current;
+
+    // 合并启动加载期间产生的本地乐观变更（集合取并集，避免已勾选内容被旧快照覆盖）
+    for (const subjectId of dirty) {
+      const local = recordsRef.current[subjectId];
+      const remote = loaded[subjectId];
+      if (!local) {
+        delete merged[subjectId];
+        continue;
+      }
+      if (!remote) {
+        merged[subjectId] = local;
+        continue;
+      }
+      merged[subjectId] = {
+        subjectId,
+        masteredIds: Array.from(
+          new Set([...remote.masteredIds, ...local.masteredIds]),
+        ),
+        wrongIds: Array.from(new Set([...remote.wrongIds, ...local.wrongIds])),
+        lastActiveKpId: local.lastActiveKpId ?? remote.lastActiveKpId,
+        updatedAt: Math.max(local.updatedAt, remote.updatedAt),
+      };
+    }
+
+    recordsRef.current = merged;
+    setRecords(merged);
+    readyRef.current = true;
     setIsReady(true);
-  }, []);
+
+    // 将启动期被合并的脏记录按序写回主存储
+    if (dirty.size > 0) {
+      const pending = Array.from(dirty)
+        .map((subjectId) => merged[subjectId])
+        .filter((record): record is SubjectProgressRecord => Boolean(record));
+      dirty.clear();
+      for (const record of pending) {
+        enqueueWrite(record.subjectId, record);
+      }
+    }
+  }, [enqueueWrite]);
 
   useEffect(() => {
     void refreshAll();
@@ -64,21 +129,30 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       subjectId: string,
       updater: (prev: SubjectProgressRecord) => SubjectProgressRecord,
     ) => {
-      setRecords((prev) => {
-        const current = prev[subjectId] ?? emptyRecord(subjectId);
-        const next = {
-          ...updater(current),
-          subjectId,
-          updatedAt: Date.now(),
-        };
-        void writeSubjectProgress(next);
-        return {
-          ...prev,
-          [subjectId]: next,
-        };
-      });
+      const current = recordsRef.current[subjectId] ?? emptyRecord(subjectId);
+      const updated = updater(current);
+      // 状态未变化（如重复标记同一考点/重复加入同一错题）时直接跳过，避免无意义写库
+      if (updated === current) return;
+
+      const next: SubjectProgressRecord = {
+        ...updated,
+        subjectId,
+        updatedAt: Date.now(),
+      };
+      const nextRecords = {
+        ...recordsRef.current,
+        [subjectId]: next,
+      };
+      recordsRef.current = nextRecords;
+      setRecords(nextRecords);
+
+      if (readyRef.current) {
+        enqueueWrite(subjectId, next);
+      } else {
+        dirtySubjectIdsRef.current.add(subjectId);
+      }
     },
-    [],
+    [enqueueWrite],
   );
 
   const getRecord = useCallback(
@@ -138,22 +212,45 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const setLastActiveKp = useCallback(
     (subjectId: string, kpId: string | null) => {
-      updateRecord(subjectId, (prev) => ({
-        ...prev,
-        lastActiveKpId: kpId,
-      }));
+      updateRecord(subjectId, (prev) => {
+        if (prev.lastActiveKpId === kpId) return prev;
+        return {
+          ...prev,
+          lastActiveKpId: kpId,
+        };
+      });
     },
     [updateRecord],
   );
 
-  const resetSubject = useCallback(async (subjectId: string) => {
-    setRecords((prev) => {
-      const next = { ...prev };
-      delete next[subjectId];
-      return next;
-    });
-    await clearSubjectProgress(subjectId);
-  }, []);
+  const resetSubject = useCallback(
+    async (subjectId: string) => {
+      const nextRecords = { ...recordsRef.current };
+      delete nextRecords[subjectId];
+      recordsRef.current = nextRecords;
+      setRecords(nextRecords);
+      if (!readyRef.current) {
+        // 启动期重置：标记为脏，防止异步加载把被清空的记录重新读回
+        dirtySubjectIdsRef.current.add(subjectId);
+      }
+
+      // 清理操作同样进入串行队列，确保不会早于更早的进度写入落库
+      const clearPromise = writeQueueRef.current.then(() =>
+        clearSubjectProgress(subjectId),
+      );
+      writeQueueRef.current = clearPromise.catch(() => {
+        dirtySubjectIdsRef.current.add(subjectId);
+      });
+      try {
+        await clearPromise;
+      } catch (err) {
+        // 清理失败时重新拉取真实持久化状态并向上抛出错误
+        await refreshAll();
+        throw err;
+      }
+    },
+    [refreshAll],
+  );
 
   const value = useMemo<ProgressContextValue>(
     () => ({
@@ -203,6 +300,12 @@ export function useSubjectProgress(subjectId: string) {
     [record.masteredIds],
   );
   const wrongSet = useMemo(() => new Set(record.wrongIds), [record.wrongIds]);
+  // 暴露稳定的重置回调，避免调用方因整份进度对象变化而重复创建副作用依赖
+  const stableResetSubject = ctx.resetSubject;
+  const resetProgress = useCallback(
+    () => stableResetSubject(subjectId),
+    [stableResetSubject, subjectId],
+  );
 
   return useMemo(
     () => ({
@@ -222,9 +325,9 @@ export function useSubjectProgress(subjectId: string) {
         ctx.removeWrong(subjectId, questionId),
       setLastActiveKp: (kpId: string | null) =>
         ctx.setLastActiveKp(subjectId, kpId),
-      resetProgress: () => ctx.resetSubject(subjectId),
+      resetProgress,
     }),
-    [ctx, record, masteredSet, wrongSet, subjectId],
+    [ctx, record, masteredSet, wrongSet, resetProgress, subjectId],
   );
 }
 
