@@ -1,5 +1,10 @@
 import { memo, useMemo } from 'react';
-import { escapeHtml, formatRichText, highlightInlineTokens } from '@/lib/math';
+import {
+  escapeHtml,
+  formatRichText,
+  highlightInlineTokens,
+  renderTexToHtml,
+} from '@/lib/math';
 import { cn } from '@/lib/cn';
 
 interface RichTextProps {
@@ -21,9 +26,15 @@ export const RichText = memo(function RichText({
 }: RichTextProps) {
   const html = useMemo(() => {
     if (!content) return '';
-    return mode === 'inline'
-      ? highlightInlineTokens(escapeHtml(content))
-      : formatRichText(content);
+    if (mode === 'inline') {
+      const trimmed = content.trim();
+      const singleFormula = trimmed.match(/^\$\$([\s\S]+?)\$\$$/);
+      if (singleFormula && trimmed.match(/\$\$/g)?.length === 2) {
+        return renderTexToHtml(escapeHtml(singleFormula[1]), false);
+      }
+      return highlightInlineTokens(escapeHtml(content));
+    }
+    return formatRichText(content);
   }, [content, mode]);
 
   if (!html) return null;
@@ -31,7 +42,7 @@ export const RichText = memo(function RichText({
   if (mode === 'inline') {
     return (
       <span
-        className={className}
+        className={cn('learn-inline-rich', className)}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );

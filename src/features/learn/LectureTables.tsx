@@ -26,7 +26,7 @@ export function LectureTables({ tables }: LectureTablesProps) {
               aria-hidden="true"
             />
             <h5 className="text-xs font-bold text-ink sm:text-sm">
-              {tbl.title}
+              <RichText content={tbl.title} mode="inline" />
             </h5>
           </div>
           <div className="overflow-x-auto">
@@ -39,7 +39,7 @@ export function LectureTables({ tables }: LectureTablesProps) {
                       scope="col"
                       className="whitespace-nowrap px-3.5 py-2.5 font-bold sm:px-4"
                     >
-                      {header}
+                      <RichText content={header} mode="inline" />
                     </th>
                   ))}
                 </tr>

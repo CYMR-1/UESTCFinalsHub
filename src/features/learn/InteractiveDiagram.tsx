@@ -98,7 +98,9 @@ export function InteractiveDiagram({
       <div className="flex items-center justify-between gap-3 border-b border-hairline pb-2.5">
         <figcaption className="flex items-center gap-2 text-sm font-bold text-ink">
           <Layers className="h-4 w-4 shrink-0 text-subject" aria-hidden="true" />
-          <span>{diagram.title}</span>
+          <span>
+            <RichText content={diagram.title} mode="inline" />
+          </span>
         </figcaption>
         <button
           type="button"
@@ -140,7 +142,9 @@ export function InteractiveDiagram({
                   className="h-2 w-2 shrink-0 rounded-full bg-warn"
                   aria-hidden="true"
                 />
-                <span>{selectedInfo.title}</span>
+                <span>
+                  <RichText content={selectedInfo.title} mode="inline" />
+                </span>
               </div>
               <button
                 type="button"

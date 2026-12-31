@@ -211,3 +211,26 @@
     animation: none !important;
   }
 }
+
+/* 行内富文本（表格/表头/图示与节点标题）内的单公式兜底保持紧凑行内显示 */
+.learn-inline-rich .math-block {
+  display: inline-block;
+  margin: 0 0.12rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  vertical-align: middle;
+  text-align: left;
+  overflow: visible;
+}
+
+.learn-inline-rich .math-block .katex-display,
+.learn-inline-rich .math-block .katex-display > .katex {
+  display: inline;
+  margin: 0;
+}
+
+.learn-inline-rich .math-inline .katex {
+  font-size: 0.96em;
+}

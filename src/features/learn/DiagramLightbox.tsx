@@ -147,7 +147,9 @@ export function DiagramLightbox({
                         className="h-4 w-4 shrink-0 text-subject"
                         aria-hidden="true"
                       />
-                      <span className="truncate">{diagram.title}</span>
+                      <span className="truncate">
+                        <RichText content={diagram.title} mode="inline" />
+                      </span>
                     </Dialog.Title>
                     <Dialog.Description className="mt-0.5 truncate text-xs text-ink-muted">
                       支持缩放检视与点击节点展开解析 · 按 Esc 关闭
@@ -240,7 +242,9 @@ export function DiagramLightbox({
                               className="h-2 w-2 shrink-0 rounded-full bg-warn"
                               aria-hidden="true"
                             />
-                            <span>{selectedInfo.title}</span>
+                            <span>
+                              <RichText content={selectedInfo.title} mode="inline" />
+                            </span>
                           </div>
                           <button
                             type="button"

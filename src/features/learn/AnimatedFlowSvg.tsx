@@ -262,7 +262,9 @@ export function AnimatedFlowSvg({
             )}
             aria-hidden="true"
           />
-          <span>{diagram.title}</span>
+          <span>
+            <RichText content={diagram.title} mode="inline" />
+          </span>
         </figcaption>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -337,7 +339,9 @@ export function AnimatedFlowSvg({
                   className="h-2 w-2 shrink-0 rounded-full bg-warn"
                   aria-hidden="true"
                 />
-                <span>{selectedInfo.title}</span>
+                <span>
+                  <RichText content={selectedInfo.title} mode="inline" />
+                </span>
               </div>
               <button
                 type="button"
