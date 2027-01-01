@@ -210,7 +210,7 @@
 }
 
 .learn-inline-rich .math-inline .katex {
-  font-size: 0.96em;
+  font-size: 1.02em;
 }
 
 /* 标题与目录按钮内公式继承宿主文字色（适配选中/悬停与亮暗双模式） */
@@ -230,13 +230,41 @@
   box-shadow: inset 0 1px 3px rgba(2, 6, 23, 0.45);
 }
 
-/* 嵌入微凹公式块内部的块级公式去除重复边框与底色 */
+/* 嵌入微凹公式块内部的块级公式去除重复边框与底色；移动端适度收敛字号，桌面保持 1.15em */
+.learn-formula-well .learn-formula-rich .katex {
+  font-size: 1.04em;
+}
+
+@media (min-width: 640px) {
+  .learn-formula-well .learn-formula-rich .katex {
+    font-size: 1.15em;
+  }
+}
+
+/* 由外层滚动容器统一承担横向滚动，避免嵌套双滚动条并在分母下方留出缓冲空间 */
 .learn-formula-well .math-block {
-  margin: 0.4rem 0;
-  padding: 0;
+  margin: 0.2rem 0;
+  padding: 0.2rem 0 0.35rem;
   border: 0;
   border-radius: 0;
   background-color: transparent;
+  text-align: left;
+  overflow-x: visible;
+  overflow-y: visible;
+  min-width: max-content;
+}
+
+.learn-formula-well .math-block .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.learn-formula-well .math-block .katex-display > .katex {
+  text-align: left;
+}
+
+.learn-formula-well .math-inline {
+  margin-inline: 0.16rem;
 }
 
 /* 刊物级阅读区：适当放宽段落间距并保持舒适行高 */

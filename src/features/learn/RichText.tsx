@@ -10,8 +10,8 @@ import { cn } from '@/lib/cn';
 interface RichTextProps {
   /** 原始文本（支持段落、项目符号、带圈数字、加粗、行内代码与 $$ KaTeX 公式） */
   content: string;
-  /** inline 模式用于摘要/标题/表格单元格；block 模式用于精讲正文与例题 */
-  mode?: 'block' | 'inline';
+  /** inline 用于摘要/标题/表格；formula 用于核心公式卡（启用块级或 \displaystyle）；block 用于精讲正文 */
+  mode?: 'block' | 'inline' | 'formula';
   className?: string;
 }
 
@@ -26,6 +26,15 @@ export const RichText = memo(function RichText({
 }: RichTextProps) {
   const html = useMemo(() => {
     if (!content) return '';
+    if (mode === 'formula') {
+      const trimmed = content.trim();
+      const singleFormula = trimmed.match(/^\$\$([\s\S]+?)\$\$$/);
+      // 纯单公式使用真实 displayMode，混排说明文字则透传 forceDisplayStyle 保持分式/求和号完整高度
+      if (singleFormula && trimmed.match(/\$\$/g)?.length === 2) {
+        return renderTexToHtml(escapeHtml(singleFormula[1]), true);
+      }
+      return highlightInlineTokens(escapeHtml(content), false, true);
+    }
     if (mode === 'inline') {
       const trimmed = content.trim();
       const singleFormula = trimmed.match(/^\$\$([\s\S]+?)\$\$$/);
@@ -38,6 +47,15 @@ export const RichText = memo(function RichText({
   }, [content, mode]);
 
   if (!html) return null;
+
+  if (mode === 'formula') {
+    return (
+      <div
+        className={cn('learn-formula-rich', className)}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
 
   if (mode === 'inline') {
     return (

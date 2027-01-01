@@ -257,7 +257,7 @@ export function KnowledgeSheet({
             </div>
             {roadmap ? (
               <p className="max-w-3xl text-xs leading-relaxed text-ink-secondary sm:text-[13.5px]">
-                {roadmap}
+                <RichText content={roadmap} mode="inline" />
               </p>
             ) : null}
           </div>
@@ -494,13 +494,13 @@ export function KnowledgeSheet({
 
                 {/* 分型 3：数学公式 / 关键代码 —— 微凹等宽纸面块（无四周边框） */}
                 {kp.formula ? (
-                  <div className="learn-formula-well space-y-2 overflow-x-auto rounded-lg px-5 py-4 text-sm text-ink">
-                    <div className="flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-wide text-subject">
+                  <div className="learn-formula-well space-y-2 rounded-lg px-3.5 py-3 text-sm text-ink sm:px-5 sm:py-4">
+                    <div className="flex items-center gap-1.5 font-sans text-xs font-bold tracking-wide text-subject">
                       <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>核心公式与参数</span>
                     </div>
-                    <div className="text-[13.5px] leading-[2] sm:text-sm">
-                      <RichText content={kp.formula} mode="inline" />
+                    <div className="min-w-0 overflow-x-auto pb-1.5 text-[15.5px] leading-[2.15] sm:text-[17px]">
+                      <RichText content={kp.formula} mode="formula" />
                     </div>
                   </div>
                 ) : null}

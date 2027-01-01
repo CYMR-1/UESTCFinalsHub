@@ -245,7 +245,7 @@
 }
 
 .math-inline .katex {
-  font-size: 0.98em;
+  font-size: 1.04em;
 }
 
 .math-block {
@@ -259,6 +259,10 @@
   overflow-x: auto;
   overflow-y: hidden;
   text-align: center;
+}
+
+.math-block .katex {
+  font-size: 1.12em;
 }
 
 .math-block .katex-display {

@@ -21,10 +21,22 @@ export function unescapeMathEntities(s: string): string {
 
 /**
  * 本地同步渲染 KaTeX 公式（零外网 CDN 依赖）
+ * @param forceDisplayStyle 在行内混排公式槽中强制启用 \displaystyle，避免分式/二项式/求和号被压扁
  */
-export function renderTexToHtml(rawTex: string, displayMode = false): string {
-  const tex = unescapeMathEntities(rawTex).trim();
-  if (!tex) return '';
+export function renderTexToHtml(
+  rawTex: string,
+  displayMode = false,
+  forceDisplayStyle = false,
+): string {
+  const baseTex = unescapeMathEntities(rawTex).trim();
+  if (!baseTex) return '';
+  // 若调用方已显式指定 \displaystyle 或 \textstyle，则不再重复注入
+  const tex =
+    !displayMode &&
+    forceDisplayStyle &&
+    !/^\\(?:displaystyle|textstyle)\b/.test(baseTex)
+      ? `\\displaystyle ${baseTex}`
+      : baseTex;
   try {
     const rendered = katex.renderToString(tex, {
       displayMode: !!displayMode,
@@ -35,17 +47,19 @@ export function renderTexToHtml(rawTex: string, displayMode = false): string {
       ? `<span class="math-block">${rendered}</span>`
       : `<span class="math-inline">${rendered}</span>`;
   } catch {
-    return `<span class="math-pending ${displayMode ? 'math-block' : 'math-inline'}" data-tex="${escapeHtml(tex)}" data-display="${displayMode ? '1' : '0'}">$$${escapeHtml(tex)}$$</span>`;
+    return `<span class="math-pending ${displayMode ? 'math-block' : 'math-inline'}" data-tex="${escapeHtml(baseTex)}" data-display="${displayMode ? '1' : '0'}">$$${escapeHtml(baseTex)}$$</span>`;
   }
 }
 
 /**
  * 行内富文本高亮：与基线 `code_artifact.html` 等价，顺序处理公式、反引号代码、加粗与 NTFS/Hex 标记
  * @param allowBlock 为 false 时即使整段仅含一条 `$$...$$` 也强制按行内 KaTeX 渲染
+ * @param forceDisplayStyle 为 true 时为行内渲染公式注入 \displaystyle 以保持完整字高
  */
 export function highlightInlineTokens(
   safeText: string,
   allowBlock = true,
+  forceDisplayStyle = false,
 ): string {
   if (!safeText) return '';
   const mathBlocks: string[] = [];
@@ -56,7 +70,7 @@ export function highlightInlineTokens(
   let out = safeText.replace(/\$\$([\s\S]+?)\$\$/g, (full, inner: string) => {
     const idx = mathBlocks.length;
     const isBlock = allowBlock && trimmedWhole === full.trim();
-    mathBlocks.push(renderTexToHtml(inner, isBlock));
+    mathBlocks.push(renderTexToHtml(inner, isBlock, !isBlock && forceDisplayStyle));
     return `\uE000MATH${idx}\uE001`;
   });
 
