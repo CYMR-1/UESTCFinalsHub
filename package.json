@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
-    "verify:content": "npx tsx scripts/validate-subjects.ts",
+    "verify:content": "npx tsx --import ./scripts/svg-raw-register.mjs scripts/validate-subjects.ts",
     "test:storage": "npx tsx --test scripts/test-storage.ts"
   },
   "dependencies": {
