@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { BookOpen, Check, ChevronDown, ListTree } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Check, ChevronDown, ListTree } from 'lucide-react';
 import type { KnowledgePoint, ModuleItem } from '@/types/subject';
 import { DURATION_FAST, EASE_ENTER, SPRING_SNAPPY } from '@/lib/motion';
 import { cn } from '@/lib/cn';
@@ -10,6 +10,7 @@ import { RichText } from './RichText';
 interface TocRailProps {
   subjectId: string;
   mode?: LearnSummaryMode;
+  onModeChange: (mode: LearnSummaryMode) => void;
   modules: readonly ModuleItem[];
   allKnowledgePoints: readonly KnowledgePoint[];
   filteredKnowledgePoints: readonly KnowledgePoint[];
@@ -525,6 +526,7 @@ function ChapterTocList({
 export function DesktopTocRail({
   subjectId,
   mode = 'kp',
+  onModeChange,
   modules,
   allKnowledgePoints,
   filteredKnowledgePoints,
@@ -564,16 +566,26 @@ export function DesktopTocRail({
       className="sticky top-20 hidden overflow-hidden rounded-xl border border-hairline/80 bg-card lg:block"
       aria-label={mode === 'chapter' ? '章节目录索引' : '考点目录索引'}
     >
-      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
-        <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
+      {/* 极简目录标题按钮（单击直接切换考点/章节目录）与右侧进度徽章 */}
+      <div className="flex items-center justify-between gap-2 border-b border-hairline px-2.5 py-2">
+        <button
+          type="button"
+          onClick={() => onModeChange(mode === 'kp' ? 'chapter' : 'kp')}
+          title={mode === 'kp' ? '点击切换为章节目录' : '点击切换为考点目录'}
+          aria-label={mode === 'kp' ? '点击切换为章节目录' : '点击切换为考点目录'}
+          className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold text-ink transition-colors hover:bg-subtle hover:text-subject"
+        >
           {mode === 'chapter' ? (
-            <BookOpen className="h-3.5 w-3.5 text-subject" aria-hidden="true" />
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-subject" aria-hidden="true" />
           ) : (
-            <ListTree className="h-3.5 w-3.5 text-subject" aria-hidden="true" />
+            <ListTree className="h-3.5 w-3.5 shrink-0 text-subject" aria-hidden="true" />
           )}
-          <span>{mode === 'chapter' ? '章节目录' : '考点目录'}</span>
-        </span>
-        <span className="mono text-[11px] font-semibold text-ink-muted tabular-nums">
+          <span className="whitespace-nowrap">
+            {mode === 'chapter' ? '章节目录' : '考点目录'}
+          </span>
+          <ArrowLeftRight className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+        </button>
+        <span className="mono shrink-0 px-1.5 text-[11px] font-semibold text-ink-muted tabular-nums">
           {badgeText}
         </span>
       </div>
@@ -617,6 +629,7 @@ export function DesktopTocRail({
 export function MobileTocDrawer({
   subjectId,
   mode = 'kp',
+  onModeChange,
   modules,
   allKnowledgePoints,
   filteredKnowledgePoints,
@@ -657,32 +670,45 @@ export function MobileTocDrawer({
 
   return (
     <div className="lg:hidden">
-      <button
-        type="button"
-        onClick={() => onMobileOpenChange(!mobileOpen)}
-        aria-expanded={mobileOpen}
-        aria-controls="learn-mobile-toc-panel"
-        className="flex w-full cursor-pointer items-center justify-between rounded-md border border-hairline bg-card px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle"
-      >
-        <span className="flex items-center gap-2">
+      {/* 外层容器包裹两个同级兄弟按钮：左侧切换目录模式，右侧控制抽屉展开/收起 */}
+      <div className="flex w-full items-stretch overflow-hidden rounded-md border border-hairline bg-card">
+        <button
+          type="button"
+          onClick={() => onModeChange(mode === 'kp' ? 'chapter' : 'kp')}
+          title={mode === 'kp' ? '点击切换为章节目录' : '点击切换为考点目录'}
+          aria-label={mode === 'kp' ? '点击切换为章节目录' : '点击切换为考点目录'}
+          className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 border-r border-hairline px-3.5 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle hover:text-subject"
+        >
           {mode === 'chapter' ? (
-            <BookOpen className="h-4 w-4 text-subject" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 shrink-0 text-subject" aria-hidden="true" />
           ) : (
-            <ListTree className="h-4 w-4 text-subject" aria-hidden="true" />
+            <ListTree className="h-4 w-4 shrink-0 text-subject" aria-hidden="true" />
           )}
-          <span>{mode === 'chapter' ? '章节目录索引' : '考点目录索引'}</span>
-          <span className="mono text-[11px] font-medium text-ink-muted tabular-nums">
+          <span className="whitespace-nowrap">
+            {mode === 'chapter' ? '章节目录' : '考点目录'}
+          </span>
+          <ArrowLeftRight className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onMobileOpenChange(!mobileOpen)}
+          aria-expanded={mobileOpen}
+          aria-controls="learn-mobile-toc-panel"
+          className="flex min-h-[42px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+        >
+          <span className="mono truncate text-[11px] font-medium text-ink-muted tabular-nums">
             ({badgeText})
           </span>
-        </span>
-        <ChevronDown
-          className={cn(
-            'h-4 w-4 text-ink-muted transition-transform duration-200',
-            mobileOpen && 'rotate-180',
-          )}
-          aria-hidden="true"
-        />
-      </button>
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200',
+              mobileOpen && 'rotate-180',
+            )}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {mobileOpen ? (

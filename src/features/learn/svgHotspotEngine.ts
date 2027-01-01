@@ -7,9 +7,111 @@ export interface SvgNodeExplanation {
   label: string;
 }
 
+/** 通用高频停用词（避免兜底打分被“核心/考点/阶段”等泛词干扰） */
+const FALLBACK_STOPWORDS = new Set([
+  '核心',
+  '考点',
+  '重点',
+  '难点',
+  '高频',
+  '阶段',
+  '内容',
+  '关系',
+  '架构',
+  '总览',
+  '要点',
+  '作用',
+  '问题',
+  '说明',
+  '定义',
+  '定位',
+  '特点',
+  '主要',
+  '基本',
+  '重要',
+]);
+
+/** 从节点文本中提取用于兜底匹配的关键词 */
+function extractMatchTokens(cleanLabel: string): string[] {
+  const raw = cleanLabel
+    .split(/[\s：:（）()·/→,，、｜|]+/)
+    .map((t) => t.replace(/[“”"'`「」【】]/g, '').trim())
+    .filter((t) => t.length >= 2 && !FALLBACK_STOPWORDS.has(t));
+  return [...new Set(raw)];
+}
+
+/** 将长段落拆分为精炼原子句段（单行 / 项目符号 / 带圈序号项 / 分号句号子句），杜绝整段照搬 */
+function splitAtomicSnippets(rawText: string): string[] {
+  const noFence = rawText.replace(/```[\s\S]*?```/g, ' ');
+  const results: string[] = [];
+
+  for (const rawLine of noFence.split(/\n+/)) {
+    const line = rawLine.trim().replace(/^[•\-*]\s*/, '');
+    if (!line) continue;
+
+    // 优先按带圈序号 ①–⑧ 拆开，确保每个兄弟节点只命中对应那 1 条
+    const circledMatches = [...line.matchAll(/[①②③④⑤⑥⑦⑧]/g)];
+    if (circledMatches.length >= 2) {
+      const intro = line.slice(0, circledMatches[0].index ?? 0).trim();
+      if (intro.length >= 8) results.push(intro);
+      for (let i = 0; i < circledMatches.length; i++) {
+        const start = circledMatches[i].index ?? 0;
+        const end =
+          i + 1 < circledMatches.length
+            ? (circledMatches[i + 1].index ?? line.length)
+            : line.length;
+        const chunk = line
+          .slice(start, end)
+          .trim()
+          .replace(/[；;]+$/, '');
+        if (chunk.length >= 6) results.push(chunk);
+      }
+      continue;
+    }
+
+    // 超过 90 字的单行继续按句号/分号细分，仅取最相关的 1–2 句
+    if (line.length > 90) {
+      const parts = line
+        .split(/(?<=[；;。])/)
+        .map((p) => p.trim())
+        .filter((p) => p.length >= 8);
+      if (parts.length >= 2) {
+        results.push(...parts);
+        continue;
+      }
+    }
+
+    if (line.length >= 6) {
+      results.push(line);
+    }
+  }
+
+  return results;
+}
+
+/** 计算候选文本与节点关键词的匹配权重 */
+function scoreCandidate(text: string, tokens: string[]): number {
+  const hay = text.toUpperCase();
+  let score = 0;
+  for (const tk of tokens) {
+    const upper = tk.toUpperCase();
+    if (hay.includes(upper)) {
+      score += tk.length * 2;
+      // 命中行首引导词（冒号前）额外加权
+      const leadEnd = text.search(/[：:]/);
+      if (leadEnd > 0 && text.slice(0, leadEnd).toUpperCase().includes(upper)) {
+        score += 3;
+      }
+    }
+  }
+  return score;
+}
+
 /**
- * 复刻基线 code_artifact.html 第 9907–9942 行：
- * 优先匹配 svgNodeDetails[kpId] 词典；未命中时检索精讲段落关键词智能兜底。
+ * 智能解析 SVG 节点详情：
+ * 1. 优先匹配 svgNodeDetails[kpId]（按命中词条长度取最特异匹配）；
+ * 2. 未命中时从 knowledgePoints.details、lectureTables[kpId] 行及 detailedLectures 拆分出的原子句段中择优返回 1–2 句；
+ * 3. 仍无高分命中时仅截取最相关的单句读图要点，严禁将整段 ①–⑥ 照搬给多个兄弟节点。
  */
 export function findSvgNodeExplanation(
   kpId: string,
@@ -21,56 +123,137 @@ export function findSvgNodeExplanation(
   const curated = bundle.svgNodeDetails[kpId] ?? [];
   const cleanUpper = clean.toUpperCase();
 
+  // 按匹配关键字最长长度选取最特异的策展词条，防止短词误吞长节点
+  let bestCurated: { title: string; desc: string; len: number } | null = null;
   for (const item of curated) {
     const patterns = Array.isArray(item.match) ? item.match : [item.match];
-    if (patterns.some((p) => p && cleanUpper.includes(String(p).toUpperCase()))) {
+    for (const p of patterns) {
+      const pat = String(p || '').trim();
+      if (!pat) continue;
+      if (cleanUpper.includes(pat.toUpperCase())) {
+        if (!bestCurated || pat.length > bestCurated.len) {
+          bestCurated = {
+            title: item.title,
+            desc: item.desc || '',
+            len: pat.length,
+          };
+        }
+      }
+    }
+  }
+  if (bestCurated) {
+    return {
+      title: bestCurated.title,
+      desc: bestCurated.desc,
+      label: clean,
+    };
+  }
+
+  const tokens = extractMatchTokens(clean);
+  if (tokens.length > 0) {
+    const candidates: Array<{ text: string; priority: number }> = [];
+
+    // 来源 1：knowledgePoints.details 单条拆分
+    const kp = bundle.knowledgePoints.find((item) => item.id === kpId);
+    if (kp?.details) {
+      const detailParts = Array.isArray(kp.details) ? kp.details : [kp.details];
+      for (const part of detailParts) {
+        if (typeof part !== 'string') continue;
+        for (const snippet of splitAtomicSnippets(part)) {
+          candidates.push({ text: snippet, priority: 2 });
+        }
+      }
+    }
+
+    // 来源 2：lectureTables[kpId] 表格单行语义拼接
+    const tables = bundle.lectureTables[kpId] ?? [];
+    for (const table of tables) {
+      for (const row of table.rows) {
+        const joined = row
+          .map((cell, idx) => {
+            const val = String(cell ?? '').trim();
+            if (!val) return '';
+            const head = String(table.headers[idx] ?? '').trim();
+            return head ? `${head}：${val}` : val;
+          })
+          .filter(Boolean)
+          .join('；');
+        if (joined.length >= 6) {
+          candidates.push({ text: joined, priority: 3 });
+        }
+      }
+    }
+
+    // 来源 3：detailedLectures[kpId].sections 拆分为单行/带圈单项/单句
+    const lecture = bundle.detailedLectures[kpId];
+    if (lecture && Array.isArray(lecture.sections)) {
+      for (const [, secBody] of lecture.sections) {
+        for (const snippet of splitAtomicSnippets(secBody)) {
+          candidates.push({ text: snippet, priority: 1 });
+        }
+      }
+    }
+
+    // 选取最高分且精炼的单个原子要点（拒绝整段拼接）
+    let bestText = '';
+    let bestScore = 0;
+    let bestPriority = 0;
+    for (const cand of candidates) {
+      const score = scoreCandidate(cand.text, tokens);
+      if (score <= 0) continue;
+      if (
+        score > bestScore ||
+        (score === bestScore && cand.priority > bestPriority)
+      ) {
+        bestScore = score;
+        bestPriority = cand.priority;
+        bestText = cand.text;
+      }
+    }
+
+    if (bestText && bestScore >= 4) {
+      const clipped =
+        bestText.length > 160 ? `${bestText.slice(0, 158)}…` : bestText;
       return {
-        title: item.title,
-        desc: item.desc || '',
+        title: clean || '图示节点详解',
+        desc: clipped,
         label: clean,
       };
     }
   }
 
-  // 智能兜底：检索对应考点精讲段落中的最高权重匹配
-  const lecture = bundle.detailedLectures[kpId];
-  if (lecture && Array.isArray(lecture.sections)) {
-    const tokens = clean
-      .split(/[\s：:（）()·/→,，]+/)
-      .filter((t) => t.length >= 2);
-    let bestSec: [string, string] | null = null;
-    let bestScore = 0;
-
-    for (const [secTitle, secBody] of lecture.sections) {
-      const hay = `${secTitle} ${secBody}`.toUpperCase();
-      let score = 0;
-      for (const tk of tokens) {
-        if (hay.includes(tk.toUpperCase())) {
-          score += tk.length;
+  // 终极兜底：从 fallbackNote 中仅选取与当前节点最匹配的 1 句
+  if (fallbackNote) {
+    const noteSentences = splitAtomicSnippets(fallbackNote);
+    if (tokens.length > 0 && noteSentences.length > 1) {
+      let bestNote = '';
+      let bestNoteScore = 0;
+      for (const s of noteSentences) {
+        const sc = scoreCandidate(s, tokens);
+        if (sc > bestNoteScore) {
+          bestNoteScore = sc;
+          bestNote = s;
         }
       }
-      if (score > bestScore) {
-        bestScore = score;
-        bestSec = [secTitle, secBody];
+      if (bestNote && bestNoteScore >= 4) {
+        return {
+          title: clean || '图示节点详解',
+          desc: bestNote,
+          label: clean,
+        };
       }
     }
-
-    if (bestSec && bestScore >= 2) {
-      const flattened = bestSec[1].replace(/\n+/g, ' ');
-      const snippet = flattened.slice(0, 240);
-      return {
-        title: clean || bestSec[0].replace(/^\d+\.\s*/, ''),
-        desc: snippet + (flattened.length > 240 ? '…' : ''),
-        label: clean,
-      };
-    }
+    const first = noteSentences[0] ?? fallbackNote;
+    return {
+      title: clean || '图示节点详解',
+      desc: first.length > 160 ? `${first.slice(0, 158)}…` : first,
+      label: clean,
+    };
   }
 
   return {
     title: clean || '图示节点详解',
-    desc:
-      fallbackNote ||
-      '点击图中不同功能模块，可对照核心精讲逐步核验各字段与步骤的作用。',
+    desc: '可对照上方本节精讲核验该节点定位与考点区分。',
     label: clean,
   };
 }
@@ -85,18 +268,22 @@ export interface BindSvgHotspotsOptions {
   kpId: string;
   fallbackNote: string;
   bundle: SubjectContentBundle;
-  onSelect: (info: SvgNodeExplanation) => void;
+  /** 传入 null 表示再次点击当前已激活节点以取消高亮并收起详情面板 */
+  onSelect: (info: SvgNodeExplanation | null) => void;
 }
 
 /**
- * 复刻基线 code_artifact.html 第 9944–10045 行：
- * 自动识别 SVG 内包含文字的 <rect> / <circle> 模块，绑定点击、键盘 Enter/Space 与高亮状态，
- * 返回匹配热点清单与完整卸载清理函数（避免 StrictMode 重复监听）。
+ * 自动识别 SVG 内包含文字的 <rect> / <circle> 模块，绑定点击、二次点击收起、
+ * 键盘 Enter/Space 与高亮状态，返回热点清单、清除高亮方法与完整卸载清理函数。
  */
 export function bindSvgHotspots(
   svg: SVGSVGElement,
   options: BindSvgHotspotsOptions,
-): { hotspots: SvgHotspotMeta[]; cleanup: () => void } {
+): {
+  hotspots: SvgHotspotMeta[];
+  clearActive: () => void;
+  cleanup: () => void;
+} {
   const { kpId, fallbackNote, bundle, onSelect } = options;
 
   const texts = Array.from(svg.querySelectorAll('text'))
@@ -168,6 +355,12 @@ export function bindSvgHotspots(
 
     const activate = (ev: Event) => {
       ev.stopPropagation();
+      // 再次点击当前已高亮节点：取消高亮并收起详情面板
+      if (shape.classList.contains('svg-hotspot-active')) {
+        clearActive();
+        onSelect(null);
+        return;
+      }
       clearActive();
       shape.classList.add('svg-hotspot-active');
       shape.setAttribute('data-active', 'true');
@@ -205,5 +398,5 @@ export function bindSvgHotspots(
     }
   };
 
-  return { hotspots, cleanup };
+  return { hotspots, clearActive, cleanup };
 }

@@ -514,9 +514,6 @@ export function LearnTab({
     <section className="space-y-8" aria-label="知识讲解工作台">
       <LearnFilters
         subjectId={subjectId}
-        hasHexAnnotations={Object.keys(bundle.hexAnnotations).length > 0}
-        summaryMode={summaryMode}
-        onSummaryModeChange={handleSummaryModeChange}
         totalKnowledgeCount={bundle.knowledgePoints.length}
         totalDiagramCount={totalDiagramCount}
         masteredCount={masteredSet.size}
@@ -534,10 +531,11 @@ export function LearnTab({
         onToggleUnmastered={() => setOnlyUnmastered((v) => !v)}
       />
 
-      {/* 移动端可折叠目录（按模式自动切换考点目录 / 章节目录） */}
+      {/* 移动端可折叠目录（顶部自带模式切换，按模式自动切换考点目录 / 章节目录） */}
       <MobileTocDrawer
         subjectId={subjectId}
         mode={summaryMode}
+        onModeChange={handleSummaryModeChange}
         modules={bundle.modules}
         allKnowledgePoints={bundle.knowledgePoints}
         filteredKnowledgePoints={filteredItems}
@@ -558,6 +556,7 @@ export function LearnTab({
         <DesktopTocRail
           subjectId={subjectId}
           mode={summaryMode}
+          onModeChange={handleSummaryModeChange}
           modules={bundle.modules}
           allKnowledgePoints={bundle.knowledgePoints}
           filteredKnowledgePoints={filteredItems}

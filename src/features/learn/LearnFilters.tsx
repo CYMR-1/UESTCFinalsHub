@@ -1,25 +1,17 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { FileText, Filter, Layers, Search, X } from 'lucide-react';
+import { Filter, Search, X } from 'lucide-react';
 import type {
   KnowledgeLevel,
   KnowledgePoint,
   ModuleItem,
 } from '@/types/subject';
-import { SPRING_SNAPPY } from '@/lib/motion';
-import { handleTabListKeyDown } from '@/lib/tabKeyboard';
 import { cn } from '@/lib/cn';
 import { KNOWLEDGE_LEVELS } from './helpers';
-
-const SUMMARY_MODE_KEYS = ['kp', 'chapter'] as const;
 
 /** 知识精讲视图总结模式：按知识点逐页精讲 | 按章节总览精要 */
 export type LearnSummaryMode = 'kp' | 'chapter';
 
 interface LearnFiltersProps {
   subjectId: string;
-  hasHexAnnotations: boolean;
-  summaryMode: LearnSummaryMode;
-  onSummaryModeChange: (mode: LearnSummaryMode) => void;
   totalKnowledgeCount: number;
   totalDiagramCount: number;
   masteredCount: number;
@@ -56,9 +48,6 @@ const SUBJECT_SEARCH_PLACEHOLDERS: Record<string, string> = {
  */
 export function LearnFilters({
   subjectId,
-  hasHexAnnotations,
-  summaryMode,
-  onSummaryModeChange,
   totalKnowledgeCount,
   totalDiagramCount,
   masteredCount,
@@ -75,7 +64,6 @@ export function LearnFilters({
   onlyUnmastered,
   onToggleUnmastered,
 }: LearnFiltersProps) {
-  const shouldReduceMotion = Boolean(useReducedMotion());
   const hasNonModFilter =
     selectedLevels.size > 0 || onlyUnmastered || query.trim() !== '';
   const allModulesActive = selectedModules.size === 0;
@@ -92,26 +80,12 @@ export function LearnFilters({
     <div className="space-y-6">
       {/* Swiss 建筑感标题条与无框大字指标条 */}
       <div className="flex flex-col justify-between gap-5 border-b border-hairline pb-6 sm:flex-row sm:items-end">
-        <div className="max-w-4xl space-y-2">
+        <div className="max-w-4xl space-y-1.5">
           <h2 className="font-serif-title text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">
-            课程知识体系与考纲详解
+            知识体系与考纲详解
           </h2>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            按专题系统整理全部{' '}
-            <span className="mono font-semibold text-ink tabular-nums">
-              {totalKnowledgeCount}
-            </span>{' '}
-            页考点，覆盖{' '}
-            <span className="mono font-semibold text-ink tabular-nums">
-              {modules.length}
-            </span>{' '}
-            个专题模块与{' '}
-            <span className="mono font-semibold text-ink tabular-nums">
-              {totalDiagramCount}
-            </span>{' '}
-            张可交互原理图示，支持关键词检索、
-            {hasHexAnnotations ? 'WinHex 逐字节拆解' : '结构对照表'}
-            与查漏补缺。
+          <p className="mono text-xs font-medium text-ink-muted tabular-nums">
+            {modules.length} 专题 · {totalKnowledgeCount} 考点 · {totalDiagramCount} 图示
           </p>
         </div>
 
@@ -140,71 +114,11 @@ export function LearnFilters({
         </div>
       </div>
 
-      {/* 开放式细横线分隔工具带（无重边框白卡外壳） */}
+      {/* 开放式细横线分隔工具带（无重边框白卡外壳；总结模式切换已移至目录顶部） */}
       <div className="space-y-4 border-b border-hairline pb-6">
-        {/* 总结视图分段切换器（按知识点总结 | 按章节总结） */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            role="tablist"
-            aria-label="知识总结视图模式"
-            className="inline-flex rounded-lg border border-hairline bg-subtle p-1"
-          >
-            {(
-              [
-                { key: 'kp', label: '按知识点总结', icon: FileText },
-                { key: 'chapter', label: '按章节总结', icon: Layers },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = summaryMode === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  tabIndex={active ? 0 : -1}
-                  data-tab-key={tab.key}
-                  onKeyDown={(e) =>
-                    handleTabListKeyDown(e, {
-                      keys: SUMMARY_MODE_KEYS,
-                      current: tab.key,
-                      onSelect: onSummaryModeChange,
-                    })
-                  }
-                  onClick={() => onSummaryModeChange(tab.key)}
-                  className={cn(
-                    'relative isolate inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors',
-                    active
-                      ? 'text-[var(--subject-on-accent)]'
-                      : 'text-ink-secondary hover:text-ink',
-                  )}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId={`learn-summary-mode-${subjectId}`}
-                      transition={shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY}
-                      className="pointer-events-none absolute inset-0 z-0 rounded-md bg-subject shadow-[var(--shadow-xs)]"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="text-xs text-ink-muted">
-            {summaryMode === 'kp'
-              ? '逐页聚焦单考点深度精讲、图示与交互演练'
-              : '按章节通览全章考纲主线、连贯讲义流、对照表与原理图解'}
-          </p>
-        </div>
-
-        {/* 检索框 + 动态考核要求多选（仅展示当前科目存在项并附带数量） */}
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative min-w-0 flex-1 xl:max-w-xl">
+        {/* 检索框（宽屏自适应拉长至右侧） + 动态考核要求多选（仅展示当前科目存在项并附带数量） */}
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
@@ -230,7 +144,7 @@ export function LearnFilters({
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex shrink-0 flex-wrap items-center gap-1.5"
             role="group"
             aria-label="考核要求多选筛选"
           >

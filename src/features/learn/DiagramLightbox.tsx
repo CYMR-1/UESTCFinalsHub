@@ -87,7 +87,9 @@ export function DiagramLightbox({
           bundle,
           onSelect: (info) => {
             setSelectedInfo(info);
-            onNodeMatchRef.current?.(info.label);
+            if (info) {
+              onNodeMatchRef.current?.(info.label);
+            }
           },
         });
         stage.dataset.hotspotBound = '1';

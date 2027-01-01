@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Layers, Maximize2, X } from 'lucide-react';
 import type { SubjectContentBundle, SvgDiagramItem } from '@/types/subject';
-import { SPRING_SNAPPY } from '@/lib/motion';
+import { EASE_ENTER } from '@/lib/motion';
 import { cn } from '@/lib/cn';
 import { RichText } from './RichText';
 import { bindSvgHotspots, type SvgNodeExplanation } from './svgHotspotEngine';
@@ -50,6 +50,7 @@ export function InteractiveDiagram({
 
   const onNodeMatchRef = useRef(onNodeMatch);
   onNodeMatchRef.current = onNodeMatch;
+  const clearHotspotRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     setSelectedInfo(null);
@@ -75,16 +76,22 @@ export function InteractiveDiagram({
     const svg = stage.querySelector('svg');
     if (!svg) return;
 
-    const { cleanup } = bindSvgHotspots(svg, {
+    const { clearActive, cleanup } = bindSvgHotspots(svg, {
       kpId,
       fallbackNote: diagram.note,
       bundle,
       onSelect: (info) => {
         setSelectedInfo(info);
-        onNodeMatchRef.current?.(info.label);
+        if (info) {
+          onNodeMatchRef.current?.(info.label);
+        }
       },
     });
-    return cleanup;
+    clearHotspotRef.current = clearActive;
+    return () => {
+      clearHotspotRef.current = null;
+      cleanup();
+    };
   }, [kpId, diagram.svg, diagram.note, bundle]);
 
   return (
@@ -112,28 +119,19 @@ export function InteractiveDiagram({
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[11.5px] text-subject">
-        <span
-          className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-warn"
-          aria-hidden="true"
-        />
-        <span>
-          交互提示：点击图中任意区块（标记段、偏移字段或节点）即可展开解析，右上角可全屏缩放
-        </span>
-      </div>
-
       <div ref={stageRef} className="learn-diagram-box overflow-x-auto py-1">
         <DiagramSvgSurface html={diagram.svg} />
       </div>
 
-      <AnimatePresence mode="wait">
+      {/* 仅首次展开/收起保留轻动画；已展开切换节点时原地零延迟更新文案 */}
+      <AnimatePresence initial={false}>
         {selectedInfo ? (
           <motion.div
-            key={selectedInfo.title}
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            key="svg-node-detail-panel"
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={shouldReduceMotion ? { duration: 0.12 } : SPRING_SNAPPY}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -2 }}
+            transition={{ duration: shouldReduceMotion ? 0.08 : 0.12, ease: EASE_ENTER }}
             className="space-y-1.5 rounded-r-md border-y border-r border-l-4 border-hairline border-l-subject bg-subtle px-4 py-3 text-xs sm:text-[13px]"
           >
             <div className="flex items-start justify-between gap-2">
@@ -148,7 +146,10 @@ export function InteractiveDiagram({
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedInfo(null)}
+                onClick={() => {
+                  clearHotspotRef.current?.();
+                  setSelectedInfo(null);
+                }}
                 aria-label="关闭节点详情"
                 className="shrink-0 cursor-pointer rounded p-0.5 text-ink-muted transition-colors hover:bg-card hover:text-ink"
               >
