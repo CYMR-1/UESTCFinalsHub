@@ -27,6 +27,8 @@ interface LearnFiltersProps {
   modules: readonly ModuleItem[];
   /** 不含专题筛选的知识点基集（用于计算各专题动态计数） */
   baseFilteredWithoutModule: readonly KnowledgePoint[];
+  /** 当前科目各考核要求的全量真实考点计数（用于隐藏 0 考点项并展示数字计数） */
+  levelCounts: ReadonlyMap<KnowledgeLevel, number>;
   query: string;
   onQueryChange: (next: string) => void;
   selectedLevels: ReadonlySet<KnowledgeLevel>;
@@ -63,6 +65,7 @@ export function LearnFilters({
   wrongCount,
   modules,
   baseFilteredWithoutModule,
+  levelCounts,
   query,
   onQueryChange,
   selectedLevels,
@@ -77,16 +80,20 @@ export function LearnFilters({
     selectedLevels.size > 0 || onlyUnmastered || query.trim() !== '';
   const allModulesActive = selectedModules.size === 0;
   const allLevelsActive = selectedLevels.size === 0;
+  // 动态过滤：仅保留当前科目实际存在（考点数量 > 0）的考核要求
+  const availableLevels = KNOWLEDGE_LEVELS.filter(
+    (lvl) => (levelCounts.get(lvl) ?? 0) > 0,
+  );
   const searchPlaceholder =
     SUBJECT_SEARCH_PLACEHOLDERS[subjectId] ??
     '搜索考点标题、核心概念、公式或易错关键词...';
 
   return (
-    <div className="space-y-5">
-      {/* Swiss 建筑感标题条与实时 KPI */}
-      <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-end">
-        <div className="max-w-5xl space-y-1.5">
-          <h2 className="font-serif-title text-2xl font-bold leading-snug tracking-tight text-ink sm:text-[28px]">
+    <div className="space-y-6">
+      {/* Swiss 建筑感标题条与无框大字指标条 */}
+      <div className="flex flex-col justify-between gap-5 border-b border-hairline pb-6 sm:flex-row sm:items-end">
+        <div className="max-w-4xl space-y-2">
+          <h2 className="font-serif-title text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">
             课程知识体系与考纲详解
           </h2>
           <p className="text-sm leading-relaxed text-ink-secondary">
@@ -108,26 +115,35 @@ export function LearnFilters({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-stretch gap-3">
-          <div className="min-w-[96px] rounded-lg border border-hairline bg-card px-4 py-2.5 shadow-[var(--shadow-xs)]">
-            <div className="mono text-xl font-bold leading-none text-ok tabular-nums">
+        {/* 无框大字指标条（细竖线分隔，去除白卡边框与阴影） */}
+        <div className="flex shrink-0 items-center gap-6 sm:gap-7">
+          <div className="space-y-1">
+            <div className="mono text-[28px] font-bold leading-none text-ok tabular-nums sm:text-[32px]">
               {masteredCount}
             </div>
-            <div className="mt-1.5 text-xs text-ink-secondary">已掌握考点</div>
+            <div className="text-[11.5px] font-medium text-ink-muted">
+              已掌握考点
+            </div>
           </div>
-          <div className="min-w-[96px] rounded-lg border border-hairline bg-card px-4 py-2.5 shadow-[var(--shadow-xs)]">
-            <div className="mono text-xl font-bold leading-none text-warn tabular-nums">
+          <span
+            aria-hidden="true"
+            className="h-9 w-px bg-hairline"
+          />
+          <div className="space-y-1">
+            <div className="mono text-[28px] font-bold leading-none text-warn tabular-nums sm:text-[32px]">
               {wrongCount}
             </div>
-            <div className="mt-1.5 text-xs text-ink-secondary">待攻克错题</div>
+            <div className="text-[11.5px] font-medium text-ink-muted">
+              待攻克错题
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 搜索、总结模式切换、6 级考核标签多选、专题多选与只看未掌握开关 */}
-      <div className="space-y-3 rounded-lg border border-hairline bg-card p-4 shadow-[var(--shadow-xs)]">
+      {/* 开放式细横线分隔工具带（无重边框白卡外壳） */}
+      <div className="space-y-4 border-b border-hairline pb-6">
         {/* 总结视图分段切换器（按知识点总结 | 按章节总结） */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="知识总结视图模式"
@@ -182,12 +198,13 @@ export function LearnFilters({
           <p className="text-xs text-ink-muted">
             {summaryMode === 'kp'
               ? '逐页聚焦单考点深度精讲、图示与交互演练'
-              : '按章节通览全章考纲主线、精要速记卡、对照表与原理图解'}
+              : '按章节通览全章考纲主线、连贯讲义流、对照表与原理图解'}
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 lg:flex-row">
-          <div className="relative flex-1">
+        {/* 检索框 + 动态考核要求多选（仅展示当前科目存在项并附带数量） */}
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative min-w-0 flex-1 xl:max-w-xl">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
@@ -198,7 +215,7 @@ export function LearnFilters({
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder={searchPlaceholder}
               aria-label="搜索考点关键词"
-              className="w-full rounded-md border border-hairline bg-subtle py-2 pl-10 pr-9 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-subject focus:bg-card focus:outline-none"
+              className="w-full rounded-lg border border-hairline bg-subtle py-2 pl-10 pr-9 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-subject focus:bg-card focus:outline-none"
             />
             {query ? (
               <button
@@ -213,7 +230,7 @@ export function LearnFilters({
           </div>
 
           <div
-            className="learn-no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+            className="flex flex-wrap items-center gap-1.5"
             role="group"
             aria-label="考核要求多选筛选"
           >
@@ -222,16 +239,17 @@ export function LearnFilters({
               onClick={() => onToggleLevel('all')}
               aria-pressed={allLevelsActive}
               className={cn(
-                'cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
                 allLevelsActive
                   ? 'bg-ink text-canvas'
                   : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
               )}
             >
-              全部要求
+              <span>全部要求</span>
             </button>
-            {KNOWLEDGE_LEVELS.map((lvl) => {
+            {availableLevels.map((lvl) => {
               const active = selectedLevels.has(lvl);
+              const count = levelCounts.get(lvl) ?? 0;
               return (
                 <button
                   key={lvl}
@@ -239,23 +257,31 @@ export function LearnFilters({
                   onClick={() => onToggleLevel(lvl)}
                   aria-pressed={active}
                   className={cn(
-                    'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
+                    'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
                     active
                       ? 'bg-ink text-canvas'
                       : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
                   )}
                 >
-                  {active ? `✓ ${lvl}` : lvl}
+                  <span>{active ? `✓ ${lvl}` : lvl}</span>
+                  <span
+                    className={cn(
+                      'mono text-[10.5px] tabular-nums',
+                      active ? 'opacity-75' : 'text-ink-muted',
+                    )}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 专题模块多选 + 只看未掌握 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-2.5">
+        {/* 专题模块多选（flex-wrap 完整多行显示）+ 右侧独立「只看未掌握」开关 */}
+        <div className="flex flex-col gap-2.5 border-t border-hairline/70 pt-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div
-            className="learn-no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
             role="group"
             aria-label="专题模块多选筛选"
           >
@@ -264,7 +290,7 @@ export function LearnFilters({
               onClick={() => onToggleModule('all')}
               aria-pressed={allModulesActive}
               className={cn(
-                'cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium tabular-nums transition-colors',
+                'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-medium leading-snug tabular-nums transition-colors',
                 allModulesActive
                   ? 'bg-subject text-[var(--subject-on-accent)]'
                   : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
@@ -285,7 +311,7 @@ export function LearnFilters({
                   onClick={() => onToggleModule(mod.id)}
                   aria-pressed={active}
                   className={cn(
-                    'cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium tabular-nums transition-colors',
+                    'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-medium leading-snug tabular-nums transition-colors',
                     active
                       ? 'bg-subject text-[var(--subject-on-accent)]'
                       : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
@@ -302,13 +328,13 @@ export function LearnFilters({
             onClick={onToggleUnmastered}
             aria-pressed={onlyUnmastered}
             className={cn(
-              'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors',
+              'inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start whitespace-nowrap rounded-md border px-2.5 py-1 text-[11.5px] leading-snug transition-colors',
               onlyUnmastered
                 ? 'border-warn bg-warn-soft font-semibold text-warn'
-                : 'border-hairline bg-subtle font-medium text-ink-secondary hover:border-subject hover:text-subject',
+                : 'border-hairline bg-transparent font-medium text-ink-secondary hover:border-subject hover:text-subject',
             )}
           >
-            <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+            <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>只看未掌握</span>
           </button>
         </div>

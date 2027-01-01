@@ -136,6 +136,32 @@ export function LearnTab({
 
   const searchIndex = useMemo(() => buildKpSearchIndex(bundle), [bundle]);
 
+  // 统计当前科目各考核要求全量真实考点数量（用于动态隐藏 0 考点项与附带计数）
+  const levelCounts = useMemo(() => {
+    const counts = new Map<KnowledgeLevel, number>();
+    for (const kp of bundle.knowledgePoints) {
+      counts.set(kp.level, (counts.get(kp.level) ?? 0) + 1);
+    }
+    return counts;
+  }, [bundle.knowledgePoints]);
+
+  // 切换课程或数据变化时，自动清理新科目中不存在的已选考核要求
+  useEffect(() => {
+    setSelectedLevels((prev) => {
+      if (prev.size === 0) return prev;
+      let changed = false;
+      const next = new Set<KnowledgeLevel>();
+      for (const lvl of prev) {
+        if ((levelCounts.get(lvl) ?? 0) > 0) {
+          next.add(lvl);
+        } else {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [levelCounts]);
+
   const totalDiagramCount = useMemo(() => {
     const keys = new Set([
       ...Object.keys(bundle.kpDiagrams),
@@ -485,7 +511,7 @@ export function LearnTab({
     : null;
 
   return (
-    <section className="space-y-6" aria-label="知识讲解工作台">
+    <section className="space-y-8" aria-label="知识讲解工作台">
       <LearnFilters
         subjectId={subjectId}
         hasHexAnnotations={Object.keys(bundle.hexAnnotations).length > 0}
@@ -497,6 +523,7 @@ export function LearnTab({
         wrongCount={wrongSet.size}
         modules={bundle.modules}
         baseFilteredWithoutModule={baseFilteredWithoutModule}
+        levelCounts={levelCounts}
         query={query}
         onQueryChange={setQuery}
         selectedLevels={selectedLevels}
@@ -527,7 +554,7 @@ export function LearnTab({
       />
 
       {/* 非对称双栏阅读工作台（宽屏舒展比例：加宽左侧目录并充分释放右侧精讲/章节总结区） */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[332px_minmax(0,1fr)] xl:gap-7 2xl:grid-cols-[356px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[288px_minmax(0,1fr)] xl:grid-cols-[316px_minmax(0,1fr)] xl:gap-9 2xl:grid-cols-[340px_minmax(0,1fr)]">
         <DesktopTocRail
           subjectId={subjectId}
           mode={summaryMode}
@@ -544,7 +571,7 @@ export function LearnTab({
           onSelectChapterKp={handleSelectChapterKp}
         />
 
-        <div ref={readingColRef} className="min-w-0 scroll-mt-20 space-y-4">
+        <div ref={readingColRef} className="min-w-0 scroll-mt-20 space-y-5">
           {summaryMode === 'chapter' ? (
             activeChapterMod ? (
               <ChapterSummaryView
@@ -569,7 +596,7 @@ export function LearnTab({
                 onOpenDiagramZoom={(kpId) => setLightboxKpId(kpId)}
               />
             ) : (
-              <div className="space-y-2 rounded-lg border border-hairline bg-card p-10 text-center">
+              <div className="space-y-2 rounded-xl border border-hairline bg-card p-10 text-center">
                 <div className="text-sm font-semibold text-ink">
                   当前筛选条件下没有匹配的章节或考点
                 </div>
@@ -592,7 +619,7 @@ export function LearnTab({
                     type="button"
                     disabled={!prevKp}
                     onClick={() => stepPage(-1)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-card px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:text-subject disabled:pointer-events-none disabled:opacity-40"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-transparent px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:bg-card hover:text-subject disabled:pointer-events-none disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>上一考点</span>
@@ -601,7 +628,7 @@ export function LearnTab({
                     type="button"
                     disabled={!nextKp}
                     onClick={() => stepPage(1)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-card px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:text-subject disabled:pointer-events-none disabled:opacity-40"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-hairline bg-transparent px-3 py-1.5 font-medium text-ink transition-colors hover:border-subject hover:bg-card hover:text-subject disabled:pointer-events-none disabled:opacity-40"
                   >
                     <span>下一考点</span>
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -632,7 +659,7 @@ export function LearnTab({
                   onOpenDiagramZoom={() => setLightboxKpId(activeKp.id)}
                 />
               ) : (
-                <div className="space-y-2 rounded-lg border border-hairline bg-card p-10 text-center">
+                <div className="space-y-2 rounded-xl border border-hairline bg-card p-10 text-center">
                   <div className="text-sm font-semibold text-ink">
                     当前筛选条件下没有匹配的考点
                   </div>
