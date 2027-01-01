@@ -62,7 +62,7 @@ const ACTIVE_SUBJECT_TARGETS: readonly ActiveSubjectValidationTarget[] = [
   },
 ];
 
-/** data-security 历史基线期望的精确条目数量（回归门禁） */
+/** data-security 历史基线最小条目数量（防回归门禁，允许后续扩充补齐） */
 const DATA_SECURITY_EXPECTED_COUNTS = {
   modules: 6,
   chapterRoadmap: 6,
@@ -100,6 +100,22 @@ function checkCount(
 ): void {
   if (actual !== expected) {
     errors.push(`[count] ${label} 实际=${actual}，期望=${expected}`);
+  }
+}
+
+/**
+ * 断言数量不低于历史基线最小值（允许扩充，防止回归缺失）
+ */
+function checkMinCount(
+  errors: string[],
+  label: string,
+  actual: number,
+  minExpected: number,
+): void {
+  if (actual < minExpected) {
+    errors.push(
+      `[count-min] ${label} 实际=${actual}，低于基线最小值=${minExpected}`,
+    );
   }
 }
 
@@ -275,6 +291,75 @@ function isWhitelistedIdentifier(raw: string): boolean {
 const BARE_SUB_SUP_PATTERN =
   /(?:[A-Za-z0-9\u0370-\u03FF$]+(?:_[A-Za-z0-9]+)+(?:\/[A-Za-z0-9]+)*|\)\s*_[A-Za-z0-9]+|[A-Za-z0-9\u0370-\u03FF)]+\^(?:\([^)]+\)|[A-Za-z0-9\u0370-\u03FF+\-−]+))/g;
 
+/** 典型未包裹 $$ 的公式表达式模式 */
+const BARE_EXPR_PATTERN =
+  /(?:Pr\[[^\]]*\]|Lap\([^)]*\)|TVD\s*=\s*\d|b\s*=\s*Δf\s*\/\s*ε|e\^ε)/g;
+
+/** 明显的代码语法/语句关键字特征（仅用于行内反引号片段过滤） */
+const INLINE_CODE_SYNTAX_HINT =
+  /(?:->|::|==|!=|<=|>=|&&|\|\||;|\/\/|\/\*|\+=|-=|#include\b|#define\b|\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|WHERE|CREATE|DROP|GRANT|UNION|struct|unsigned|const|def|import|curl|nmap|sqlmap|gcc|sudo|tcpdump)\s|--[a-z0-9][a-z0-9_-]*)/i;
+
+/** 明显的带扩展名文件名或路径特征（仅用于行内反引号片段过滤） */
+const INLINE_CODE_FILE_OR_PATH =
+  /(?:[A-Za-z0-9_.-]+\.(?:csv|txt|c|cc|cpp|h|hpp|py|js|ts|sql|sh|php|jsp|asp|aspx|html|htm|xml|json|yaml|yml|ini|conf|cfg|log|jpg|jpeg|png|gif|exe|dll|so|elf|bin|sys|dat|doc|docx|pdf|ppt|pptx|zip|tar|gz|pcap|cap)\b|\/[A-Za-z0-9._-]+\/[A-Za-z0-9._/-]*)/i;
+
+/** 判断单个下划线标识符是否为明显的代码变量/常量/函数调用 */
+function isObviousCodeIdentifier(token: string): boolean {
+  if (token.includes('^')) return false;
+  // 含函数调用括号或结构成员访问
+  if (/^[A-Za-z_][A-Za-z0-9_]*\([^)]*\)$/.test(token)) return true;
+  // 全大写宏/协议常量（至少包含一段长度 >= 2 的片段，避免误放行 A_B）
+  if (
+    /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/.test(token) &&
+    token.split('_').some((seg) => seg.length >= 2)
+  ) {
+    return true;
+  }
+  // 小写蛇形命名：首段 >= 2 个小写字母且次段 >= 2 个字母数字，或含 2 个及以上下划线
+  if (/^[a-z_][a-z0-9_]*(?:_[a-z0-9]+)+$/.test(token)) {
+    const parts = token.split('_').filter(Boolean);
+    if (parts.length >= 3) return true;
+    if (parts.length === 2 && /^[a-z]{2,}$/.test(parts[0]) && parts[1].length >= 2) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 仅剥离行内反引号代码段中明显的代码标识符与代码片段，
+ * 若片段含裸露数学记法（如 `S_c`、`e^ε`、`2^10`、`Pr[...]`）则原样保留供门禁拦截。
+ */
+function stripObviousInlineCodeIdentifiers(text: string): string {
+  return text.replace(/`([^`\n]+)`/g, (full, inner: string) => {
+    const trimmed = inner.trim();
+    if (!trimmed) return full;
+    // 若包含典型公式表达式，绝不放行
+    if (new RegExp(BARE_EXPR_PATTERN.source).test(trimmed)) return full;
+    // 明显的多词代码语句/命令行/选项或带扩展名文件名
+    if (
+      INLINE_CODE_SYNTAX_HINT.test(trimmed) ||
+      INLINE_CODE_FILE_OR_PATH.test(trimmed)
+    ) {
+      return ' ';
+    }
+    // 函数调用形式如 `recv_from(fd, buf)`
+    if (/^[A-Za-z_][A-Za-z0-9_]*\([^)]*\)$/.test(trimmed)) {
+      return ' ';
+    }
+    // 结构体/对象成员访问如 `iph.ip_ttl`、`sock.sin_port`
+    if (/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(trimmed)) {
+      return ' ';
+    }
+    // 逐词剔除明显代码变量/常量标识符，保留任何疑似数学上下标/指数
+    const cleaned = trimmed.replace(
+      /[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?(?!\^)/g,
+      (tok) => (isObviousCodeIdentifier(tok) ? ' ' : tok),
+    );
+    return `\`${cleaned}\``;
+  });
+}
+
 /**
  * 扫描并校验全部文本字段中的 $$...$$（KaTeX 严格解析）与裸露数学上下标/指数
  */
@@ -285,8 +370,11 @@ function validateTextMath(
   stats: { katexBlocks: number; bareMathHits: number },
 ): void {
   if (typeof value === 'string') {
-    // 1. 严格解析每一处 $$...$$ LaTeX 公式
-    for (const m of value.matchAll(/\$\$([\s\S]+?)\$\$/g)) {
+    // 0. 优先剥离三反引号多行围栏代码块（代码内 $$、下划线与指数均不按公式解析）
+    const outsideFences = value.replace(/```[\s\S]*?```/g, ' ');
+
+    // 1. 仅在围栏代码块外严格解析每一处 $$...$$ LaTeX 公式
+    for (const m of outsideFences.matchAll(/\$\$([\s\S]+?)\$\$/g)) {
       const tex = m[1].trim();
       stats.katexBlocks += 1;
       if (!tex) {
@@ -301,9 +389,10 @@ function validateTextMath(
       }
     }
 
-    // 2. 剥离已渲染的 $$...$$ 后检查是否残留裸露 ASCII 数学记法
-    const outsideMath = value.replace(/\$\$([\s\S]+?)\$\$/g, ' ');
-    for (const m of outsideMath.matchAll(BARE_SUB_SUP_PATTERN)) {
+    // 2. 剥离已渲染的 $$...$$，再过滤行内反引号中明显的代码标识符；正文叙述保持 100% 严格
+    const outsideMath = outsideFences.replace(/\$\$([\s\S]+?)\$\$/g, ' ');
+    const scanText = stripObviousInlineCodeIdentifiers(outsideMath);
+    for (const m of scanText.matchAll(BARE_SUB_SUP_PATTERN)) {
       const tok = m[0];
       if (isWhitelistedIdentifier(tok)) continue;
       stats.bareMathHits += 1;
@@ -311,9 +400,7 @@ function validateTextMath(
     }
 
     // 3. 额外检查未包裹 $$ 的典型公式关键词（e^ε、Lap(、Pr[、TVD =、b = Δf）
-    const bareExprPattern =
-      /(?:Pr\[[^\]]*\]|Lap\([^)]*\)|TVD\s*=\s*\d|b\s*=\s*Δf\s*\/\s*ε|e\^ε)/g;
-    for (const m of outsideMath.matchAll(bareExprPattern)) {
+    for (const m of scanText.matchAll(BARE_EXPR_PATTERN)) {
       stats.bareMathHits += 1;
       errors.push(`[bare-math] ${scope} 检测到未用 $$ 包裹的数学公式: "${m[0]}"`);
     }
@@ -568,70 +655,70 @@ function validateActiveSubject(
 }
 
 /**
- * 保留 data-security 历史基线精确回归门禁（含 kp18c/kp18d WinHex 变体与模块 roadmap 一致性）
+ * 保留 data-security 历史基线最小数量回归门禁（含 kp18c/kp18d WinHex 变体与模块 roadmap 一致性）
  */
 function validateDataSecurityRegression(errors: string[]): void {
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.modules',
     dataSecurityBundle.modules.length,
     DATA_SECURITY_EXPECTED_COUNTS.modules,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.chapterRoadmap',
     Object.keys(dataSecurityBundle.chapterRoadmap).length,
     DATA_SECURITY_EXPECTED_COUNTS.chapterRoadmap,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.knowledgePoints',
     dataSecurityBundle.knowledgePoints.length,
     DATA_SECURITY_EXPECTED_COUNTS.knowledgePoints,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.detailedLectures',
     Object.keys(dataSecurityBundle.detailedLectures).length,
     DATA_SECURITY_EXPECTED_COUNTS.detailedLectures,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.questions',
     dataSecurityBundle.questions.length,
     DATA_SECURITY_EXPECTED_COUNTS.questions,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.flashcards',
     dataSecurityBundle.flashcards.length,
     DATA_SECURITY_EXPECTED_COUNTS.flashcards,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.lectureTables',
     Object.keys(dataSecurityBundle.lectureTables).length,
     DATA_SECURITY_EXPECTED_COUNTS.lectureTables,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.hexAnnotations',
     Object.keys(dataSecurityBundle.hexAnnotations).length,
     DATA_SECURITY_EXPECTED_COUNTS.hexAnnotations,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.flowDiagrams',
     Object.keys(dataSecurityBundle.flowDiagrams).length,
     DATA_SECURITY_EXPECTED_COUNTS.flowDiagrams,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.kpDiagrams',
     Object.keys(dataSecurityBundle.kpDiagrams).length,
     DATA_SECURITY_EXPECTED_COUNTS.kpDiagrams,
   );
-  checkCount(
+  checkMinCount(
     errors,
     'data-security.svgNodeDetails',
     Object.keys(dataSecurityBundle.svgNodeDetails).length,

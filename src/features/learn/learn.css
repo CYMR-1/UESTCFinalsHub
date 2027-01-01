@@ -248,10 +248,20 @@
   margin-top: 0.75rem;
 }
 
-/* 独立浅底例题参考区：内部公式块保持通透无双边框 */
+/* 独立浅底例题参考区：内部公式块与多行代码块保持通透且对比清晰 */
 .learn-example-well .math-block {
   background-color: var(--surface-card);
   border-color: var(--border-hairline);
+}
+
+.learn-example-well .lecture-code-block {
+  background-color: var(--surface-card);
+  border-color: var(--border-hairline);
+}
+
+[data-theme="dark"] .learn-example-well .lecture-code-block {
+  background-color: var(--surface-canvas);
+  border-color: var(--border-strong);
 }
 
 /* 侧栏目录滚动容器：配合全站 6px 细滚动条预留稳态槽位并阻断滚动穿透 */

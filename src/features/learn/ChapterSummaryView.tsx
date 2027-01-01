@@ -649,7 +649,11 @@ export function ChapterSummaryView({
                                           {String(idx + 1).padStart(2, '0')}
                                         </span>
                                         <h5 className="text-[14.5px] font-bold leading-snug text-ink sm:text-[15.5px]">
-                                          {secTitle.replace(/^\d+\.\s*/, '')}
+                                          <RichText
+                                            content={secTitle.replace(/^\d+\.\s*/, '')}
+                                            mode="inline"
+                                            className="learn-inherit-math"
+                                          />
                                         </h5>
                                       </div>
                                       <div className="sm:pl-7">

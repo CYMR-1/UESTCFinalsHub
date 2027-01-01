@@ -140,17 +140,59 @@ function renderCircledGroup(items: { marker: string; body: string }[]): string {
   `;
 }
 
+/** 常见代码块语言徽章规范化映射 */
+const CODE_LANG_LABELS: Record<string, string> = {
+  js: 'JS',
+  javascript: 'JS',
+  ts: 'TS',
+  typescript: 'TS',
+  py: 'PYTHON',
+  python: 'PYTHON',
+  sh: 'BASH',
+  shell: 'BASH',
+  bash: 'BASH',
+  zsh: 'BASH',
+  plain: 'TEXT',
+  plaintext: 'TEXT',
+  txt: 'TEXT',
+  text: 'TEXT',
+};
+
+/** 规范化围栏代码块语言显示标签（留空则不渲染角标） */
+function formatCodeLangLabel(rawLang: string): string {
+  const cleaned = rawLang.trim().toLowerCase();
+  if (!cleaned) return '';
+  return CODE_LANG_LABELS[cleaned] ?? cleaned.toUpperCase();
+}
+
+/**
+ * 渲染语义化多行围栏代码块
+ * 仅做 HTML 转义，严禁走行内高亮/KaTeX/Hex 胶囊解析，原样保留缩进、对齐与空行。
+ */
+function renderFencedCodeBlock(rawLang: string, codeLines: string[]): string {
+  const langKey = rawLang.trim().toLowerCase();
+  const langLabel = formatCodeLangLabel(rawLang);
+  const safeCode = escapeHtml(codeLines.join('\n'));
+  const langClass = langKey ? ` language-${escapeHtml(langKey)}` : '';
+  const headerHtml = langLabel
+    ? `<figcaption class="lecture-code-header"><span class="lecture-code-lang">${escapeHtml(langLabel)}</span></figcaption>`
+    : '';
+  return `<figure class="lecture-code-block">${headerHtml}<pre class="lecture-code-pre"><code class="lecture-code-content${langClass}">${safeCode}</code></pre></figure>`;
+}
+
 /**
  * 格式化精讲/解析富文本为兼容亮暗双模式的语义 HTML
+ * 支持三反引号多行围栏代码块（原样保留缩进与空行）及【...】徽章内行内代码/公式渲染。
  */
 export function formatRichText(raw: string): string {
   if (!raw) return '';
-  const lines = raw
-    .split(/\n+/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const normalized = String(raw).replace(/\r\n?/g, '\n');
+  const rawLines = normalized.split('\n');
   const htmlParts: string[] = [];
   let bulletBuffer: string[] = [];
+  let inCodeFence = false;
+  let codeFenceLang = '';
+  let codeFenceLines: string[] = [];
 
   const flushBullets = () => {
     if (bulletBuffer.length === 0) return;
@@ -171,17 +213,49 @@ export function formatRichText(raw: string): string {
     bulletBuffer = [];
   };
 
-  for (const line of lines) {
+  const flushCodeFence = () => {
+    htmlParts.push(renderFencedCodeBlock(codeFenceLang, codeFenceLines));
+    inCodeFence = false;
+    codeFenceLang = '';
+    codeFenceLines = [];
+  };
+
+  for (const rawLine of rawLines) {
+    if (inCodeFence) {
+      // 围栏闭合行允许最多 3 个前导空格，其余内容原样保留
+      if (/^[ \t]{0,3}```[ \t]*$/.test(rawLine)) {
+        flushCodeFence();
+      } else {
+        codeFenceLines.push(rawLine);
+      }
+      continue;
+    }
+
+    // 检测三反引号围栏代码块起始行（允许可选语言标签与最多 3 个前导空格）
+    const fenceOpenMatch = rawLine.match(/^[ \t]{0,3}```([A-Za-z0-9_+#.-]*)[ \t]*$/);
+    if (fenceOpenMatch) {
+      flushBullets();
+      inCodeFence = true;
+      codeFenceLang = fenceOpenMatch[1] ?? '';
+      codeFenceLines = [];
+      continue;
+    }
+
+    const line = rawLine.trim();
+    if (!line) continue;
+
     if (/^[•\-]\s*/.test(line)) {
       bulletBuffer.push(line.replace(/^[•\-]\s*/, ''));
       continue;
     }
     flushBullets();
 
-    // 处理【课件场景辨析】类方括号小标题
+    // 处理【课件场景辨析】类方括号小标题（允许内部渲染行内代码/公式，禁用块级公式）
     const titleMatch = line.match(/^【([^】]+)】(.*)$/);
     if (titleMatch) {
-      htmlParts.push(`<div class="lecture-badge mb-1.5">${escapeHtml(titleMatch[1])}</div>`);
+      htmlParts.push(
+        `<div class="lecture-badge mb-1.5">${highlightInlineTokens(escapeHtml(titleMatch[1]), false)}</div>`,
+      );
       const rest = titleMatch[2].trim();
       if (rest) {
         const circled = splitCircledItems(rest);
@@ -216,6 +290,11 @@ export function formatRichText(raw: string): string {
     htmlParts.push(
       `<p class="text-sm sm:text-[15px] leading-[1.85]" style="color: var(--ink-secondary)">${formatLeadIn(escapeHtml(line))}</p>`,
     );
+  }
+
+  // 若文末存在未闭合的代码围栏，仍安全输出为代码块以免吞掉内容
+  if (inCodeFence) {
+    flushCodeFence();
   }
   flushBullets();
   return `<div class="lecture-prose space-y-2.5">${htmlParts.join('')}</div>`;
