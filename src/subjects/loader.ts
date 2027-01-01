@@ -25,6 +25,10 @@ const subjectLoaders = new Map<string, SubjectBundleLoader>([
       ),
   ],
   [
+    'combinatorics',
+    () => import('./combinatorics/index').then((m) => m.combinatoricsBundle),
+  ],
+  [
     'xi-thought',
     () => import('./xi-thought/index').then((m) => m.xiThoughtBundle),
   ],

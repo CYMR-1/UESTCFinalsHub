@@ -8,6 +8,13 @@ const pluginLoaders = new Map<string, SubjectPluginLoader>([
         (m) => m.dataSecurityPlugins,
       ),
   ],
+  [
+    'combinatorics',
+    () =>
+      import('../subjects/combinatorics/plugins/register').then(
+        (m) => m.combinatoricsPlugins,
+      ),
+  ],
 ]);
 const pluginCache = new Map<string, SubjectPluginBundle>();
 const pluginPending = new Map<string, Promise<SubjectPluginBundle | null>>();

@@ -23,6 +23,10 @@ import {
   networkProgrammingBundle,
 } from '../src/subjects/network-programming';
 import {
+  COMBINATORICS_META,
+  combinatoricsBundle,
+} from '../src/subjects/combinatorics';
+import {
   XI_THOUGHT_META,
   xiThoughtBundle,
 } from '../src/subjects/xi-thought';
@@ -56,6 +60,11 @@ const ACTIVE_SUBJECT_TARGETS: readonly ActiveSubjectValidationTarget[] = [
     bundle: networkProgrammingBundle,
   },
   {
+    id: 'combinatorics',
+    meta: COMBINATORICS_META,
+    bundle: combinatoricsBundle,
+  },
+  {
     id: 'xi-thought',
     meta: XI_THOUGHT_META,
     bundle: xiThoughtBundle,
@@ -87,6 +96,33 @@ function readDefinedSvgTokens(): Set<string> {
     set.add(m[1]);
   }
   return set;
+}
+
+const HEX_COLOR_PATTERN =
+  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
+const FN_COLOR_PATTERN = /\b(?:rgba?|hsla?)\s*\(/gi;
+const SVG_PREAMBLE_PATTERN = /<\?xml\b|<!DOCTYPE\b/gi;
+const SVG_G_TRANSLATE_PATTERN = /<g\b[^>]*\btransform\s*=\s*["'][^"']*translate/gi;
+
+/**
+ * 递归收集目录下符合条件的文件路径（按路径字典序排列，确保报告输出稳定）
+ */
+function collectFilesRecursively(
+  dirPath: string,
+  predicate: (fileName: string) => boolean,
+): string[] {
+  if (!fs.existsSync(dirPath)) return [];
+  const results: string[] = [];
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectFilesRecursively(fullPath, predicate));
+    } else if (entry.isFile() && predicate(entry.name)) {
+      results.push(fullPath);
+    }
+  }
+  return results.sort();
 }
 
 /**
@@ -554,22 +590,62 @@ function validateActiveSubject(
   const totalSvgs = flowScan.svgCount + diagScan.svgCount;
   const totalTokenRefs = flowScan.tokenRefCount + diagScan.tokenRefCount;
 
-  // 5. diagrams.ts 源文件全量正则兜底扫描（零硬编码 hex / rgb / hsl）
-  const diagramsFile = path.join(ROOT_DIR, 'src', 'subjects', id, 'diagrams.ts');
-  if (fs.existsSync(diagramsFile)) {
-    const rawDiagramsSource = fs.readFileSync(diagramsFile, 'utf8');
-    const rawHexMatches = rawDiagramsSource.match(
-      /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g,
-    );
+  // 5. 双轨源文件全量正则兜底扫描（diagrams*.ts 与 diagrams/**/*.svg）
+  const subjectDir = path.join(ROOT_DIR, 'src', 'subjects', id);
+  const toRelPath = (absPath: string) =>
+    path.relative(path.join(ROOT_DIR, 'src', 'subjects'), absPath).replace(/\\/g, '/');
+
+  // 轨道 A：递归扫描全部 diagrams*.ts 文件（覆盖主文件与拆分文件），拦截硬编码色值
+  const diagramTsFiles = collectFilesRecursively(subjectDir, (name) =>
+    /^diagrams.*\.ts$/.test(name),
+  );
+  for (const filePath of diagramTsFiles) {
+    const rawSource = fs.readFileSync(filePath, 'utf8');
+    const relPath = toRelPath(filePath);
+    const rawHexMatches = rawSource.match(HEX_COLOR_PATTERN);
     if (rawHexMatches) {
       errors.push(
-        `[file-hex] ${id}/diagrams.ts 源文件检测到残留硬编码 hex (${rawHexMatches.length} 处): ${[...new Set(rawHexMatches)].join(', ')}`,
+        `[file-hex] ${relPath} 源文件检测到残留硬编码 hex (${rawHexMatches.length} 处): ${[...new Set(rawHexMatches)].join(', ')}`,
       );
     }
-    const rawFnMatches = rawDiagramsSource.match(/\b(?:rgba?|hsla?)\s*\(/gi);
+    const rawFnMatches = rawSource.match(FN_COLOR_PATTERN);
     if (rawFnMatches) {
       errors.push(
-        `[file-color-fn] ${id}/diagrams.ts 源文件检测到残留函数色值 (${rawFnMatches.length} 处): ${[...new Set(rawFnMatches)].join(', ')}`,
+        `[file-color-fn] ${relPath} 源文件检测到残留函数色值 (${rawFnMatches.length} 处): ${[...new Set(rawFnMatches)].join(', ')}`,
+      );
+    }
+  }
+
+  // 轨道 B：若存在 diagrams/ 子目录，递归扫描全部 *.svg 文件（零硬编码色值、无前导声明、禁 <g> translate）
+  const diagramsAssetDir = path.join(subjectDir, 'diagrams');
+  const svgAssetFiles = collectFilesRecursively(diagramsAssetDir, (name) =>
+    /\.svg$/i.test(name),
+  );
+  for (const filePath of svgAssetFiles) {
+    const rawSvg = fs.readFileSync(filePath, 'utf8');
+    const relPath = toRelPath(filePath);
+    const hexMatches = rawSvg.match(HEX_COLOR_PATTERN);
+    if (hexMatches) {
+      errors.push(
+        `[svg-file-hex] ${relPath} 检测到残留硬编码 hex (${hexMatches.length} 处): ${[...new Set(hexMatches)].join(', ')}`,
+      );
+    }
+    const fnMatches = rawSvg.match(FN_COLOR_PATTERN);
+    if (fnMatches) {
+      errors.push(
+        `[svg-file-color-fn] ${relPath} 检测到残留函数色值 (${fnMatches.length} 处): ${[...new Set(fnMatches)].join(', ')}`,
+      );
+    }
+    const preambleMatches = rawSvg.match(SVG_PREAMBLE_PATTERN);
+    if (preambleMatches) {
+      errors.push(
+        `[svg-file-preamble] ${relPath} 禁止包含 XML/DOCTYPE 前导声明: ${[...new Set(preambleMatches)].join(', ')}`,
+      );
+    }
+    const gTranslateMatches = rawSvg.match(SVG_G_TRANSLATE_PATTERN);
+    if (gTranslateMatches) {
+      errors.push(
+        `[svg-file-g-translate] ${relPath} 检测到 <g transform="...translate..."> (${gTranslateMatches.length} 处)，请改用绝对坐标`,
       );
     }
   }
@@ -632,7 +708,12 @@ function validateActiveSubject(
     mathStats.bareMathHits + flowMath.bareSvgHits + diagMath.bareSvgHits;
   const residualHexColors = errors
     .slice(beforeErrorCount)
-    .filter((e) => e.startsWith('[svg-hex]') || e.startsWith('[file-hex]')).length;
+    .filter(
+      (e) =>
+        e.startsWith('[svg-hex]') ||
+        e.startsWith('[file-hex]') ||
+        e.startsWith('[svg-file-hex]'),
+    ).length;
 
   return {
     modules: bundle.modules.length,
