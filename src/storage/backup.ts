@@ -9,6 +9,7 @@ import {
   writeAppSetting,
   writeSubjectProgress,
 } from '@/storage/db';
+import { broadcastProgressSync, mergeProgressRecord } from '@/storage/sync';
 
 const subjectProgressSchema = z.object({
   subjectId: z.string().min(1),
@@ -16,6 +17,10 @@ const subjectProgressSchema = z.object({
   wrongIds: z.array(z.string()),
   lastActiveKpId: z.string().nullable(),
   updatedAt: z.number().nonnegative(),
+});
+
+const backupVersionHeaderSchema = z.object({
+  schemaVersion: z.number().int().positive(),
 });
 
 const backupPayloadSchema = z.object({
@@ -33,6 +38,51 @@ export interface ImportBackupResult {
   totalMastered: number;
   totalWrong: number;
   mode: 'merge' | 'replace';
+}
+
+/**
+ * 校验并将任意原始备份对象迁移至当前 DB_SCHEMA_VERSION。
+ *
+ * 迁移管线约定：
+ * 1. 先检查 schemaVersion，拒绝高于当前应用版本的未知备份（避免静默丢字段）。
+ * 2. 若 schemaVersion 低于 DB_SCHEMA_VERSION，按版本号阶梯逐步转换为最新结构。
+ * 3. 最后执行当前版本 Zod 强校验，确保满足 HubBackupPayload 契约。
+ */
+export function migrateBackupPayload(raw: unknown): HubBackupPayload {
+  const headerParsed = backupVersionHeaderSchema.safeParse(raw);
+  if (
+    headerParsed.success &&
+    headerParsed.data.schemaVersion > DB_SCHEMA_VERSION
+  ) {
+    throw new Error(
+      `备份版本（v${headerParsed.data.schemaVersion}）高于当前应用版本（v${DB_SCHEMA_VERSION}），请先升级应用`,
+    );
+  }
+
+  let candidate: unknown = raw;
+  if (
+    headerParsed.success &&
+    headerParsed.data.schemaVersion < DB_SCHEMA_VERSION
+  ) {
+    let workingVersion = headerParsed.data.schemaVersion;
+    if (workingVersion < 1) {
+      // 预留：若未来需兼容 v1 之前的历史结构，在此转换并递增 workingVersion
+      workingVersion = 1;
+    }
+    // 未来升级至 v2+ 时按阶梯顺序追加转换：
+    // if (workingVersion < 2) { candidate = migrateV1ToV2(candidate); workingVersion = 2; }
+    void workingVersion;
+  }
+
+  const parsed = backupPayloadSchema.safeParse(candidate);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    throw new Error(
+      `备份校验失败：${firstIssue?.path.join('.') || 'root'} - ${firstIssue?.message ?? '格式不符合要求'}`,
+    );
+  }
+
+  return parsed.data;
 }
 
 /**
@@ -69,7 +119,10 @@ export async function exportBackup(subjectId?: string): Promise<string> {
 }
 
 /**
- * 导入 JSON 备份（支持 merge 合并与 replace 覆盖两种模式，执行 Zod 强校验）
+ * 导入 JSON 备份（支持 merge 合并与 replace 覆盖两种模式，执行版本迁移与 Zod 强校验）。
+ *
+ * 冲突粒度说明：merge 模式复用 mergeProgressRecord，按科目 updatedAt 决定 lastActiveKpId，
+ * 并对 masteredIds / wrongIds 取集合并集；未来扩展云同步/跨端删除时应演进为字段级时间戳或墓碑。
  */
 export async function importBackup(
   jsonText: string,
@@ -82,20 +135,7 @@ export async function importBackup(
     throw new Error('备份文件不是有效的 JSON 格式');
   }
 
-  const parsed = backupPayloadSchema.safeParse(raw);
-  if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0];
-    throw new Error(
-      `备份校验失败：${firstIssue?.path.join('.') || 'root'} - ${firstIssue?.message ?? '格式不符合要求'}`,
-    );
-  }
-
-  const payload = parsed.data;
-  if (payload.schemaVersion > DB_SCHEMA_VERSION) {
-    throw new Error(
-      `备份版本（v${payload.schemaVersion}）高于当前应用版本（v${DB_SCHEMA_VERSION}），请先升级应用`,
-    );
-  }
+  const payload = migrateBackupPayload(raw);
 
   if (mode === 'replace') {
     // 覆盖模式先校验 scope 与 progress 一致性，避免单科备份夹带其他科目数据导致清理范围错配
@@ -127,19 +167,13 @@ export async function importBackup(
 
     if (mode === 'merge') {
       const existing = await readSubjectProgress(subjectId);
-      const isIncomingNewer = incoming.updatedAt >= existing.updatedAt;
+      const merged = mergeProgressRecord(
+        { ...incoming, subjectId },
+        existing,
+      ) as SubjectProgressRecord;
       nextRecord = {
-        subjectId,
-        masteredIds: Array.from(
-          new Set([...existing.masteredIds, ...incoming.masteredIds]),
-        ),
-        wrongIds: Array.from(
-          new Set([...existing.wrongIds, ...incoming.wrongIds]),
-        ),
-        lastActiveKpId: isIncomingNewer
-          ? incoming.lastActiveKpId ?? existing.lastActiveKpId
-          : existing.lastActiveKpId ?? incoming.lastActiveKpId,
-        updatedAt: Math.max(existing.updatedAt, incoming.updatedAt, Date.now()),
+        ...merged,
+        updatedAt: Math.max(merged.updatedAt, Date.now()),
       };
     } else {
       nextRecord = {
@@ -162,6 +196,13 @@ export async function importBackup(
       await writeAppSetting(k, v);
     }
   }
+
+  // 通知其他已打开标签页强制刷新内存快照
+  broadcastProgressSync({
+    type: 'backup-imported',
+    scope: payload.scope,
+    updatedAt: Date.now(),
+  });
 
   return {
     importedSubjects,

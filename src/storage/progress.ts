@@ -13,8 +13,15 @@ import type { SubjectProgressRecord } from '@/types/storage';
 import {
   clearSubjectProgress,
   readAllSubjectProgress,
+  requestPersistentStorage,
   writeSubjectProgress,
 } from '@/storage/db';
+import {
+  broadcastProgressSync,
+  mergeProgressRecord,
+  subscribeProgressSync,
+  type ProgressSyncEvent,
+} from '@/storage/sync';
 
 interface ProgressContextValue {
   records: Record<string, SubjectProgressRecord>;
@@ -42,7 +49,7 @@ function emptyRecord(subjectId: string): SubjectProgressRecord {
 }
 
 /**
- * 全局学习进度 Provider（乐观更新 + IndexedDB 持久化 + 跨组件同步）
+ * 全局学习进度 Provider（乐观更新 + IndexedDB 持久化 + 多标签页同步）
  */
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [records, setRecords] = useState<Record<string, SubjectProgressRecord>>(
@@ -53,7 +60,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // 以 ref 同步最新快照，保证事件处理中连续更新与异步加载合并都能拿到最新值
   const recordsRef = useRef<Record<string, SubjectProgressRecord>>({});
   const readyRef = useRef(false);
-  // 记录启动加载完成前被乐观修改的科目，加载完成后合并而不是被旧快照覆盖
+  // 仅记录启动期或写入失败后尚未落盘的本地脏科目，避免空闲刷新误把外部删除/取消勾选合并回来
   const dirtySubjectIdsRef = useRef<Set<string>>(new Set());
   // 串行化写入队列，避免并发 IndexedDB 写入乱序覆盖
   const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
@@ -61,11 +68,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const enqueueWrite = useCallback(
     (subjectId: string, record: SubjectProgressRecord) => {
       writeQueueRef.current = writeQueueRef.current
-        .then(() => writeSubjectProgress(record))
+        .then(async () => {
+          await writeSubjectProgress(record);
+          // 首次成功写入学习进度时按需请求持久化存储（幂等、无 UI）
+          void requestPersistentStorage();
+          broadcastProgressSync({
+            type: 'subject-updated',
+            subjectId,
+            updatedAt: record.updatedAt,
+          });
+        })
         .catch(() => {
           // 写入失败时保留脏标记，等待后续刷新或更新重试
           dirtySubjectIdsRef.current.add(subjectId);
-          if (import.meta.env.DEV) {
+          if (import.meta.env?.DEV) {
             console.warn('[progress] 写入学习进度失败', subjectId);
           }
         });
@@ -73,56 +89,125 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const refreshAll = useCallback(async () => {
-    // 等待已排队的进度写入完成后再读取，避免刷新读到旧快照
-    await writeQueueRef.current;
-    const loaded = await readAllSubjectProgress();
-    const merged: Record<string, SubjectProgressRecord> = { ...loaded };
-    const dirty = dirtySubjectIdsRef.current;
+  /**
+   * 重新从持久化层同步学习进度。
+   * - 空闲无未落盘本地脏变更时：直接用最新持久化快照替换内存；
+   * - 存在未落盘本地脏变更时：通过 mergeProgressRecord 按科目 updatedAt 与集合并集融合并回写；
+   * - 收到跨标签页 backup-imported 时传入 ignoreDirtyScope，强制以备份落盘结果替换对应范围。
+   *
+   * 未来若扩展云同步或跨端删除，应将并集合并演进为字段级时间戳、删除墓碑或操作日志。
+   */
+  const refreshFromStorage = useCallback(
+    async (ignoreDirtyScope?: 'all' | string) => {
+      // 等待已排队的进度写入完成后再读取，避免刷新读到旧快照
+      const queueAtStart = writeQueueRef.current;
+      await queueAtStart;
+      const loaded = await readAllSubjectProgress();
 
-    // 合并启动加载期间产生的本地乐观变更（集合取并集，避免已勾选内容被旧快照覆盖）
-    for (const subjectId of dirty) {
-      const local = recordsRef.current[subjectId];
-      const remote = loaded[subjectId];
-      if (!local) {
-        delete merged[subjectId];
-        continue;
+      // 读取期间若本标签页又有新的乐观写入入队，跳过用旧快照覆盖（强制备份刷新除外）
+      if (
+        readyRef.current &&
+        writeQueueRef.current !== queueAtStart &&
+        !ignoreDirtyScope
+      ) {
+        return;
       }
-      if (!remote) {
-        merged[subjectId] = local;
-        continue;
+
+      const dirty = dirtySubjectIdsRef.current;
+      if (ignoreDirtyScope === 'all') {
+        dirty.clear();
+      } else if (ignoreDirtyScope) {
+        dirty.delete(ignoreDirtyScope);
       }
-      merged[subjectId] = {
-        subjectId,
-        masteredIds: Array.from(
-          new Set([...remote.masteredIds, ...local.masteredIds]),
-        ),
-        wrongIds: Array.from(new Set([...remote.wrongIds, ...local.wrongIds])),
-        lastActiveKpId: local.lastActiveKpId ?? remote.lastActiveKpId,
-        updatedAt: Math.max(local.updatedAt, remote.updatedAt),
-      };
-    }
 
-    recordsRef.current = merged;
-    setRecords(merged);
-    readyRef.current = true;
-    setIsReady(true);
+      // 无未落盘本地脏变更时，直接以最新持久化快照替换内存状态
+      if (dirty.size === 0) {
+        recordsRef.current = loaded;
+        setRecords(loaded);
+        readyRef.current = true;
+        setIsReady(true);
+        return;
+      }
 
-    // 将启动期被合并的脏记录按序写回主存储
-    if (dirty.size > 0) {
-      const pending = Array.from(dirty)
-        .map((subjectId) => merged[subjectId])
-        .filter((record): record is SubjectProgressRecord => Boolean(record));
+      const merged: Record<string, SubjectProgressRecord> = { ...loaded };
+      const pendingIds = Array.from(dirty);
       dirty.clear();
-      for (const record of pending) {
+
+      const pendingWrites: SubjectProgressRecord[] = [];
+      for (const subjectId of pendingIds) {
+        const local = recordsRef.current[subjectId];
+        if (!local) {
+          delete merged[subjectId];
+          continue;
+        }
+        const combined = mergeProgressRecord(local, loaded[subjectId]);
+        if (combined) {
+          merged[subjectId] = combined;
+          pendingWrites.push(combined);
+        }
+      }
+
+      recordsRef.current = merged;
+      setRecords(merged);
+      readyRef.current = true;
+      setIsReady(true);
+
+      for (const record of pendingWrites) {
         enqueueWrite(record.subjectId, record);
       }
-    }
-  }, [enqueueWrite]);
+    },
+    [enqueueWrite],
+  );
+
+  const refreshAll = useCallback(
+    () => refreshFromStorage(),
+    [refreshFromStorage],
+  );
 
   useEffect(() => {
-    void refreshAll();
-  }, [refreshAll]);
+    void refreshFromStorage();
+
+    const unsubscribeSync = subscribeProgressSync((event: ProgressSyncEvent) => {
+      if (event.type === 'subject-reset') {
+        // 另一标签页执行了科目重置：直接移除对应内存与脏标记，严禁合并回旧数据
+        dirtySubjectIdsRef.current.delete(event.subjectId);
+        if (event.subjectId in recordsRef.current) {
+          const nextRecords = { ...recordsRef.current };
+          delete nextRecords[event.subjectId];
+          recordsRef.current = nextRecords;
+          setRecords(nextRecords);
+        }
+        return;
+      }
+      if (event.type === 'backup-imported') {
+        void refreshFromStorage(event.scope);
+        return;
+      }
+      void refreshFromStorage();
+    });
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshFromStorage();
+      }
+    };
+
+    const hasDocument =
+      typeof document !== 'undefined' &&
+      typeof document.addEventListener === 'function' &&
+      typeof document.removeEventListener === 'function';
+
+    if (hasDocument) {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      unsubscribeSync();
+      if (hasDocument) {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, [refreshFromStorage]);
 
   const updateRecord = useCallback(
     (
@@ -243,13 +328,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       });
       try {
         await clearPromise;
+        if (readyRef.current) {
+          dirtySubjectIdsRef.current.delete(subjectId);
+        }
+        broadcastProgressSync({
+          type: 'subject-reset',
+          subjectId,
+          updatedAt: Date.now(),
+        });
       } catch (err) {
         // 清理失败时重新拉取真实持久化状态并向上抛出错误
-        await refreshAll();
+        await refreshFromStorage();
         throw err;
       }
     },
-    [refreshAll],
+    [refreshFromStorage],
   );
 
   const value = useMemo<ProgressContextValue>(
