@@ -1,0 +1,40 @@
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="320" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">标准二项式定理 vs 广义（牛顿）二项式定理对照</text>
+  <text x="24" y="44" font-size="10.5" fill="var(--svg-ink-muted)">关键边界：非负整数指数为有限多项式展开；任意实数指数为无穷幂级数，务必核验收敛域 |z| &lt; 1</text>
+
+  <!-- 左卡：标准二项式定理 -->
+  <rect x="24" y="58" width="346" height="142" rx="10" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="42" y="82" font-size="12" font-weight="700" fill="var(--svg-accent)">标准二项式定理（指数 α = n ∈ ℕ）</text>
+  <rect x="42" y="94" width="310" height="34" rx="7" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="197" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-ink)">(x + y)<tspan dy="-4" font-size="8.5">n</tspan><tspan dy="4"> = Σ</tspan><tspan dy="3" font-size="7.5">k=0</tspan><tspan dy="-3"></tspan><tspan dy="-5" font-size="7.5">n</tspan><tspan dy="5"> C(n, k) x</tspan><tspan dy="-4" font-size="8.5">k</tspan><tspan dy="4"> y</tspan><tspan dy="-4" font-size="8.5">n−k</tspan><tspan dy="4"></tspan></text>
+  <text x="42" y="150" font-size="10" fill="var(--svg-ink)">• 有限项（共 n + 1 项），对任意实数 x, y 恒成立</text>
+  <text x="42" y="170" font-size="10" fill="var(--svg-ink-muted)">• 令 x=y=1：Σ C(n, k) = 2<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">（全部子集总数）</tspan></text>
+  <text x="42" y="189" font-size="10" fill="var(--svg-ink-muted)">• 令 x=−1, y=1：Σ (−1)<tspan dy="-4" font-size="7.5">k</tspan><tspan dy="4"> C(n, k) = 0（n ≥ 1 奇偶相等）</tspan></text>
+
+  <!-- 右卡：广义二项式定理 -->
+  <rect x="390" y="58" width="346" height="142" rx="10" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="408" y="82" font-size="12" font-weight="700" fill="var(--svg-violet)">广义（牛顿）二项式定理（α ∈ ℝ）</text>
+  <rect x="408" y="94" width="310" height="34" rx="7" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="563" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-ink)">(1 + z)<tspan dy="-4" font-size="8.5">α</tspan><tspan dy="4"> = Σ</tspan><tspan dy="3" font-size="7.5">k=0</tspan><tspan dy="-3"></tspan><tspan dy="-5" font-size="7.5">∞</tspan><tspan dy="5"> C(α, k) z</tspan><tspan dy="-4" font-size="8.5">k</tspan><tspan dy="4">（|z| &lt; 1）</tspan></text>
+  <text x="408" y="150" font-size="10" fill="var(--svg-ink)">• 系数：C(α, k) = α(α−1)…(α−k+1) / k!，C(α,0)=1</text>
+  <text x="408" y="170" font-size="10" fill="var(--svg-ink-muted)">• 双变量修订：要求 y &gt; 0 且 |x| &lt; y（避免负底实数幂）</text>
+  <text x="408" y="189" font-size="10" fill="var(--svg-ink-muted)">• 当 α=n∈ℕ 且 k&gt;n 时因子含 0，自动退化为有限和</text>
+
+  <!-- 下部 3 大常用展开 -->
+  <rect x="24" y="216" width="226" height="86" rx="9" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.4"/>
+  <text x="137" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">负整数指数展开</text>
+  <text x="137" y="262" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-ink)">(1+z)<tspan dy="-4" font-size="8">−n</tspan><tspan dy="4"> = Σ (−1)</tspan><tspan dy="-4" font-size="8">k</tspan><tspan dy="4"> C(n+k−1, k) z</tspan><tspan dy="-4" font-size="8">k</tspan><tspan dy="4"></tspan></text>
+  <text x="137" y="284" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">C(−n,k) = (−1)<tspan dy="-3" font-size="7.5">k</tspan><tspan dy="3"> C(n+k−1, k)，|z| &lt; 1</tspan></text>
+
+  <rect x="267" y="216" width="226" height="86" rx="9" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.4"/>
+  <text x="380" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">平方根级数（α = 1/2）</text>
+  <text x="380" y="262" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-ink)">1 + z/2 − z<tspan dy="-4" font-size="8">2</tspan><tspan dy="4">/8 + z</tspan><tspan dy="-4" font-size="8">3</tspan><tspan dy="4">/16 − …</tspan></text>
+  <text x="380" y="284" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">收敛域 |z| &lt; 1；几何级数为 α = −1 特例</text>
+
+  <rect x="510" y="216" width="226" height="86" rx="9" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.4"/>
+  <text x="623" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">带系数负幂（z → −rz）</text>
+  <text x="623" y="262" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-ink)">(1−rz)<tspan dy="-4" font-size="8">−n</tspan><tspan dy="4"> = Σ C(n+k−1, k) r</tspan><tspan dy="-4" font-size="8">k</tspan><tspan dy="4"> z</tspan><tspan dy="-4" font-size="8">k</tspan><tspan dy="4"></tspan></text>
+  <text x="623" y="284" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">收敛域 |z| &lt; 1/|r|（r ≠ 0），母函数高频</text>
+</svg>

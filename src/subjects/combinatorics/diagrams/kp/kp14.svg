@@ -1,0 +1,76 @@
+<svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="310" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <defs>
+    <marker id="cm-kp14-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+    <marker id="cm-kp14-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">多色 Ramsey 合并颜色归纳与一般超图退化谱系</text>
+  <text x="24" y="44" font-size="10.5" fill="var(--svg-ink-muted)">证明策略：把多色压成二色套用既有结论，再对合并色组拆分还原；将二元边推广为 r 元子集即得一般超图形式</text>
+
+  <!-- 上部：三色合并颜色归纳流 -->
+  <rect x="24" y="56" width="712" height="148" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="42" y="76" font-size="11" font-weight="700" fill="var(--svg-accent)">定理 2.11 · 三色 Ramsey 数存在性证明（N(a<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2">, a</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">, a</tspan><tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2">) ≤ N(a</tspan><tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2">, N(a</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">, a</tspan><tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2">))）</tspan></text>
+
+  <!-- 步骤 1 -->
+  <rect x="40" y="96" width="144" height="86" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)" stroke-width="1.4"/>
+  <text x="112" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink)">三色完全图 K<tspan dy="2" font-size="7.5">Q</tspan><tspan dy="-2"></tspan></text>
+  <text x="112" y="139" text-anchor="middle" font-size="9.2" fill="var(--svg-accent)">c<tspan dy="2" font-size="7">1</tspan><tspan dy="-2"> 保持蓝色组</tspan></text>
+  <text x="112" y="157" text-anchor="middle" font-size="9.2" fill="var(--svg-warn)">c<tspan dy="2" font-size="7">2</tspan><tspan dy="-2"> + c</tspan><tspan dy="2" font-size="7">3</tspan><tspan dy="-2"> 合并红色组</tspan></text>
+  <text x="112" y="173" text-anchor="middle" font-size="8.8" fill="var(--svg-ink-muted)">p = N(a<tspan dy="2" font-size="7">2</tspan><tspan dy="-2">, a</tspan><tspan dy="2" font-size="7">3</tspan><tspan dy="-2">)</tspan></text>
+
+  <line x1="186" y1="139" x2="216" y2="139" stroke="var(--svg-accent-solid)" stroke-width="2" marker-end="url(#cm-kp14-arr-accent)"/>
+
+  <!-- 步骤 2 -->
+  <rect x="222" y="96" width="146" height="86" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="295" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-violet)">套用二色定理</text>
+  <text x="295" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">Q = N(a<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2">, p)</tspan></text>
+  <text x="295" y="160" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">蓝组 K<tspan dy="2" font-size="7">a1</tspan><tspan dy="-2"> 或红组 K</tspan><tspan dy="2" font-size="7">p</tspan><tspan dy="-2"></tspan></text>
+  <text x="295" y="174" text-anchor="middle" font-size="8.6" fill="var(--svg-violet)">二者必居其一</text>
+
+  <line x1="370" y1="122" x2="404" y2="112" stroke="var(--svg-accent-solid)" stroke-width="1.9" marker-end="url(#cm-kp14-arr-accent)"/>
+  <line x1="370" y1="156" x2="404" y2="164" stroke="var(--svg-ok-solid)" stroke-width="1.9" marker-end="url(#cm-kp14-arr-ok)"/>
+
+  <!-- 分支结果 1 -->
+  <rect x="410" y="92" width="146" height="38" rx="7" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.3"/>
+  <text x="483" y="115" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--svg-accent)">直接得原色 c<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> 的 K</tspan><tspan dy="2" font-size="7.5">a1</tspan><tspan dy="-2"></tspan></text>
+
+  <!-- 分支结果 2 -->
+  <rect x="410" y="142" width="146" height="44" rx="7" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <text x="483" y="161" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--svg-warn)">红组 K<tspan dy="2" font-size="7.5">p</tspan><tspan dy="-2"> 仅含 c</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">, c</tspan><tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"></tspan></text>
+  <text x="483" y="177" text-anchor="middle" font-size="8.8" fill="var(--svg-ink-muted)">还原并再套二色定理</text>
+
+  <line x1="558" y1="164" x2="584" y2="164" stroke="var(--svg-ok-solid)" stroke-width="1.9" marker-end="url(#cm-kp14-arr-ok)"/>
+
+  <rect x="590" y="138" width="128" height="50" rx="7" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.4"/>
+  <text x="654" y="159" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--svg-ok)">得原色 c<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> 的 K</tspan><tspan dy="2" font-size="7.5">a2</tspan><tspan dy="-2"></tspan></text>
+  <text x="654" y="176" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--svg-ok)">或 c<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"> 的 K</tspan><tspan dy="2" font-size="7.5">a3</tspan><tspan dy="-2"></tspan></text>
+
+  <!-- 归纳徽章 -->
+  <rect x="590" y="92" width="128" height="38" rx="7" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.3"/>
+  <text x="654" y="115" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--svg-amber)">按 m 归纳推广任意色</text>
+
+  <!-- 下部：一般超图退化谱系 -->
+  <rect x="24" y="218" width="712" height="76" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <rect x="42" y="232" width="218" height="48" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.4"/>
+  <text x="151" y="252" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--svg-violet)">一般超图 Ramsey（定理 2.13）</text>
+  <text x="151" y="269" text-anchor="middle" font-size="9.2" fill="var(--svg-ink)">N(a<tspan dy="2" font-size="7">1</tspan><tspan dy="-2">, …, a</tspan><tspan dy="2" font-size="7">m</tspan><tspan dy="-2">; r) · r 元子集分 m 类</tspan></text>
+
+  <line x1="262" y1="256" x2="298" y2="256" stroke="var(--svg-accent-solid)" stroke-width="2" marker-end="url(#cm-kp14-arr-accent)"/>
+  <text x="280" y="247" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--svg-accent)">r = 2</text>
+
+  <rect x="304" y="232" width="186" height="48" rx="8" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.4"/>
+  <text x="397" y="252" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--svg-accent)">多色图 Ramsey 数</text>
+  <text x="397" y="269" text-anchor="middle" font-size="9.2" fill="var(--svg-ink)">N(a<tspan dy="2" font-size="7">1</tspan><tspan dy="-2">, …, a</tspan><tspan dy="2" font-size="7">m</tspan><tspan dy="-2">) · 二元边着色</tspan></text>
+
+  <line x1="492" y1="256" x2="528" y2="256" stroke="var(--svg-ok-solid)" stroke-width="2" marker-end="url(#cm-kp14-arr-ok)"/>
+  <text x="510" y="247" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--svg-ok)">r = 1</text>
+
+  <rect x="534" y="232" width="184" height="48" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.4"/>
+  <text x="626" y="252" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--svg-ok)">一般鸽笼原理（定理 2.2）</text>
+  <text x="626" y="269" text-anchor="middle" font-size="9.2" fill="var(--svg-ink)">物体分 m 盒，必有盒 ≥ a<tspan dy="2" font-size="7">i</tspan><tspan dy="-2"></tspan></text>
+</svg>

@@ -1,0 +1,100 @@
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="320" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <defs>
+    <marker id="cm-kp05-arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-violet-solid)"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">重复组合：隔板法模型与错位双射 d<tspan dy="3" font-size="9">i</tspan><tspan dy="-3"> = c</tspan><tspan dy="3" font-size="9">i</tspan><tspan dy="-3"> + i − 1</tspan></text>
+  <text x="24" y="44" font-size="10.5" fill="var(--svg-ink-muted)">三种表述完全等价：n 类元素 r-重复组合 = 方程非负整数解 = n+r−1 个位置选 r 个球（或 n−1 块隔板）</text>
+
+  <!-- 上部：隔板法（n=3 盒，r=5 球，共 7 个位置） -->
+  <rect x="24" y="56" width="712" height="106" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="42" y="77" font-size="11" font-weight="700" fill="var(--svg-accent)">模型一 · 隔板法（例：n = 3 盒，r = 5 球 → 解 x<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">+x</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">+x</tspan><tspan dy="3" font-size="8">3</tspan><tspan dy="-3"> = 5 对应 (2, 2, 1)）</tspan></text>
+
+  <!-- 7 个槽位 -->
+  <rect x="52" y="90" width="54" height="44" rx="7" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.3"/>
+  <circle cx="79" cy="112" r="11" fill="var(--svg-accent-solid)"/>
+  <rect x="116" y="90" width="54" height="44" rx="7" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.3"/>
+  <circle cx="143" cy="112" r="11" fill="var(--svg-accent-solid)"/>
+
+  <!-- 隔板 1 -->
+  <rect x="180" y="90" width="54" height="44" rx="7" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+  <rect x="204" y="97" width="6" height="30" rx="2" fill="var(--svg-warn-solid)"/>
+
+  <rect x="244" y="90" width="54" height="44" rx="7" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.3"/>
+  <circle cx="271" cy="112" r="11" fill="var(--svg-ok-solid)"/>
+  <rect x="308" y="90" width="54" height="44" rx="7" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.3"/>
+  <circle cx="335" cy="112" r="11" fill="var(--svg-ok-solid)"/>
+
+  <!-- 隔板 2 -->
+  <rect x="372" y="90" width="54" height="44" rx="7" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+  <rect x="396" y="97" width="6" height="30" rx="2" fill="var(--svg-warn-solid)"/>
+
+  <rect x="436" y="90" width="54" height="44" rx="7" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.3"/>
+  <circle cx="463" cy="112" r="11" fill="var(--svg-violet-solid)"/>
+
+  <text x="111" y="150" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-accent)">x<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> = 2</tspan></text>
+  <text x="207" y="150" text-anchor="middle" font-size="9" fill="var(--svg-warn)">隔板</text>
+  <text x="303" y="150" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ok)">x<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> = 2</tspan></text>
+  <text x="399" y="150" text-anchor="middle" font-size="9" fill="var(--svg-warn)">隔板</text>
+  <text x="463" y="150" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-violet)">x<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"> = 1</tspan></text>
+
+  <!-- 右侧结论框 -->
+  <rect x="512" y="88" width="206" height="58" rx="8" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="615" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">总位置数 = n + r − 1 = 7</text>
+  <text x="615" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ink)">F(n, r) = C(n+r−1, r) = C(7, 5) = 21</text>
+
+  <!-- 下部：错位双射 -->
+  <rect x="24" y="176" width="712" height="128" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="42" y="197" font-size="11" font-weight="700" fill="var(--svg-violet)">模型二 · 错位双射证明（例：n = 4, r = 5，将非降序列 c 映为严格递增序列 d）</text>
+
+  <!-- 非降序列 c -->
+  <rect x="42" y="212" width="128" height="28" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="106" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">1 ≤ c<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> ≤ … ≤ c</tspan><tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> ≤ 4</tspan></text>
+
+  <rect x="190" y="212" width="52" height="28" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)"/>
+  <text x="216" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">c<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> = 1</tspan></text>
+  <rect x="260" y="212" width="52" height="28" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)"/>
+  <text x="286" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">c<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> = 1</tspan></text>
+  <rect x="330" y="212" width="52" height="28" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)"/>
+  <text x="356" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">c<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"> = 2</tspan></text>
+  <rect x="400" y="212" width="52" height="28" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)"/>
+  <text x="426" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">c<tspan dy="2" font-size="7.5">4</tspan><tspan dy="-2"> = 4</tspan></text>
+  <rect x="470" y="212" width="52" height="28" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)"/>
+  <text x="496" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">c<tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> = 4</tspan></text>
+
+  <!-- 错位箭头 -->
+  <line x1="216" y1="241" x2="216" y2="262" stroke="var(--svg-violet-solid)" stroke-width="1.6" marker-end="url(#cm-kp05-arr-violet)"/>
+  <text x="230" y="255" font-size="9" fill="var(--svg-violet)">+0</text>
+  <line x1="286" y1="241" x2="286" y2="262" stroke="var(--svg-violet-solid)" stroke-width="1.6" marker-end="url(#cm-kp05-arr-violet)"/>
+  <text x="300" y="255" font-size="9" fill="var(--svg-violet)">+1</text>
+  <line x1="356" y1="241" x2="356" y2="262" stroke="var(--svg-violet-solid)" stroke-width="1.6" marker-end="url(#cm-kp05-arr-violet)"/>
+  <text x="370" y="255" font-size="9" fill="var(--svg-violet)">+2</text>
+  <line x1="426" y1="241" x2="426" y2="262" stroke="var(--svg-violet-solid)" stroke-width="1.6" marker-end="url(#cm-kp05-arr-violet)"/>
+  <text x="440" y="255" font-size="9" fill="var(--svg-violet)">+3</text>
+  <line x1="496" y1="241" x2="496" y2="262" stroke="var(--svg-violet-solid)" stroke-width="1.6" marker-end="url(#cm-kp05-arr-violet)"/>
+  <text x="510" y="255" font-size="9" fill="var(--svg-violet)">+4</text>
+
+  <!-- 严格递增序列 d -->
+  <rect x="42" y="264" width="128" height="28" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="106" y="282" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">1 ≤ d<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> &lt; … &lt; d</tspan><tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> ≤ 8</tspan></text>
+
+  <rect x="190" y="264" width="52" height="28" rx="6" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)"/>
+  <text x="216" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">d<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> = 1</tspan></text>
+  <rect x="260" y="264" width="52" height="28" rx="6" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)"/>
+  <text x="286" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">d<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> = 2</tspan></text>
+  <rect x="330" y="264" width="52" height="28" rx="6" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)"/>
+  <text x="356" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">d<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"> = 4</tspan></text>
+  <rect x="400" y="264" width="52" height="28" rx="6" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)"/>
+  <text x="426" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">d<tspan dy="2" font-size="7.5">4</tspan><tspan dy="-2"> = 7</tspan></text>
+  <rect x="470" y="264" width="52" height="28" rx="6" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)"/>
+  <text x="496" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">d<tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> = 8</tspan></text>
+
+  <!-- 右侧无空盒转换提示 -->
+  <rect x="546" y="212" width="172" height="80" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.4"/>
+  <text x="632" y="233" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ok)">无空盒正整数解（x<tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2"> ≥ 1）</tspan></text>
+  <text x="632" y="254" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">先每盒放 1 球，余 n−r 球</text>
+  <text x="632" y="274" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink)">C(n−1, r−1)（n ≥ r ≥ 1）</text>
+</svg>

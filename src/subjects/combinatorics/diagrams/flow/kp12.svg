@@ -1,0 +1,94 @@
+<svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="360" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <defs>
+    <marker id="cm-kp12-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-warn-solid)"/>
+    </marker>
+    <marker id="cm-kp12-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+    <marker id="cm-kp12-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">Ramsey 六人定理：K<tspan dy="3" font-size="9">6</tspan><tspan dy="-3"> 中心分支推理流与 K</tspan><tspan dy="3" font-size="9">5</tspan><tspan dy="-3"> 反例边界</tspan></text>
+  <text x="24" y="44" font-size="10.5" fill="var(--svg-ink-muted)">任选顶点 p 后，其余 5 人分入 F（红实线·相识）与 S（蓝虚线·不识），由鸽笼原理必有一组 ≥ 3 人</text>
+
+  <!-- 左侧：K6 枢纽图 -->
+  <rect x="24" y="58" width="212" height="220" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="130" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ink)">选取枢纽 p 划分 5 条关联边</text>
+
+  <!-- 红实线 F 组 (3条) -->
+  <line x1="78" y1="168" x2="176" y2="106" stroke="var(--svg-warn-solid)" stroke-width="2.2"/>
+  <line x1="78" y1="168" x2="188" y2="148" stroke="var(--svg-warn-solid)" stroke-width="2.2"/>
+  <line x1="78" y1="168" x2="188" y2="190" stroke="var(--svg-warn-solid)" stroke-width="2.2"/>
+  <!-- 蓝虚线 S 组 (2条) -->
+  <line x1="78" y1="168" x2="176" y2="232" stroke="var(--svg-accent-solid)" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="78" y1="168" x2="146" y2="256" stroke="var(--svg-accent-solid)" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <!-- 枢纽节点 p -->
+  <circle cx="78" cy="168" r="20" fill="var(--svg-amber-solid)" stroke="var(--svg-surface)" stroke-width="2.5" class="svg-pulse-node"/>
+  <text x="78" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-on-solid)">p</text>
+
+  <!-- 右侧 5 个顶点 -->
+  <circle cx="176" cy="106" r="13" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.6"/>
+  <text x="176" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-warn)">b</text>
+  <circle cx="188" cy="148" r="13" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.6"/>
+  <text x="188" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-warn)">c</text>
+  <circle cx="188" cy="190" r="13" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.6"/>
+  <text x="188" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-warn)">d</text>
+
+  <circle cx="176" cy="232" r="13" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.6"/>
+  <text x="176" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-accent)">e</text>
+  <circle cx="146" cy="256" r="13" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.6"/>
+  <text x="146" y="260" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-accent)">f</text>
+
+  <text x="214" y="152" font-size="9.5" font-weight="700" fill="var(--svg-warn)">F</text>
+  <text x="200" y="236" font-size="9.5" font-weight="700" fill="var(--svg-accent)">S</text>
+
+  <!-- 鸽笼分流箭头 -->
+  <path d="M 238 140 L 274 114" fill="none" stroke="var(--svg-warn-solid)" stroke-width="2.2" class="svg-flow-line" marker-end="url(#cm-kp12-arr-warn)"/>
+  <path d="M 238 198 L 274 224" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2.2" class="svg-flow-line" marker-end="url(#cm-kp12-arr-accent)"/>
+
+  <!-- 上分支：|F| >= 3 -->
+  <rect x="280" y="58" width="138" height="102" rx="9" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+  <text x="349" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-warn)">分支一：|F| ≥ 3</text>
+  <text x="349" y="106" text-anchor="middle" font-size="10" fill="var(--svg-ink)">取友邻组 b, c, d</text>
+  <text x="349" y="126" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">三人均与 p 相识</text>
+  <text x="349" y="145" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">考察三边着色</text>
+
+  <path d="M 420 90 L 456 80" fill="none" stroke="var(--svg-warn-solid)" stroke-width="1.9" class="svg-flow-line" marker-end="url(#cm-kp12-arr-warn)"/>
+  <path d="M 420 128 L 456 138" fill="none" stroke="var(--svg-accent-solid)" stroke-width="1.9" class="svg-flow-line" marker-end="url(#cm-kp12-arr-accent)"/>
+
+  <rect x="462" y="58" width="274" height="46" rx="8" fill="var(--svg-warn-solid)"/>
+  <text x="599" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">若 b, c, d 中有一对红边（如 b—c）</text>
+  <text x="599" y="95" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">结论：{p, b, c} 构成红 K<tspan dy="3" font-size="8">3</tspan><tspan dy="-3">（3 人彼此相识）</tspan></text>
+
+  <rect x="462" y="114" width="274" height="46" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="599" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ok)">若 b, c, d 之间全为蓝边</text>
+  <text x="599" y="151" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">结论：{b, c, d} 构成蓝 K<tspan dy="3" font-size="8">3</tspan><tspan dy="-3">（3 人彼此不识）</tspan></text>
+
+  <!-- 下分支：|S| >= 3 -->
+  <rect x="280" y="176" width="138" height="102" rx="9" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="349" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-accent)">分支二：|S| ≥ 3</text>
+  <text x="349" y="224" text-anchor="middle" font-size="10" fill="var(--svg-ink)">取陌生组 b, c, d</text>
+  <text x="349" y="244" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">三人均与 p 不识</text>
+  <text x="349" y="263" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">考察三边着色</text>
+
+  <path d="M 420 208 L 456 198" fill="none" stroke="var(--svg-accent-solid)" stroke-width="1.9" class="svg-flow-line" marker-end="url(#cm-kp12-arr-accent)"/>
+  <path d="M 420 246 L 456 256" fill="none" stroke="var(--svg-ok-solid)" stroke-width="1.9" class="svg-flow-line" marker-end="url(#cm-kp12-arr-ok)"/>
+
+  <rect x="462" y="176" width="274" height="46" rx="8" fill="var(--svg-accent-solid)"/>
+  <text x="599" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">若 b, c, d 中有一对蓝边（如 b—c）</text>
+  <text x="599" y="213" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">结论：{p, b, c} 构成蓝 K<tspan dy="3" font-size="8">3</tspan><tspan dy="-3">（3 人彼此不识）</tspan></text>
+
+  <rect x="462" y="232" width="274" height="46" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="599" y="252" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ok)">若 b, c, d 之间全为红边</text>
+  <text x="599" y="269" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">结论：{b, c, d} 构成红 K<tspan dy="3" font-size="8">3</tspan><tspan dy="-3">（3 人彼此相识）</tspan></text>
+
+  <!-- 底部：K5 反例与定理 2.4–2.6 阶梯 -->
+  <rect x="24" y="294" width="712" height="50" rx="9" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="380" y="314" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink)">K<tspan dy="3" font-size="8">5</tspan><tspan dy="-3"> 反例边界：正五边形外环红边 + 内部五角星蓝边 ⇒ 无单色 K</tspan><tspan dy="3" font-size="8">3</tspan><tspan dy="-3"> ⇒ N(3, 3) &gt; 5，结合 K</tspan><tspan dy="3" font-size="8">6</tspan><tspan dy="-3"> 得 N(3, 3) = 6</tspan></text>
+  <text x="380" y="333" text-anchor="middle" font-size="10" fill="var(--svg-ink-muted)">推广阶梯：定理 2.4（10 人：蓝 K<tspan dy="3" font-size="8">3</tspan><tspan dy="-3"> 或红 K</tspan><tspan dy="3" font-size="8">4</tspan><tspan dy="-3">）· 定理 2.5（对偶）· 定理 2.6（20 人：红 K</tspan><tspan dy="3" font-size="8">4</tspan><tspan dy="-3"> 或蓝 K</tspan><tspan dy="3" font-size="8">4</tspan><tspan dy="-3">，上界）</tspan></text>
+</svg>

@@ -1,0 +1,123 @@
+<svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="360" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <defs>
+    <marker id="cm-kp04-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-amber-solid)"/>
+    </marker>
+    <marker id="cm-kp04-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">杨辉三角：Pascal 局部递推与曲棍球杆求和路径</text>
+  <text x="24" y="44" font-size="10.5" fill="var(--svg-ink-muted)">琥珀色箭头演示 C(4,0)+C(4,1)=C(5,1)；翠绿色路径演示恒等式 12：Σ C(i,2)=C(6,3)=20</text>
+
+  <!-- 左侧三角容器 -->
+  <rect x="24" y="56" width="446" height="286" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+
+  <!-- 行号标尺 -->
+  <text x="40" y="84" font-size="9.5" fill="var(--svg-ink-muted)">n=0</text>
+  <text x="40" y="124" font-size="9.5" fill="var(--svg-ink-muted)">n=1</text>
+  <text x="40" y="164" font-size="9.5" fill="var(--svg-ink-muted)">n=2</text>
+  <text x="40" y="204" font-size="9.5" fill="var(--svg-ink-muted)">n=3</text>
+  <text x="40" y="244" font-size="9.5" fill="var(--svg-ink-muted)">n=4</text>
+  <text x="40" y="284" font-size="9.5" fill="var(--svg-ink-muted)">n=5</text>
+  <text x="40" y="324" font-size="9.5" fill="var(--svg-ink-muted)">n=6</text>
+
+  <!-- 动态连线层（置于节点方框之前） -->
+  <!-- Pascal 递推: (4,0)=1 + (4,1)=4 -> (5,1)=5 -->
+  <line x1="158" y1="252" x2="176" y2="269" stroke="var(--svg-amber-solid)" stroke-width="2.2" class="svg-flow-line" marker-end="url(#cm-kp04-arr-amber)"/>
+  <line x1="210" y1="252" x2="192" y2="269" stroke="var(--svg-amber-solid)" stroke-width="2.2" class="svg-flow-line" marker-end="url(#cm-kp04-arr-amber)"/>
+
+  <!-- 曲棍球杆路径: (2,2)=1 -> (3,2)=3 -> (4,2)=6 -> (5,2)=10 -> (6,3)=20 -->
+  <line x1="314" y1="172" x2="296" y2="189" stroke="var(--svg-ok-solid)" stroke-width="2.4" class="svg-flow-line" marker-end="url(#cm-kp04-arr-ok)"/>
+  <line x1="288" y1="212" x2="270" y2="229" stroke="var(--svg-ok-solid)" stroke-width="2.4" class="svg-flow-line" marker-end="url(#cm-kp04-arr-ok)"/>
+  <line x1="262" y1="252" x2="244" y2="269" stroke="var(--svg-ok-solid)" stroke-width="2.4" class="svg-flow-line" marker-end="url(#cm-kp04-arr-ok)"/>
+  <line x1="236" y1="292" x2="254" y2="309" stroke="var(--svg-ok-solid)" stroke-width="2.6" class="svg-flow-line" marker-end="url(#cm-kp04-arr-ok)"/>
+
+  <!-- n=0 -->
+  <rect x="243" y="67" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="262" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+
+  <!-- n=1 -->
+  <rect x="217" y="107" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="236" y="124" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+  <rect x="269" y="107" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="288" y="124" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+
+  <!-- n=2 -->
+  <rect x="191" y="147" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="210" y="164" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+  <rect x="243" y="147" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="262" y="164" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">2</text>
+  <rect x="295" y="147" width="38" height="25" rx="6" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="314" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">1</text>
+
+  <!-- n=3 -->
+  <rect x="165" y="187" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="184" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+  <rect x="217" y="187" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="236" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">3</text>
+  <rect x="269" y="187" width="38" height="25" rx="6" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="288" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">3</text>
+  <rect x="321" y="187" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="340" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+
+  <!-- n=4 -->
+  <rect x="139" y="227" width="38" height="25" rx="6" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="158" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">1</text>
+  <rect x="191" y="227" width="38" height="25" rx="6" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="210" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">4</text>
+  <rect x="243" y="227" width="38" height="25" rx="6" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="262" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">6</text>
+  <rect x="295" y="227" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="314" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">4</text>
+  <rect x="347" y="227" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="366" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+
+  <!-- n=5 -->
+  <rect x="113" y="267" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="132" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+  <rect x="165" y="267" width="38" height="25" rx="6" fill="var(--svg-amber-solid)" stroke="var(--svg-amber)" stroke-width="1.6" class="svg-pulse-node"/>
+  <text x="184" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">5</text>
+  <rect x="217" y="267" width="38" height="25" rx="6" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="236" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">10</text>
+  <rect x="269" y="267" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="288" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">10</text>
+  <rect x="321" y="267" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="340" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">5</text>
+  <rect x="373" y="267" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="392" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+
+  <!-- n=6 -->
+  <rect x="87" y="307" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="106" y="324" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+  <rect x="139" y="307" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="158" y="324" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">6</text>
+  <rect x="191" y="307" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="210" y="324" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">15</text>
+  <rect x="243" y="307" width="38" height="25" rx="6" fill="var(--svg-ok-solid)" stroke="var(--svg-ok)" stroke-width="1.6" class="svg-pulse-node"/>
+  <text x="262" y="324" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">20</text>
+  <rect x="295" y="307" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="314" y="324" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">15</text>
+  <rect x="347" y="307" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="366" y="324" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">6</text>
+  <rect x="399" y="307" width="38" height="25" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="418" y="324" text-anchor="middle" font-size="11" font-weight="600" fill="var(--svg-ink)">1</text>
+
+  <!-- 右侧：三大核心规律卡片 -->
+  <rect x="486" y="56" width="250" height="86" rx="10" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="502" y="79" font-size="11.5" font-weight="700" fill="var(--svg-amber)">Pascal 递推公式</text>
+  <text x="502" y="102" font-size="11" font-weight="700" fill="var(--svg-ink)">C(n, r) = C(n−1, r) + C(n−1, r−1)</text>
+  <text x="502" y="123" font-size="9.5" fill="var(--svg-ink-muted)">例：C(4,0)+C(4,1) = 1+4 = 5 = C(5,1)</text>
+
+  <rect x="486" y="156" width="250" height="88" rx="10" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="502" y="179" font-size="11.5" font-weight="700" fill="var(--svg-ok)">曲棍球杆求和（恒等式 12）</text>
+  <text x="502" y="202" font-size="11" font-weight="700" fill="var(--svg-ink)">Σ C(i, k) = C(n+1, k+1)</text>
+  <text x="502" y="223" font-size="9.5" fill="var(--svg-ink-muted)">例：k=2, n=5 → 1+3+6+10 = 20 = C(6,3)</text>
+
+  <rect x="486" y="258" width="250" height="84" rx="10" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="502" y="281" font-size="11.5" font-weight="700" fill="var(--svg-violet)">对称性与广义 Pascal（恒等式 13）</text>
+  <text x="502" y="303" font-size="10.5" font-weight="600" fill="var(--svg-ink)">对称：C(n, r) = C(n, n−r)</text>
+  <text x="502" y="324" font-size="10" fill="var(--svg-ink-muted)">斜线求和：Σ C(α+j, j) = C(α+k+1, k)</text>
+</svg>

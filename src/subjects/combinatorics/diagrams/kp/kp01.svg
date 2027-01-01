@@ -1,0 +1,64 @@
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="300" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <defs>
+    <marker id="cm-kp01-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">分段路径乘法计数模型与加法/乘法规则对照</text>
+  <text x="24" y="44" font-size="10.5" fill="var(--svg-ink-muted)">连续分步且每步选择数不随前序选择改变时使用乘法规则；互斥且完备的分类情况使用加法规则</text>
+
+  <!-- 上部：分段路径图 -->
+  <rect x="24" y="56" width="712" height="122" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="42" y="77" font-size="10.5" font-weight="700" fill="var(--svg-accent)">例题：从 A 经 B、C 到 D（2 × 4 × 3 = 24 条不同路径）</text>
+
+  <!-- A -> B (2 条) -->
+  <path d="M 104 126 Q 178 92 252 126" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" marker-end="url(#cm-kp01-arr-accent)"/>
+  <path d="M 104 126 Q 178 160 252 126" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" marker-end="url(#cm-kp01-arr-accent)"/>
+  <text x="178" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-accent)">2 条路径</text>
+  <text x="178" y="162" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">第 1 步</text>
+
+  <!-- B -> C (4 条) -->
+  <path d="M 284 126 Q 368 78 452 126" fill="none" stroke="var(--svg-ok-solid)" stroke-width="1.8"/>
+  <path d="M 284 126 Q 368 106 452 126" fill="none" stroke="var(--svg-ok-solid)" stroke-width="1.8"/>
+  <path d="M 284 126 Q 368 146 452 126" fill="none" stroke="var(--svg-ok-solid)" stroke-width="1.8"/>
+  <path d="M 284 126 Q 368 174 452 126" fill="none" stroke="var(--svg-ok-solid)" stroke-width="1.8"/>
+  <text x="368" y="95" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ok)">4 条路径</text>
+  <text x="368" y="166" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">第 2 步</text>
+
+  <!-- C -> D (3 条) -->
+  <path d="M 484 126 Q 558 88 632 126" fill="none" stroke="var(--svg-amber-solid)" stroke-width="1.9"/>
+  <path d="M 484 126 L 632 126" fill="none" stroke="var(--svg-amber-solid)" stroke-width="1.9"/>
+  <path d="M 484 126 Q 558 164 632 126" fill="none" stroke="var(--svg-amber-solid)" stroke-width="1.9"/>
+  <text x="558" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-amber)">3 条路径</text>
+  <text x="558" y="162" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">第 3 步</text>
+
+  <!-- 城市节点 -->
+  <circle cx="88" cy="126" r="18" fill="var(--svg-accent-solid)"/>
+  <text x="88" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-on-solid)">A</text>
+
+  <circle cx="268" cy="126" r="18" fill="var(--svg-ok-solid)"/>
+  <text x="268" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-on-solid)">B</text>
+
+  <circle cx="468" cy="126" r="18" fill="var(--svg-amber-solid)"/>
+  <text x="468" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-on-solid)">C</text>
+
+  <circle cx="648" cy="126" r="18" fill="var(--svg-violet-solid)"/>
+  <text x="648" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-on-solid)">D</text>
+
+  <rect x="680" y="98" width="42" height="56" rx="7" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.3"/>
+  <text x="701" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-violet)">24</text>
+  <text x="701" y="140" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">总计</text>
+
+  <!-- 下部：规则双卡对照 -->
+  <rect x="24" y="192" width="346" height="92" rx="10" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.4"/>
+  <text x="42" y="216" font-size="11.5" font-weight="700" fill="var(--svg-accent)">加法规则 · 互斥分类（不同“情况”相加）</text>
+  <text x="42" y="241" font-size="11" font-weight="600" fill="var(--svg-ink)">|S<tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> ∪ S</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3"> ∪ … ∪ S</tspan><tspan dy="3" font-size="8">m</tspan><tspan dy="-3">| = |S</tspan><tspan dy="3" font-size="8">1</tspan><tspan dy="-3">| + |S</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">| + … + |S</tspan><tspan dy="3" font-size="8">m</tspan><tspan dy="-3">|</tspan></text>
+  <text x="42" y="266" font-size="9.5" fill="var(--svg-ink-muted)">前提：两两不相交且覆盖全集 · 例：三类奖品选 1 件 = 3+4+2 = 9 种</text>
+
+  <rect x="390" y="192" width="346" height="92" rx="10" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.4"/>
+  <text x="408" y="216" font-size="11.5" font-weight="700" fill="var(--svg-ok)">乘法规则 · 分步构造（连续“步骤”相乘）</text>
+  <text x="408" y="241" font-size="11" font-weight="600" fill="var(--svg-ink)">|S<tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> × S</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3"> × … × S</tspan><tspan dy="3" font-size="8">m</tspan><tspan dy="-3">| = |S</tspan><tspan dy="3" font-size="8">1</tspan><tspan dy="-3">| · |S</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">| · … · |S</tspan><tspan dy="3" font-size="8">m</tspan><tspan dy="-3">|</tspan></text>
+  <text x="408" y="266" font-size="9.5" fill="var(--svg-ink-muted)">前提：每步选择数固定不变 · 例：运动服配色 4×2 = 8，异色 4×3 = 12</text>
+</svg>
