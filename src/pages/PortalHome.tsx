@@ -659,88 +659,83 @@ export function PortalHome() {
 
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
-      {/* 简洁建筑感吸顶顶栏（与主体共用宽屏容器比例） */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-card/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1640px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:px-10">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="flex min-h-[44px] cursor-pointer items-center gap-3 text-left"
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--p-radius-md)] bg-[var(--accent-primary)] text-[var(--ink-on-accent)]"
+      <main className="mx-auto max-w-[1640px] px-4 pb-20 pt-7 sm:px-6 sm:pt-9 lg:px-8 xl:px-10">
+        {/* Swiss 刊头概览行：眉标行承载品牌标与 3 个全局工具按钮，下方标题与 4 项无框 KPI 对齐 */}
+        <section className="mb-12 border-b border-[var(--border-hairline)] pb-10">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="flex min-h-[36px] cursor-pointer items-center gap-2.5 text-left"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="square"
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--p-radius-sm)] bg-[var(--accent-primary)] text-[var(--ink-on-accent)]"
               >
-                <rect x="4" y="4" width="7" height="7" />
-                <rect x="13" y="4" width="7" height="7" />
-                <rect x="4" y="13" width="7" height="7" />
-                <path d="M13 16.5H20M16.5 13V20" />
-              </svg>
-            </span>
-            <span className="min-w-0">
-              <span className="mono block truncate text-sm font-bold tracking-tight text-[var(--ink-primary)]">
-                UESTCFinalsHub
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                >
+                  <rect x="4" y="4" width="7" height="7" />
+                  <rect x="13" y="4" width="7" height="7" />
+                  <rect x="4" y="13" width="7" height="7" />
+                  <path d="M13 16.5H20M16.5 13V20" />
+                </svg>
               </span>
-              <span className="hidden truncate text-[11px] text-[var(--ink-muted)] sm:block">
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="mono truncate text-sm font-bold tracking-tight text-[var(--ink-primary)]">
+                  UESTCFinalsHub
+                </span>
+                <span className="mono hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-primary)] sm:inline">
+                  · STUDY WORKSPACE
+                </span>
+              </span>
+            </button>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPaletteOpen(true)}
+                aria-label="打开全局搜索命令面板"
+                className="gap-2.5 text-[var(--ink-muted)] sm:min-w-[11.5rem] sm:justify-between"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">检索课程与操作</span>
+                </span>
+                <kbd className="mono hidden rounded-[var(--p-radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-muted)] sm:inline-block">
+                  ⌘K
+                </kbd>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setBackupOpen(true)}
+                aria-label="打开数据备份与恢复"
+              >
+                <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">备份</span>
+              </Button>
+
+              <ThemeToggle compact />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-8 xl:gap-12">
+            <div className="min-w-0 max-w-2xl flex-1">
+              <h1 className="font-serif-title text-balance text-[34px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[40px] xl:text-[44px]">
                 电子科技大学期末复习工作台
-              </span>
-            </span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPaletteOpen(true)}
-              aria-label="打开全局搜索命令面板"
-              className="gap-2.5 text-[var(--ink-muted)] sm:min-w-[11.5rem] sm:justify-between"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">检索课程与操作</span>
-              </span>
-              <kbd className="mono hidden rounded-[var(--p-radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-muted)] sm:inline-block">
-                ⌘K
-              </kbd>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setBackupOpen(true)}
-              aria-label="打开数据备份与恢复"
-            >
-              <Database className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">备份</span>
-            </Button>
-
-            <ThemeToggle compact />
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1640px] px-4 pb-20 pt-10 sm:px-6 sm:pt-12 lg:px-8 xl:px-10">
-        {/* Swiss 刊头概览行：右侧 4 项全局 KPI 为无边框大字号数据条（细竖线分隔） */}
-        <section className="mb-12 flex flex-col gap-8 border-b border-[var(--border-hairline)] pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-8 xl:gap-12">
-          <div className="min-w-0 max-w-2xl flex-1">
-            <p className="mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
-              STUDY WORKSPACE
-            </p>
-            <h1 className="font-serif-title mt-2.5 text-balance text-[34px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[40px] xl:text-[44px]">
-              电子科技大学期末复习工作台
-            </h1>
-            <p className="mt-3 text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
-              按学院归档，集成精讲、演练、题库与闪卡。
-            </p>
-          </div>
+              </h1>
+              <p className="mt-3 text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
+                按学院归档，集成精讲、演练、题库与闪卡。
+              </p>
+            </div>
 
           <dl className="grid shrink-0 grid-cols-2 gap-y-6 sm:grid-cols-4 sm:gap-y-0 lg:pb-1">
             <div className="pr-4 xl:pr-6">
@@ -785,6 +780,7 @@ export function PortalHome() {
               </dd>
             </div>
           </dl>
+          </div>
         </section>
 
         {/* 中小屏开课学院目录与下拉筛选区（轻量化开放式细横线排版，xl 以上由左侧粘性栏承载） */}
@@ -889,7 +885,7 @@ export function PortalHome() {
         {/* 宽屏建筑布局：左侧轻量化开放式学院目录 + 右侧按学院分组课程主区 */}
         <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[276px_minmax(0,1fr)] xl:gap-10 2xl:grid-cols-[296px_minmax(0,1fr)] 2xl:gap-12">
           {/* 桌面宽屏左侧：轻量化开课学院目录（无外框白卡与底部多余说明卡，避免与主区抢戏） */}
-          <aside aria-label="开课学院目录" className="sticky top-24 hidden xl:block">
+          <aside aria-label="开课学院目录" className="sticky top-6 hidden xl:block">
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
               <span className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--ink-primary)]">
                 <Building2
@@ -960,19 +956,16 @@ export function PortalHome() {
                         aria-pressed={active}
                         onClick={() => handleSelectCollege(group.college)}
                         className={cn(
-                          'relative z-10 flex min-w-0 flex-1 cursor-pointer items-start justify-between gap-2 px-3 py-2 text-left text-xs transition-colors duration-[140ms]',
+                          'relative z-10 flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors duration-[140ms]',
                           active
                             ? 'font-semibold text-[var(--accent-primary)]'
                             : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
                         )}
                       >
-                        <span className="min-w-0 flex-1 leading-snug">
-                          <span className="block text-pretty">{group.college}</span>
-                          <span className="mono mt-0.5 block text-[10.5px] font-normal text-[var(--ink-muted)] tabular-nums">
-                            已上线 {group.activeSubjects.length} / {group.subjects.length}
-                          </span>
+                        <span className="min-w-0 flex-1 text-pretty leading-snug">
+                          {group.college}
                         </span>
-                        <span className="mono mt-0.5 shrink-0 text-[11px] font-semibold tabular-nums">
+                        <span className="mono shrink-0 text-[11px] font-semibold tabular-nums">
                           {group.subjects.length}
                         </span>
                       </button>
@@ -1081,7 +1074,7 @@ export function PortalHome() {
                           ease: EASE_ENTER,
                         }}
                         style={getSubjectCssVars(subject, resolvedTheme)}
-                        className="relative flex scroll-mt-24 flex-col overflow-hidden rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] shadow-[var(--shadow-xs)]"
+                        className="relative flex scroll-mt-6 flex-col overflow-hidden rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] shadow-[var(--shadow-xs)]"
                       >
                         {/* 定位高亮指示环：仅动画 opacity，零布局抖动与裁切 */}
                         <div
@@ -1295,7 +1288,7 @@ export function PortalHome() {
                           ...BLUEPRINT_BG_STYLE,
                           ...getSubjectCssVars(subject, resolvedTheme),
                         }}
-                        className="relative flex scroll-mt-24 flex-col overflow-hidden rounded-[var(--p-radius-lg)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-canvas)]"
+                        className="relative flex scroll-mt-6 flex-col overflow-hidden rounded-[var(--p-radius-lg)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-canvas)]"
                       >
                         {/* 定位高亮指示环：仅动画 opacity */}
                         <div
