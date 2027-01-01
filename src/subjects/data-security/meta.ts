@@ -1,13 +1,13 @@
 import type { SubjectMeta } from '@/types/subject';
 
 /**
- * 《数据安全导论》课程元信息（与 src/subjects/registry.ts 中的注册项严格一致）
+ * 《数据安全》课程元信息（与 src/subjects/registry.ts 中的注册项严格一致）
  * 由 scripts/extract-datasec.mjs 确定性生成。
  */
 export const DATA_SECURITY_META: SubjectMeta = {
   id: 'data-security',
   code: 'UESTC-DS',
-  name: '数据安全导论',
+  name: '数据安全',
   shortName: '数据安全',
   college: '计算机科学与工程学院（网络空间安全学院）',
   term: '2025–2026 期末复习',
@@ -25,9 +25,9 @@ export const DATA_SECURITY_META: SubjectMeta = {
   },
   stats: {
     modules: 6,
-    knowledgePoints: 48,
-    questions: 80,
-    flashcards: 20,
+    knowledgePoints: 52,
+    questions: 88,
+    flashcards: 28,
     labs: 5,
   },
   grading: {

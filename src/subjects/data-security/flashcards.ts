@@ -121,5 +121,53 @@ export const FLASHCARDS: FlashcardItem[] = [
     "q": "差分隐私拉普拉斯尺度 b 与串行/并行组合性？",
     "a": "• 噪声尺度：$$b = \\Delta f / \\varepsilon$$（COUNT 查询 Δf = 1）\n• ε 越小 ⇒ b 越大 ⇒ 噪声越宽 ⇒ 隐私越强\n• 串行组合（同一数据集）：$$\\varepsilon_{\\text{total}} = \\sum \\varepsilon_i$$\n• 并行组合（不相交子集）：$$\\varepsilon_{\\text{total}} = \\max(\\varepsilon_i)$$",
     "tip": "后处理不变性：不碰原数据的后续变换不损失隐私"
+  },
+  {
+    "module": "m1",
+    "q": "数据血缘三粒度与 SQL 核心依赖字段三类？",
+    "a": "• 三粒度：表级（粗）/ 字段级（细）/ 算子级（高阶）\n• 核心依赖字段：① 取值源字段（SELECT/聚合入参） ② 连接键（JOIN ON） ③ 筛选/分组字段（WHERE/GROUP BY/HAVING）",
+    "tip": "未出现在 SELECT 但位于 JOIN/WHERE 的列仍是核心依赖！"
+  },
+  {
+    "module": "m2",
+    "q": "数据安全法规关键时间线（2015–2025）？",
+    "a": "• 2015 国家安全法 · 2016 网络安全法\n• 2021 数据安全法 · 2021 个人信息保护法 · 2021 关基条例\n• 2022 数据出境安全评估办法 · 2025 网络数据安全管理条例",
+    "tip": "GB/T 43697-2024 对应数据安全法第 21 条分类分级"
+  },
+  {
+    "module": "m3",
+    "q": "三大 NTFS“位图”的区别是什么？",
+    "a": "1. $Bitmap（MFT #6，80H）：1 bit = 全卷 1 个物理簇（LCN）\n2. $MFT B0H（MFT #0）：1 bit = $MFT 中 1 条文件记录\n3. 目录 B0H（$I30）：1 bit = 该目录 1 个 INDX 索引节点",
+    "tip": "作业 2 实测：$MFT B0H 在 LCN 2，$Bitmap 在 LCN 2567"
+  },
+  {
+    "module": "m3",
+    "q": "$Secure 的 $SII / $SDH / $SDS 与 mklink 三参数区别？",
+    "a": "• $SDS：存安全描述符原文；$SII：按 SecID 查偏移（读校验）；$SDH：按哈希查偏移（写去重）\n• mklink：/D 软链（支持 UNC）、/J 联接（仅本地目录）、/H 硬链接（同分区单文件共用 MFT 记录）",
+    "tip": "10H 偏移 0x34 保存 SecID"
+  },
+  {
+    "module": "m4",
+    "q": "SF/T 0146—2023 检全率与检准率及重复识别处理规则？",
+    "a": "$$\\text{检全率} = \\frac{N_{\\text{唯一正确}}}{N_{\\text{应删总数}}}, \\quad \\text{检准率} = \\frac{N_{\\text{唯一正确}}}{N_{\\text{检出总数}}}$$\n重复检出同一文件：分子只计 1 次，检准率分母计多次！",
+    "tip": "严禁选原检材介质作为导出路径（条款 6.5.3）"
+  },
+  {
+    "module": "m4",
+    "q": "EBR 扩展分区链双基准偏移 & FAT32 FDT/LFN 关键标志？",
+    "a": "• EBR 表项 1 相对本 EBR；表项 2 相对主扩展分区起点！\n• FAT 扇区公式：$$S = (C - 2) \\times P + B$$\n• FDT 删除首字节 0xE5；LFN 长名属性字节 0x0F（倒序 13 字符/项，0x40 标末段）",
+    "tip": "表项 2 成环即形成硬盘逻辑锁"
+  },
+  {
+    "module": "m5",
+    "q": "JPEG 7 阶段压缩管线与字节填充规则？",
+    "a": "RGB → YUV(4:2:0) → 8×8 DCT → 量化（有损主因） → ZigZag → DPCM(DC) / RLE(AC, EOB=1010) → Huffman/VLI\n• SOS 熵流遇真实数据 0xFF 必插入 0x00（解码时去零）",
+    "tip": "负系数在 VLI 表中按反码存储（例：-2 → 01）"
+  },
+  {
+    "module": "m6",
+    "q": "随机应答法（RR）满足 ε-纯差分隐私的条件与公式？",
+    "a": "当且仅当 $$q \\in [0, 1)$$ 时严格满足 $$\\delta=0$$ 的 $$\\varepsilon$$-DP：\n$$\\varepsilon = \\ln\\left(\\frac{1+q}{1-q}\\right), \\quad q = \\frac{e^{\\varepsilon}-1}{e^{\\varepsilon}+1}$$\n例：$$q=0.5 \\Rightarrow \\varepsilon = \\ln 3 \\approx 1.0986$$；$$q=1$$ 不满足！",
+    "tip": "作业 3 必背结论：等价于 Warner 直接翻转机制"
   }
 ];

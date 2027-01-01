@@ -7,7 +7,7 @@ import { ANIMATED_FLOW_SVGS, KP_DIAGRAMS, SVG_NODE_DETAILS } from './diagrams';
 import { QUESTIONS } from './questions';
 import { FLASHCARDS } from './flashcards';
 
-/** 《数据安全导论》完整课程内容包 */
+/** 《数据安全》完整课程内容包 */
 export const dataSecurityBundle: SubjectContentBundle = {
   subjectId: DATA_SECURITY_META.id,
   modules: MODULES,

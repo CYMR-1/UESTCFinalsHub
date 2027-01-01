@@ -25,7 +25,7 @@ export const DATA_SECURITY_LAB_ICONS: Record<string, string> = {
   dp: 'lock',
 };
 
-/** 《数据安全导论》交互实验与内嵌考点演示插件包 */
+/** 《数据安全》交互实验与内嵌考点演示插件包 */
 export const dataSecurityPlugins: SubjectPluginBundle = {
   subjectId: 'data-security',
   labs: [

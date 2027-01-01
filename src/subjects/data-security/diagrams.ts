@@ -1,7 +1,12 @@
 import type { SvgDiagramItem, SvgNodeDetail } from '@/types/subject';
+import {
+  EXTRA_FLOW_DIAGRAMS,
+  EXTRA_KP_DIAGRAMS,
+  EXTRA_SVG_NODE_DETAILS,
+} from './diagrams-extra';
 
-/** 20 张动态流程 SVG 图解（已按元素语义映射为 tokens.css 变量） */
-export const ANIMATED_FLOW_SVGS: Record<string, SvgDiagramItem> = {
+/** 24 张动态流程 SVG 图解（已按元素语义映射为 tokens.css 变量） */
+const BASE_ANIMATED_FLOW_SVGS: Record<string, SvgDiagramItem> = {
   "kp40": {
     "title": "差分攻击原理与差分隐私防御动态对照（社区医疗中心 COUNT 查询实例）",
     "note": "即使系统禁止查询单条记录，只要返回精确聚合统计（COUNT/SUM），攻击者对两条仅差 1 人的相邻查询做差即可 100% 还原个体隐私；差分隐私通过注入随机噪声破坏精确做差。",
@@ -104,12 +109,17 @@ export const ANIMATED_FLOW_SVGS: Record<string, SvgDiagramItem> = {
   }
 };
 
-/** 23 张静态原理 SVG 图解（已按元素语义映射为 tokens.css 变量） */
-export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
+export const ANIMATED_FLOW_SVGS: Record<string, SvgDiagramItem> = {
+  ...BASE_ANIMATED_FLOW_SVGS,
+  ...EXTRA_FLOW_DIAGRAMS,
+};
+
+/** 38 张静态原理 SVG 图解（已按元素语义映射为 tokens.css 变量） */
+const BASE_KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
   "kp01": {
     "title": "CIA 三要素与六道安全防线纵深防御模型",
     "note": "第一道防线为用户鉴别，最后一道为安全恢复；现代数据安全从保护系统转向“以数据为中心”。",
-    "svg": "<svg viewBox=\"0 0 760 270\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Inter,PingFang SC,Microsoft YaHei,sans-serif\">\n          <rect width=\"760\" height=\"270\" rx=\"14\" fill=\"var(--svg-bg)\"/>\n          <!-- Left: CIA Triad -->\n          <text x=\"145\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--svg-ink)\">CIA 安全目标三要素</text>\n          <polygon points=\"145,52 55,212 235,212\" fill=\"var(--svg-accent-soft)\" stroke=\"var(--svg-accent)\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\n          <circle cx=\"145\" cy=\"52\" r=\"24\" fill=\"var(--svg-accent-solid)\"/>\n          <text x=\"145\" y=\"50\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">C 机密性</text>\n          <text x=\"145\" y=\"63\" text-anchor=\"middle\" font-size=\"9\" fill=\"var(--svg-on-solid)\">加密/脱敏/隐私</text>\n          <circle cx=\"55\" cy=\"212\" r=\"26\" fill=\"var(--svg-ok-solid)\"/>\n          <text x=\"55\" y=\"210\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">I 完整性</text>\n          <text x=\"55\" y=\"223\" text-anchor=\"middle\" font-size=\"9\" fill=\"var(--svg-on-solid)\">哈希/签名</text>\n          <circle cx=\"235\" cy=\"212\" r=\"26\" fill=\"var(--svg-amber-solid)\"/>\n          <text x=\"235\" y=\"210\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">A 可用性</text>\n          <text x=\"235\" y=\"223\" text-anchor=\"middle\" font-size=\"9\" fill=\"var(--svg-on-solid)\">冗余/抗DDoS</text>\n          <rect x=\"104\" y=\"132\" width=\"82\" height=\"32\" rx=\"8\" fill=\"var(--svg-accent-solid)\"/>\n          <text x=\"145\" y=\"152\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">数据资产</text>\n          <!-- Divider -->\n          <line x1=\"292\" y1=\"24\" x2=\"292\" y2=\"248\" stroke=\"var(--svg-border-soft)\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n          <!-- Right: 6 Lines of Defense -->\n          <text x=\"526\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--svg-ink)\">六道安全防线（由外向内纵深防护）</text>\n          <g font-size=\"11.5\">\n            <rect x=\"316\" y=\"44\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-accent-soft)\" stroke=\"var(--svg-accent)\"/>\n            <text x=\"330\" y=\"63\" font-weight=\"700\" fill=\"var(--svg-accent)\">① 用户鉴别（第一道防线）</text>\n            <text x=\"505\" y=\"63\" fill=\"var(--svg-ink-muted)\">标识 / 识别 / 验证 → 零信任 CARTA</text>\n\n            <rect x=\"316\" y=\"80\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-ok-soft)\" stroke=\"var(--svg-ok)\"/>\n            <text x=\"330\" y=\"99\" font-weight=\"700\" fill=\"var(--svg-ok)\">② 访问控制（第二道防线）</text>\n            <text x=\"505\" y=\"99\" fill=\"var(--svg-ink-muted)\">最小权限，防合法用户越权滥用</text>\n\n            <rect x=\"316\" y=\"116\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-violet-soft)\" stroke=\"var(--svg-violet)\"/>\n            <text x=\"330\" y=\"135\" font-weight=\"700\" fill=\"var(--svg-violet)\">③ 安全保密（第三道防线）</text>\n            <text x=\"505\" y=\"135\" fill=\"var(--svg-ink-muted)\">数据加密、信息隐藏、脱敏保护</text>\n\n            <rect x=\"316\" y=\"152\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-amber-soft)\" stroke=\"var(--svg-amber)\"/>\n            <text x=\"330\" y=\"171\" font-weight=\"700\" fill=\"var(--svg-amber)\">④ 安全传输（第四道防线）</text>\n            <text x=\"505\" y=\"171\" fill=\"var(--svg-ink-muted)\">通道加密 + 端到端完整性校验</text>\n\n            <rect x=\"316\" y=\"188\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-violet-soft)\" stroke=\"var(--svg-violet)\"/>\n            <text x=\"330\" y=\"207\" font-weight=\"700\" fill=\"var(--svg-warn)\">⑤ 安全审计（事中/事后）</text>\n            <text x=\"505\" y=\"207\" fill=\"var(--svg-ink-muted)\">操作留痕、安全取证、抗抵赖</text>\n\n            <rect x=\"316\" y=\"224\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-amber-soft)\" stroke=\"var(--svg-amber)\"/>\n            <text x=\"330\" y=\"243\" font-weight=\"700\" fill=\"var(--svg-amber)\">⑥ 安全恢复（最后防线）</text>\n            <text x=\"505\" y=\"243\" fill=\"var(--svg-ink-muted)\">备份容灾、RTO/RPO 业务韧性</text>\n          </g>\n        </svg>"
+    "svg": "<svg viewBox=\"0 0 760 270\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Inter,PingFang SC,Microsoft YaHei,sans-serif\">\n          <rect width=\"760\" height=\"270\" rx=\"14\" fill=\"var(--svg-bg)\"/>\n          <!-- Left: CIA Triad -->\n          <text x=\"145\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--svg-ink)\">CIA 安全目标三要素</text>\n          <polygon points=\"145,68 56,214 234,214\" fill=\"var(--svg-accent-soft)\" stroke=\"var(--svg-accent)\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\n          <circle cx=\"145\" cy=\"68\" r=\"35\" fill=\"var(--svg-accent-solid)\"/>\n          <text x=\"145\" y=\"65\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">C 机密性</text>\n          <text x=\"145\" y=\"80\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"var(--svg-on-solid)\">加密·脱敏·隐私</text>\n          <circle cx=\"56\" cy=\"214\" r=\"35\" fill=\"var(--svg-ok-solid)\"/>\n          <text x=\"56\" y=\"211\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">I 完整性</text>\n          <text x=\"56\" y=\"226\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"var(--svg-on-solid)\">哈希 / 签名</text>\n          <circle cx=\"234\" cy=\"214\" r=\"35\" fill=\"var(--svg-amber-solid)\"/>\n          <text x=\"234\" y=\"211\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">A 可用性</text>\n          <text x=\"234\" y=\"226\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"var(--svg-on-solid)\">冗余 / 抗DDoS</text>\n          <rect x=\"104\" y=\"138\" width=\"82\" height=\"32\" rx=\"8\" fill=\"var(--svg-accent-solid)\"/>\n          <text x=\"145\" y=\"158\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--svg-on-solid)\">数据资产</text>\n          <!-- Divider -->\n          <line x1=\"292\" y1=\"24\" x2=\"292\" y2=\"248\" stroke=\"var(--svg-border-soft)\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n          <!-- Right: 6 Lines of Defense -->\n          <text x=\"526\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--svg-ink)\">六道安全防线（由外向内纵深防护）</text>\n          <g font-size=\"11.5\">\n            <rect x=\"316\" y=\"44\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-accent-soft)\" stroke=\"var(--svg-accent)\"/>\n            <text x=\"330\" y=\"63\" font-weight=\"700\" fill=\"var(--svg-accent)\">① 用户鉴别（第一道防线）</text>\n            <text x=\"505\" y=\"63\" fill=\"var(--svg-ink-muted)\">标识 / 识别 / 验证 → 零信任 CARTA</text>\n\n            <rect x=\"316\" y=\"80\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-ok-soft)\" stroke=\"var(--svg-ok)\"/>\n            <text x=\"330\" y=\"99\" font-weight=\"700\" fill=\"var(--svg-ok)\">② 访问控制（第二道防线）</text>\n            <text x=\"505\" y=\"99\" fill=\"var(--svg-ink-muted)\">最小权限，防合法用户越权滥用</text>\n\n            <rect x=\"316\" y=\"116\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-violet-soft)\" stroke=\"var(--svg-violet)\"/>\n            <text x=\"330\" y=\"135\" font-weight=\"700\" fill=\"var(--svg-violet)\">③ 安全保密（第三道防线）</text>\n            <text x=\"505\" y=\"135\" fill=\"var(--svg-ink-muted)\">数据加密、信息隐藏、脱敏保护</text>\n\n            <rect x=\"316\" y=\"152\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-amber-soft)\" stroke=\"var(--svg-amber)\"/>\n            <text x=\"330\" y=\"171\" font-weight=\"700\" fill=\"var(--svg-amber)\">④ 安全传输（第四道防线）</text>\n            <text x=\"505\" y=\"171\" fill=\"var(--svg-ink-muted)\">通道加密 + 端到端完整性校验</text>\n\n            <rect x=\"316\" y=\"188\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-violet-soft)\" stroke=\"var(--svg-violet)\"/>\n            <text x=\"330\" y=\"207\" font-weight=\"700\" fill=\"var(--svg-warn)\">⑤ 安全审计（事中/事后）</text>\n            <text x=\"505\" y=\"207\" fill=\"var(--svg-ink-muted)\">操作留痕、安全取证、抗抵赖</text>\n\n            <rect x=\"316\" y=\"224\" width=\"420\" height=\"30\" rx=\"7\" fill=\"var(--svg-amber-soft)\" stroke=\"var(--svg-amber)\"/>\n            <text x=\"330\" y=\"243\" font-weight=\"700\" fill=\"var(--svg-amber)\">⑥ 安全恢复（最后防线）</text>\n            <text x=\"505\" y=\"243\" fill=\"var(--svg-ink-muted)\">备份容灾、RTO/RPO 业务韧性</text>\n          </g>\n        </svg>"
   },
   "kp03": {
     "title": "数据全生命周期五阶段与安全控制重点",
@@ -223,8 +233,13 @@ export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
   }
 };
 
-/** 10 组 SVG 热点节点点击详情词典 */
-export const SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
+export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
+  ...BASE_KP_DIAGRAMS,
+  ...EXTRA_KP_DIAGRAMS,
+};
+
+/** 22 组 SVG 热点节点点击详情词典 */
+const BASE_SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
   "kp40": [
     {
       "match": [
@@ -657,4 +672,9 @@ export const SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
       "desc": "不依赖攻击者的背景知识假设，通过对查询结果注入受隐私预算 $$\\varepsilon$$ 控制的随机噪声（如拉普拉斯噪声），严格保证相邻数据集的输出概率分布不可区分，且具备严格的数学组合性。"
     }
   ]
+};
+
+export const SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
+  ...BASE_SVG_NODE_DETAILS,
+  ...EXTRA_SVG_NODE_DETAILS,
 };

@@ -3,9 +3,33 @@ import type {
   KnowledgePoint,
   LectureTable,
 } from '@/types/subject';
+import {
+  DEEPENED_LECTURES_M1M3,
+  EXTRA_KPS_M1M3,
+  EXTRA_TABLES_M1M3,
+} from './knowledge-deepen-m1m3';
+import {
+  DEEPENED_LECTURES_M4M6,
+  EXTRA_KPS_M4M6,
+  EXTRA_TABLES_M4M6,
+} from './knowledge-deepen-m4m6';
 
-/** 48 个核心考点基础定义 */
-export const KNOWLEDGE_POINTS: KnowledgePoint[] = [
+/** 合并精讲对照表（保留已有表格并追加新补充表格） */
+function mergeLectureTables(
+  base: Record<string, LectureTable[]>,
+  ...extras: Record<string, LectureTable[]>[]
+): Record<string, LectureTable[]> {
+  const merged: Record<string, LectureTable[]> = { ...base };
+  for (const extra of extras) {
+    for (const [kpId, tables] of Object.entries(extra)) {
+      merged[kpId] = [...(merged[kpId] ?? []), ...tables];
+    }
+  }
+  return merged;
+}
+
+/** 52 个核心考点基础定义（保留全部既有 ID 并增补 kp49–kp52） */
+const BASE_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   {
     "id": "kp01",
     "module": "m1",
@@ -630,8 +654,15 @@ export const KNOWLEDGE_POINTS: KnowledgePoint[] = [
   }
 ];
 
-/** 48 份考点深度精讲内容 */
-export const DETAILED_LECTURES: Record<string, DetailedLecture> = {
+export const KNOWLEDGE_POINTS: KnowledgePoint[] = [
+  ...BASE_KNOWLEDGE_POINTS,
+  ...EXTRA_KPS_M4M6.filter((kp) => kp.id === 'kp49'),
+  ...EXTRA_KPS_M1M3,
+  ...EXTRA_KPS_M4M6.filter((kp) => kp.id !== 'kp49'),
+];
+
+/** 52 份考点深度精讲内容（合并扩充版讲义与新增考点） */
+const BASE_DETAILED_LECTURES: Record<string, DetailedLecture> = {
   "kp01": {
     "sections": [
       [
@@ -1446,8 +1477,14 @@ export const DETAILED_LECTURES: Record<string, DetailedLecture> = {
   }
 };
 
-/** 23 组精讲对照表格 */
-export const LECTURE_TABLES: Record<string, LectureTable[]> = {
+export const DETAILED_LECTURES: Record<string, DetailedLecture> = {
+  ...BASE_DETAILED_LECTURES,
+  ...DEEPENED_LECTURES_M1M3,
+  ...DEEPENED_LECTURES_M4M6,
+};
+
+/** 精讲对照表格（合并既有表格与深化补充表格） */
+const BASE_LECTURE_TABLES: Record<string, LectureTable[]> = {
   "kp01": [
     {
       "title": "信息安全 / 数据安全 / 网络安全视角与 CIA 三要素对照",
@@ -2881,3 +2918,9 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
     }
   ]
 };
+
+export const LECTURE_TABLES: Record<string, LectureTable[]> = mergeLectureTables(
+  BASE_LECTURE_TABLES,
+  EXTRA_TABLES_M1M3,
+  EXTRA_TABLES_M4M6,
+);
