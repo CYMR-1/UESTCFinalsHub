@@ -53,13 +53,21 @@ export function LearnTab({
     () => new Set(),
   );
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
-  const [summaryMode, setSummaryMode] = useState<LearnSummaryMode>('kp');
-  const [activeKpId, setActiveKpId] = useState<string | null>(
-    () => bundle.knowledgePoints[0]?.id ?? null,
-  );
-  const [activeModuleId, setActiveModuleId] = useState<string | null>(
-    () => bundle.modules[0]?.id ?? null,
-  );
+  const [summaryMode, setSummaryMode] = useState<LearnSummaryMode>('chapter');
+  // 初始化时优先命中 URL 深链接 targetKpId，避免首帧闪过默认第一章再切章
+  const [activeKpId, setActiveKpId] = useState<string | null>(() => {
+    if (targetKpId && bundle.knowledgePoints.some((k) => k.id === targetKpId)) {
+      return targetKpId;
+    }
+    return bundle.knowledgePoints[0]?.id ?? null;
+  });
+  const [activeModuleId, setActiveModuleId] = useState<string | null>(() => {
+    if (targetKpId) {
+      const target = bundle.knowledgePoints.find((k) => k.id === targetKpId);
+      if (target) return target.module;
+    }
+    return bundle.modules[0]?.id ?? null;
+  });
   const [direction, setDirection] = useState(1);
   const [chapterDirection, setChapterDirection] = useState(1);
   const [kpSubTab, setKpSubTab] = useState<KpSubTabKey>('core');
@@ -81,6 +89,8 @@ export function LearnTab({
 
   const readingColRef = useRef<HTMLDivElement>(null);
   const chapterKpNonceRef = useRef(0);
+  const summaryModeRef = useRef<LearnSummaryMode>(summaryMode);
+  summaryModeRef.current = summaryMode;
   const navigateToKpRef = useRef<(nextId: string, clearBlockingFilters?: boolean) => void>(
     () => {},
   );
@@ -94,13 +104,18 @@ export function LearnTab({
     });
   }, [shouldReduceMotion]);
 
-  // 课程切换时重置局部状态并按需加载对应课程插件包（kp16/kp19/kp20 沙盒）
+  const prevSubjectIdRef = useRef(subjectId);
+
+  // 仅在真正切换课程时重置局部状态（避免首次挂载覆盖深链 targetKpId 初始化）
   useEffect(() => {
+    if (prevSubjectIdRef.current === subjectId) return;
+    prevSubjectIdRef.current = subjectId;
+
     setQuery('');
     setSelectedLevels(new Set());
     setSelectedModules(new Set());
     setOnlyUnmastered(false);
-    setSummaryMode('kp');
+    setSummaryMode('chapter');
     setActiveKpId(bundle.knowledgePoints[0]?.id ?? null);
     setActiveModuleId(bundle.modules[0]?.id ?? null);
     setDirection(1);
@@ -112,7 +127,10 @@ export function LearnTab({
     setChapterTargetKp(null);
     setChapterHighlightKpId(null);
     setHexVariants({});
+  }, [subjectId, bundle]);
 
+  // 按需加载当前课程专属插件包（kp16/kp19/kp20 沙盒）
+  useEffect(() => {
     const cached = getSubjectPlugins(subjectId);
     setPluginBundle(cached);
     if (!cached && hasSubjectPlugins(subjectId)) {
@@ -132,7 +150,7 @@ export function LearnTab({
       };
     }
     return undefined;
-  }, [subjectId, bundle]);
+  }, [subjectId]);
 
   const searchIndex = useMemo(() => buildKpSearchIndex(bundle), [bundle]);
 
@@ -321,9 +339,22 @@ export function LearnTab({
       setChapterTargetKp(null);
       setChapterHighlightKpId(null);
 
+      // 同步记录当前浏览章节的首个考点，确保首页「继续学习」保持最新进度
+      const firstKp = bundle.knowledgePoints.find((kp) => kp.module === nextModId);
+      if (firstKp) {
+        setActiveKpId(firstKp.id);
+        setLastActiveKp(firstKp.id);
+      }
+
       window.requestAnimationFrame(scrollReadingCol);
     },
-    [activeModuleId, moduleOrderMap, scrollReadingCol],
+    [
+      activeModuleId,
+      moduleOrderMap,
+      bundle.knowledgePoints,
+      setLastActiveKp,
+      scrollReadingCol,
+    ],
   );
 
   // 章节目录中点击具体考点：保持在「按章节总结」模式，自动切章并平滑滚动定位到对应精要卡
@@ -340,8 +371,10 @@ export function LearnTab({
       chapterKpNonceRef.current += 1;
       setChapterHighlightKpId(kpId);
       setChapterTargetKp({ kpId, nonce: chapterKpNonceRef.current });
+      setActiveKpId(kpId);
+      setLastActiveKp(kpId);
     },
-    [activeModuleId, moduleOrderMap],
+    [activeModuleId, moduleOrderMap, setLastActiveKp],
   );
 
   const handleConsumeChapterTargetKp = useCallback(() => {
@@ -351,12 +384,37 @@ export function LearnTab({
   const handleSummaryModeChange = useCallback(
     (nextMode: LearnSummaryMode) => {
       setSummaryMode(nextMode);
-      // 切至按章节总结时自动对齐当前正在阅读考点所属章节
-      if (nextMode === 'chapter' && activeKp) {
-        setActiveModuleId(activeKp.module);
+      if (nextMode === 'chapter') {
+        // 切至章节模式时清空专题多选，避免隐藏多选行后残留筛选遮蔽左侧章节
+        setSelectedModules(new Set());
+        if (activeKp) {
+          setActiveModuleId(activeKp.module);
+        }
+        return;
+      }
+
+      // 切至单考点精讲时优先对齐章节内最近高亮考点，否则回落到当前章节首个命中考点
+      if (activeChapterMod) {
+        const highlighted = chapterHighlightKpId
+          ? filteredItems.find(
+              (kp) =>
+                kp.id === chapterHighlightKpId &&
+                kp.module === activeChapterMod.id,
+            )
+          : undefined;
+        if (highlighted) {
+          setActiveKpId(highlighted.id);
+        } else if (!activeKp || activeKp.module !== activeChapterMod.id) {
+          const firstInChapter = filteredItems.find(
+            (kp) => kp.module === activeChapterMod.id,
+          );
+          if (firstInChapter) {
+            setActiveKpId(firstInChapter.id);
+          }
+        }
       }
     },
-    [activeKp],
+    [activeKp, activeChapterMod, chapterHighlightKpId, filteredItems],
   );
 
   const handleEnterKpFromChapter = useCallback(
@@ -367,7 +425,7 @@ export function LearnTab({
     [navigateToKp],
   );
 
-  // 响应来自 ⌘K 搜索或首页「继续复习」的 targetKpId 直跳指令
+  // 响应来自 ⌘K 搜索或首页「继续复习」的 targetKpId 直跳指令（默认留在章节总结模式定位高亮）
   useEffect(() => {
     if (!targetKpId) {
       consumedTargetKpRef.current = null;
@@ -376,13 +434,40 @@ export function LearnTab({
     // 同一目标只消费一次，避免记录变化或 StrictMode 导致重复跳转与重复写库
     if (consumedTargetKpRef.current === targetKpId) return;
     consumedTargetKpRef.current = targetKpId;
-    const exists = bundle.knowledgePoints.some((k) => k.id === targetKpId);
-    if (exists) {
-      setSummaryMode('kp');
-      navigateToKpRef.current(targetKpId, true);
+    const target = bundle.knowledgePoints.find((k) => k.id === targetKpId);
+    if (target) {
+      if (summaryModeRef.current === 'chapter') {
+        setSelectedModules((prev) =>
+          prev.size > 0 && !prev.has(target.module) ? new Set() : prev,
+        );
+        setSelectedLevels((prev) =>
+          prev.size > 0 && !prev.has(target.level) ? new Set() : prev,
+        );
+        setOnlyUnmastered((prev) =>
+          prev && masteredSet.has(targetKpId) ? false : prev,
+        );
+        setQuery('');
+        setActiveKpId(targetKpId);
+        setActiveModuleId(target.module);
+        setLastActiveKp(targetKpId);
+        chapterKpNonceRef.current += 1;
+        setChapterHighlightKpId(targetKpId);
+        setChapterTargetKp({
+          kpId: targetKpId,
+          nonce: chapterKpNonceRef.current,
+        });
+      } else {
+        navigateToKpRef.current(targetKpId, true);
+      }
     }
     onConsumeTargetKp?.();
-  }, [targetKpId, bundle.knowledgePoints, onConsumeTargetKp]);
+  }, [
+    targetKpId,
+    bundle.knowledgePoints,
+    masteredSet,
+    setLastActiveKp,
+    onConsumeTargetKp,
+  ]);
 
   const stepPage = useCallback(
     (delta: number) => {
@@ -514,6 +599,7 @@ export function LearnTab({
     <section className="space-y-8" aria-label="知识讲解工作台">
       <LearnFilters
         subjectId={subjectId}
+        summaryMode={summaryMode}
         totalKnowledgeCount={bundle.knowledgePoints.length}
         totalDiagramCount={totalDiagramCount}
         masteredCount={masteredSet.size}

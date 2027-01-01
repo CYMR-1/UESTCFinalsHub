@@ -27,6 +27,7 @@ import { LectureTables } from './LectureTables';
 import { WinHexInspector } from './WinHexInspector';
 import { AnimatedFlowSvg } from './AnimatedFlowSvg';
 import { InteractiveDiagram } from './InteractiveDiagram';
+import { PairedExamQaList } from './PairedExamQaList';
 
 export type KpSubTabKey = 'core' | 'flow' | 'data' | 'lab';
 
@@ -127,6 +128,8 @@ export function KnowledgeSheet({
 
   const detailData = bundle.detailedLectures[kp.id];
   const sections = detailData?.sections ?? [];
+  const examItems = detailData?.examItems ?? [];
+  const hasExamItems = examItems.length > 0;
   const diagram = bundle.kpDiagrams[kp.id] ?? null;
   const flowSvg = bundle.flowDiagrams[kp.id] ?? null;
   const tables = bundle.lectureTables[kp.id] ?? [];
@@ -137,11 +140,19 @@ export function KnowledgeSheet({
   const hexInFlowPane = kp.id === 'kp29' && Boolean(hexCard);
   const hasFlowTab = Boolean(flowSvg || diagram);
   const hasDataTab = Boolean(tables.length > 0 || (hexCard && !hexInFlowPane));
-  const hasLabTab = Boolean(hasInteractiveDemo || detailData?.example);
+  // 课件例题已内联到「核心精讲」正文下方，交互沙盒标签仅在存在专属沙盒组件时展示
+  const hasLabTab = hasInteractiveDemo;
 
   const subTabs = useMemo(() => {
     const list: { key: KpSubTabKey; label: string; badge: string }[] = [
-      { key: 'core', label: '核心精讲', badge: `${sections.length}节` },
+      {
+        key: 'core',
+        label: hasExamItems && sections.length === 0 ? '真题与解析' : '核心精讲',
+        badge:
+          hasExamItems && sections.length === 0
+            ? `${examItems.length}题`
+            : `${sections.length}节`,
+      },
     ];
     if (hasFlowTab) {
       list.push({
@@ -164,12 +175,14 @@ export function KnowledgeSheet({
     if (hasLabTab) {
       list.push({
         key: 'lab',
-        label: hasInteractiveDemo ? '交互沙盒与例题' : '课件例题',
-        badge: hasInteractiveDemo ? '互动' : '算例',
+        label: '交互沙盒',
+        badge: '互动',
       });
     }
     return list;
   }, [
+    hasExamItems,
+    examItems.length,
     sections.length,
     hasFlowTab,
     hexInFlowPane,
@@ -178,7 +191,6 @@ export function KnowledgeSheet({
     hexCard,
     tables.length,
     hasLabTab,
-    hasInteractiveDemo,
   ]);
 
   const subTabKeys = useMemo(() => subTabs.map((t) => t.key), [subTabs]);
@@ -506,6 +518,34 @@ export function KnowledgeSheet({
                     <RichText content={kp.examTip} mode="inline" />
                   </div>
                 </div>
+
+                {/* 历年真题成对问答（默认收起解析便于自测，单题点击紧贴下方展开） */}
+                {hasExamItems ? (
+                  <PairedExamQaList
+                    paperId={kp.id}
+                    items={examItems}
+                    reviewNote={detailData?.example}
+                  />
+                ) : null}
+
+                {/* 分型 4：课件例题 / 真题模板 —— 直接紧贴核心精讲正文下方展示，不再拆到独立子标签 */}
+                {!hasExamItems && detailData?.example ? (
+                  <div className="learn-example-well space-y-3.5 rounded-xl bg-subtle/80 px-5 py-5 sm:px-6 sm:py-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-subject-soft px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-subject">
+                        <FileText
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>课件例题 / 真题模板</span>
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        参考解题与作答结构
+                      </span>
+                    </div>
+                    <RichText content={detailData.example} mode="block" />
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
@@ -567,7 +607,7 @@ export function KnowledgeSheet({
               </div>
             ) : null}
 
-            {/* 分栏 4：交互沙盒与课件例题 */}
+            {/* 分栏 4：交互沙盒（仅在存在专属沙盒组件时显示，课件例题已内联至核心精讲） */}
             {hasLabTab && showPane('lab') ? (
               <div
                 id={`kp-subtab-panel-${subjectId}-lab`}
@@ -593,25 +633,6 @@ export function KnowledgeSheet({
                     >
                       <DemoComponent />
                     </Suspense>
-                  </div>
-                ) : null}
-
-                {/* 分型 4：课件例题 / 历年真题模板 —— 独立浅底参考区 + 顶部题标徽章 */}
-                {detailData?.example ? (
-                  <div className="learn-example-well space-y-3.5 rounded-xl bg-subtle/80 px-5 py-5 sm:px-6 sm:py-6">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-subject-soft px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-subject">
-                        <FileText
-                          className="h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>课件例题 / 真题模板</span>
-                      </span>
-                      <span className="text-xs text-ink-muted">
-                        参考解题与作答结构
-                      </span>
-                    </div>
-                    <RichText content={detailData.example} mode="block" />
                   </div>
                 ) : null}
               </div>

@@ -61,11 +61,14 @@ export function buildKpSearchIndex(
     const secText = (detailObj?.sections ?? [])
       .map(([title, body]) => `${title} ${body}`)
       .join(' ');
+    const examQaText = (detailObj?.examItems ?? [])
+      .map((item) => `${item.label} ${item.source ?? ''} ${item.stem} ${item.answer}`)
+      .join(' ');
     const tblText = (bundle.lectureTables[kp.id] ?? [])
       .map((t) => `${t.title} ${t.rows.flat().join(' ')}`)
       .join(' ');
     const detailsText = (kp.details ?? []).join(' ');
-    const hay = `${kp.title} ${kp.summary} ${kp.examTip} ${kp.formula ?? ''} ${detailsText} ${secText} ${detailObj?.example ?? ''} ${tblText}`.toLowerCase();
+    const hay = `${kp.title} ${kp.summary} ${kp.examTip} ${kp.formula ?? ''} ${detailsText} ${secText} ${examQaText} ${detailObj?.example ?? ''} ${tblText}`.toLowerCase();
     index.set(kp.id, hay);
   }
   return index;

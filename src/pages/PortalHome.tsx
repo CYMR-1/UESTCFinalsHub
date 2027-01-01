@@ -214,7 +214,7 @@ function SubjectGradingSection({
   return (
     <div className={cn('flex flex-1 flex-col', className)}>
       {/* 标题栏（仅在未核实或部分合计非 100% 时显示状态标签） */}
-      <div className="flex items-center justify-between gap-2 pb-2.5">
+      <div className="flex items-center justify-between gap-2 pb-2">
         <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[var(--ink-primary)]">
           <Scale
             className="h-3.5 w-3.5 text-[var(--subject-accent)]"
@@ -238,7 +238,7 @@ function SubjectGradingSection({
         <div
           role="img"
           aria-label={barAriaLabel}
-          className="mb-3.5 flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+          className="mb-2.5 flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-subtle)]"
         >
           {model.rows.map((row) =>
             row.percent !== null ? (
@@ -266,7 +266,7 @@ function SubjectGradingSection({
         <div
           role="img"
           aria-label={barAriaLabel}
-          className="mb-3.5 flex h-2.5 w-full items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/55"
+          className="mb-2.5 flex h-2.5 w-full items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/55"
         />
       )}
 
@@ -282,7 +282,7 @@ function SubjectGradingSection({
         {model.rows.map((row) => (
           <li
             key={`${subject.id}-${row.item.label}`}
-            className="flex items-start justify-between gap-4 py-3"
+            className="flex items-start justify-between gap-4 py-2.5"
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
@@ -342,20 +342,6 @@ function SubjectGradingSection({
           </li>
         ))}
       </ul>
-
-      {/* 来源与备注贴底对齐，与左栏底部行动组保持水平基线平衡 */}
-      {grading.note ? (
-        <p
-          className={cn(
-            'mt-auto border-t border-dashed pt-3 text-[11px] leading-relaxed text-[var(--ink-muted)]',
-            isBlueprint
-              ? 'border-[var(--border-strong)]'
-              : 'border-[var(--border-hairline)]',
-          )}
-        >
-          {grading.note}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -1155,8 +1141,8 @@ export function PortalHome() {
                               ) : null}
                             </div>
 
-                            {/* 底部行动组：与摘要组拉开明显阶梯间距（pt-8），无嵌套灰色小指标盒 */}
-                            <div className="mt-auto pt-8">
+                            {/* 底部行动组：与摘要组拉开明显阶梯间距（pt-6），无嵌套灰色小指标盒 */}
+                            <div className="mt-auto pt-6">
                               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] pt-4">
                                 {statItems.map((stat, statIdx) => (
                                   <div
@@ -1231,8 +1217,8 @@ export function PortalHome() {
                           {/* 右栏：贯通上下边缘的细竖分隔线，进度与成绩构成直接铺展（零套盒） */}
                           <div className="flex flex-col border-t border-[var(--border-hairline)] p-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:p-7">
                             {/* 复习进度区 */}
-                            <div className="pb-5">
-                              <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                            <div className="pb-4">
+                              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                                 <span className="text-xs font-medium text-[var(--ink-secondary)]">
                                   已掌握{' '}
                                   <strong className="mono ml-0.5 text-[18px] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
@@ -1279,7 +1265,7 @@ export function PortalHome() {
                             {/* 成绩构成区：以顶部细横线分隔，贴底对齐 */}
                             <SubjectGradingSection
                               subject={subject}
-                              className="border-t border-[var(--border-hairline)] pt-5"
+                              className="border-t border-[var(--border-hairline)] pt-4"
                             />
                           </div>
                         </div>
@@ -1355,7 +1341,7 @@ export function PortalHome() {
                               ) : null}
                             </div>
 
-                            <div className="mt-auto pt-8">
+                            <div className="mt-auto pt-6">
                               <div className="flex items-center justify-between gap-2 border-t border-dashed border-[var(--border-strong)] pt-4">
                                 <span className="mono text-[11px] text-[var(--ink-muted)]">
                                   待接入课程包

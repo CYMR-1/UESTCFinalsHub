@@ -197,16 +197,20 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeCard, handleStep, handleToggleFlip]);
 
+  // 专题超过 10 个时改为自动换行并展示紧凑章号，避免横向滚动隐藏后排章节
+  const useCompactModuleTabs = bundle.modules.length > 10;
+
   const filterOptions = useMemo(
     () => [
-      { id: 'all', label: '全部', count: allCards.length },
+      { id: 'all', label: '全部', title: '全部专题', count: allCards.length },
       ...bundle.modules.map((m) => ({
         id: m.id,
-        label: m.short,
+        label: useCompactModuleTabs ? m.chapter : m.short,
+        title: m.short,
         count: moduleCounts.get(m.id) ?? 0,
       })),
     ],
-    [allCards.length, bundle.modules, moduleCounts],
+    [allCards.length, bundle.modules, moduleCounts, useCompactModuleTabs],
   );
   const filterOptionKeys = useMemo(
     () => filterOptions.map((opt) => opt.id),
@@ -220,7 +224,12 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
         <div
           role="tablist"
           aria-label="按专题筛选闪卡"
-          className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-1.5',
+            useCompactModuleTabs
+              ? 'flex-wrap'
+              : 'overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          )}
         >
           {filterOptions.map((opt) => {
             const active = selectedModule === opt.id;
@@ -229,6 +238,7 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
                 key={opt.id}
                 type="button"
                 role="tab"
+                title={opt.title}
                 aria-selected={active}
                 tabIndex={active ? 0 : -1}
                 data-tab-key={opt.id}

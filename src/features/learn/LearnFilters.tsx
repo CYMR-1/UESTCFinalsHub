@@ -12,6 +12,7 @@ export type LearnSummaryMode = 'kp' | 'chapter';
 
 interface LearnFiltersProps {
   subjectId: string;
+  summaryMode: LearnSummaryMode;
   totalKnowledgeCount: number;
   totalDiagramCount: number;
   masteredCount: number;
@@ -48,6 +49,7 @@ const SUBJECT_SEARCH_PLACEHOLDERS: Record<string, string> = {
  */
 export function LearnFilters({
   subjectId,
+  summaryMode,
   totalKnowledgeCount,
   totalDiagramCount,
   masteredCount,
@@ -72,16 +74,18 @@ export function LearnFilters({
   const availableLevels = KNOWLEDGE_LEVELS.filter(
     (lvl) => (levelCounts.get(lvl) ?? 0) > 0,
   );
+  // 专题超过 10 个时在单考点筛选行使用紧凑章号短标（如 第1章 (6)），避免占用过多行数
+  const useCompactModuleLabels = modules.length > 10;
   const searchPlaceholder =
     SUBJECT_SEARCH_PLACEHOLDERS[subjectId] ??
     '搜索考点标题、核心概念、公式或易错关键词...';
 
   return (
-    <div className="space-y-6">
-      {/* Swiss 建筑感标题条与无框大字指标条 */}
-      <div className="flex flex-col justify-between gap-5 border-b border-hairline pb-6 sm:flex-row sm:items-end">
-        <div className="max-w-4xl space-y-1.5">
-          <h2 className="font-serif-title text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">
+    <div className="space-y-4">
+      {/* Swiss 建筑感标题条与无框大字指标条（md+ 标题与计数同行对齐） */}
+      <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-4 sm:flex-row sm:items-end">
+        <div className="flex max-w-4xl flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="font-serif-title text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">
             知识体系与考纲详解
           </h2>
           <p className="mono text-xs font-medium text-ink-muted tabular-nums">
@@ -189,69 +193,97 @@ export function LearnFilters({
                 </button>
               );
             })}
-          </div>
-        </div>
 
-        {/* 专题模块多选（flex-wrap 完整多行显示）+ 右侧独立「只看未掌握」开关 */}
-        <div className="flex flex-col gap-2.5 border-t border-hairline/70 pt-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-          <div
-            className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="专题模块多选筛选"
-          >
-            <button
-              type="button"
-              onClick={() => onToggleModule('all')}
-              aria-pressed={allModulesActive}
-              className={cn(
-                'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-medium leading-snug tabular-nums transition-colors',
-                allModulesActive
-                  ? 'bg-subject text-[var(--subject-on-accent)]'
-                  : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
-              )}
-            >
-              全部专题 ({baseFilteredWithoutModule.length})
-            </button>
-            {modules.map((mod) => {
-              const count = baseFilteredWithoutModule.filter(
-                (kp) => kp.module === mod.id,
-              ).length;
-              const active = selectedModules.has(mod.id);
-              if (hasNonModFilter && count === 0 && !active) return null;
-              return (
+            {/* 章节总结模式下隐藏底部专题多选行，将「只看未掌握」就地并入本行右侧 */}
+            {summaryMode === 'chapter' ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="mx-1 hidden h-4 w-px bg-hairline sm:inline-block"
+                />
                 <button
-                  key={mod.id}
                   type="button"
-                  onClick={() => onToggleModule(mod.id)}
-                  aria-pressed={active}
+                  onClick={onToggleUnmastered}
+                  aria-pressed={onlyUnmastered}
                   className={cn(
-                    'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-medium leading-snug tabular-nums transition-colors',
-                    active
-                      ? 'bg-subject text-[var(--subject-on-accent)]'
-                      : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
+                    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs leading-none transition-colors',
+                    onlyUnmastered
+                      ? 'border-warn bg-warn-soft font-semibold text-warn'
+                      : 'border-hairline bg-transparent font-medium text-ink-secondary hover:border-subject hover:text-subject',
                   )}
                 >
-                  {active ? `✓ ${mod.short} (${count})` : `${mod.short} (${count})`}
+                  <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>只看未掌握</span>
                 </button>
-              );
-            })}
+              </>
+            ) : null}
           </div>
-
-          <button
-            type="button"
-            onClick={onToggleUnmastered}
-            aria-pressed={onlyUnmastered}
-            className={cn(
-              'inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start whitespace-nowrap rounded-md border px-2.5 py-1 text-[11.5px] leading-snug transition-colors',
-              onlyUnmastered
-                ? 'border-warn bg-warn-soft font-semibold text-warn'
-                : 'border-hairline bg-transparent font-medium text-ink-secondary hover:border-subject hover:text-subject',
-            )}
-          >
-            <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>只看未掌握</span>
-          </button>
         </div>
+
+        {/* 仅在「按知识点总结」模式下展示顶部专题多选行（章节模式左侧已有完整章节目录） */}
+        {summaryMode === 'kp' ? (
+          <div className="flex flex-col gap-2.5 border-t border-hairline/70 pt-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <div
+              className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="专题模块多选筛选"
+            >
+              <button
+                type="button"
+                onClick={() => onToggleModule('all')}
+                aria-pressed={allModulesActive}
+                className={cn(
+                  'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-medium leading-snug tabular-nums transition-colors',
+                  allModulesActive
+                    ? 'bg-subject text-[var(--subject-on-accent)]'
+                    : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
+                )}
+              >
+                全部专题 ({baseFilteredWithoutModule.length})
+              </button>
+              {modules.map((mod) => {
+                const count = baseFilteredWithoutModule.filter(
+                  (kp) => kp.module === mod.id,
+                ).length;
+                const active = selectedModules.has(mod.id);
+                if (hasNonModFilter && count === 0 && !active) return null;
+                const labelText = useCompactModuleLabels ? mod.chapter : mod.short;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    title={mod.short}
+                    onClick={() => onToggleModule(mod.id)}
+                    aria-pressed={active}
+                    className={cn(
+                      'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] font-medium leading-snug tabular-nums transition-colors',
+                      active
+                        ? 'bg-subject text-[var(--subject-on-accent)]'
+                        : 'bg-subtle text-ink-secondary hover:bg-strong/40 hover:text-ink',
+                    )}
+                  >
+                    {active ? `✓ ${labelText} (${count})` : `${labelText} (${count})`}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={onToggleUnmastered}
+              aria-pressed={onlyUnmastered}
+              className={cn(
+                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start whitespace-nowrap rounded-md border px-2.5 py-1 text-[11.5px] leading-snug transition-colors',
+                onlyUnmastered
+                  ? 'border-warn bg-warn-soft font-semibold text-warn'
+                  : 'border-hairline bg-transparent font-medium text-ink-secondary hover:border-subject hover:text-subject',
+              )}
+            >
+              <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>只看未掌握</span>
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

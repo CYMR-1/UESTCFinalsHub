@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -31,6 +31,7 @@ import { RichText } from './RichText';
 import { LectureTables } from './LectureTables';
 import { AnimatedFlowSvg } from './AnimatedFlowSvg';
 import { InteractiveDiagram } from './InteractiveDiagram';
+import { PairedExamQaList } from './PairedExamQaList';
 
 interface ChapterSummaryViewProps {
   bundle: SubjectContentBundle;
@@ -60,14 +61,6 @@ interface ChapterSummaryViewProps {
   onOpenDiagramZoom: (kpId: string) => void;
 }
 
-const chapterVariants = {
-  enter: ({ direction, reduced }: { direction: number; reduced: boolean }) =>
-    reduced ? { opacity: 0 } : { opacity: 0, x: direction >= 0 ? 20 : -20 },
-  center: { opacity: 1, x: 0 },
-  exit: ({ direction, reduced }: { direction: number; reduced: boolean }) =>
-    reduced ? { opacity: 0 } : { opacity: 0, x: direction >= 0 ? -16 : 16 },
-};
-
 /**
  * 通用「按章节总结」主视图
  * 聚合呈现单章知识主线、掌握进度、全章考点精要卡、可展开完整精讲与例题，以及本章对照表与图解速览。
@@ -77,7 +70,7 @@ export function ChapterSummaryView({
   mod,
   chapterIndex,
   totalChapters,
-  direction,
+  direction: _direction,
   prevMod,
   nextMod,
   items,
@@ -158,7 +151,7 @@ export function ChapterSummaryView({
         consumeRequest();
         return;
       }
-      if (attempt < 12) {
+      if (attempt < 18) {
         attempt += 1;
         retryTimerRef.current = window.setTimeout(tryScroll, 45);
       } else {
@@ -190,7 +183,12 @@ export function ChapterSummaryView({
       items
         .filter((kp) => {
           const lec = bundle.detailedLectures[kp.id];
-          return Boolean(lec && (lec.sections.length > 0 || lec.example));
+          if (!lec) return false;
+          // 成对真题试卷直接内联展示，不参与外层精讲展开按钮计数
+          return (
+            lec.sections.length > 0 ||
+            (!lec.examItems?.length && Boolean(lec.example))
+          );
         })
         .map((kp) => kp.id),
     [items, bundle.detailedLectures],
@@ -307,25 +305,14 @@ export function ChapterSummaryView({
         </div>
       </div>
 
-      <AnimatePresence
-        mode="wait"
-        initial={false}
-        custom={{ direction, reduced: shouldReduceMotion }}
+      {/* 直接挂载目标章节容器（避免 AnimatePresence mode="wait" 阻塞深链首帧定位） */}
+      <motion.div
+        key={`${bundle.subjectId}-chapter-${mod.id}`}
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: DURATION_FAST, ease: EASE_ENTER }}
+        className="space-y-8"
       >
-        <motion.div
-          key={`${bundle.subjectId}-chapter-${mod.id}`}
-          custom={{ direction, reduced: shouldReduceMotion }}
-          variants={chapterVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={
-            shouldReduceMotion
-              ? { duration: 0.12 }
-              : { duration: 0.2, ease: EASE_ENTER }
-          }
-          className="space-y-8"
-        >
           {/* 章节导图（直接铺展在画布上，去掉白卡外壳与嵌套进度灰盒） */}
           <section
             aria-label={`${mod.chapter} ${mod.name} 章节总览`}
@@ -430,8 +417,13 @@ export function ChapterSummaryView({
               const seqNum = (kpOrderMap.get(kp.id) ?? 0) + 1;
               const mastered = masteredSet.has(kp.id);
               const detailData = bundle.detailedLectures[kp.id];
+              const hasExamItems = Boolean(
+                detailData?.examItems && detailData.examItems.length > 0,
+              );
               const hasLecture = Boolean(
-                detailData && (detailData.sections.length > 0 || detailData.example),
+                detailData &&
+                  (detailData.sections.length > 0 ||
+                    (!hasExamItems && Boolean(detailData.example))),
               );
               const isExpanded = expandedIds.has(kp.id);
               const kpTableCount = bundle.lectureTables[kp.id]?.length ?? 0;
@@ -602,6 +594,17 @@ export function ChapterSummaryView({
                             <strong className="font-bold text-warn">考纲要点：</strong>
                             <RichText content={kp.examTip} mode="inline" />
                           </div>
+                        </div>
+                      ) : null}
+
+                      {/* 历年真题成对问答：直接内联一题一解列表，默认收起解析便于自测 */}
+                      {hasExamItems && detailData?.examItems ? (
+                        <div className="pt-1">
+                          <PairedExamQaList
+                            paperId={kp.id}
+                            items={detailData.examItems}
+                            reviewNote={detailData.example}
+                          />
                         </div>
                       ) : null}
 
@@ -784,7 +787,6 @@ export function ChapterSummaryView({
             </section>
           ) : null}
         </motion.div>
-      </AnimatePresence>
     </div>
   );
 }
