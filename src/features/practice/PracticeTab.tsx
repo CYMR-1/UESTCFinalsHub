@@ -219,6 +219,10 @@ export function PracticeTab({
           title={session.title}
           total={resultStats.total}
           correct={resultStats.correct}
+          items={session.items}
+          answers={session.answers}
+          submitted={session.submitted}
+          modules={bundle.modules}
           wrongItems={resultStats.wrongItems}
           onRetryWrong={handleRetryWrong}
           onRestart={handleRestart}
