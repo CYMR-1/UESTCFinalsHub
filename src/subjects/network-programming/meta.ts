@@ -12,7 +12,7 @@ export const NETWORK_PROGRAMMING_META: SubjectMeta = {
   college: '计算机科学与工程学院（网络空间安全学院）',
   term: '2025–2026 期末复习',
   description:
-    '覆盖 TCP/IP 协议栈与三次握手四次挥手、C/S 并发基础、BSD Socket API 与字节序、客户/循环/并发服务器架构、select/poll/epoll 多路复用及预分配与延迟分配统一管理。',
+    '覆盖前言与第 1–9 讲完整课件：TCP/IP 协议栈与三次握手四次挥手、C/S 并发基础、BSD Socket API 与完整 Comer 库源码、循环/多进程/多线程/select/poll/epoll 服务器、TCP 分帧库、inetd 超级服务器及预分配与延迟分配统一管理。',
   status: 'active',
   icon: 'Terminal',
   theme: {
@@ -25,9 +25,9 @@ export const NETWORK_PROGRAMMING_META: SubjectMeta = {
   },
   stats: {
     modules: 7,
-    knowledgePoints: 46,
-    questions: 70,
-    flashcards: 35,
+    knowledgePoints: 50,
+    questions: 86,
+    flashcards: 45,
     labs: 0,
   },
   grading: {

@@ -1005,4 +1005,246 @@ export const QUESTIONS: PracticeQuestion[] = [
     explanation:
       '第九讲指出两种防止并行等级无限增长的处理方法：① 上限控制——达到最大从进程数后不再创建；② 空闲回收——不限创建数量，但让超期不活跃的从进程自动退出。',
   },
+  // ==================== 新增扩展考点题目（q71–q86） ====================
+  {
+    id: 'q71',
+    module: 'm1',
+    type: 'single',
+    isCalc: false,
+    stem: '在 Linux 服务端通过 `ss -tan` 观察到大量连接长期停留在 `CLOSE_WAIT` 状态，最常见的代码根因是？',
+    options: [
+      '客户端忘记调用 `connect()`',
+      '服务端收到对端 `FIN`（`read()` 返回 `0`）后，应用层忘记调用 `close()` 关闭对应套接字',
+      '网卡 MTU 小于 40 字节',
+      '未在 `bind()` 前设置 `SO_REUSEADDR`',
+    ],
+    answer: 1,
+    explanation:
+      '`CLOSE_WAIT` 出现在被动关闭方内核回复 `ACK` 之后、本端应用调用 `close()` 发送 `FIN` 之前；大量堆积几乎都是应用层漏关描述符导致句柄泄漏。',
+  },
+  {
+    id: 'q72',
+    module: 'm1',
+    type: 'single',
+    isCalc: false,
+    stem: '主动关闭方在发出四次挥手最后一个 `ACK` 后进入 `TIME_WAIT` 状态并等待 $$2\\text{MSL}$$，其两大核心目的分别是？',
+    options: [
+      '加快下次建连速率与增大拥塞窗口',
+      '确保最后一个 `ACK` 可靠到达（必要时重传），并让旧连接残留的迟到分组在网络中全部消亡',
+      '等待 DNS 缓存刷新与释放堆内存',
+      '回收僵尸子进程与重置路由表',
+    ],
+    answer: 1,
+    explanation:
+      '若末次 `ACK` 丢失，被动方会重发 `FIN`；主动方留在 `TIME_WAIT` 才能重回 `ACK`，同时 $$2\\text{MSL}$$ 保障旧四元组残余分组不会污染复用同一端口的新连接。',
+  },
+  {
+    id: 'q73',
+    module: 'm3',
+    type: 'single',
+    isCalc: false,
+    stem: '普通非 root 用户在 Linux 实验中直接运行 `./UDPtimed`（默认绑定熟知端口 37）时，最可能出现的报错是？',
+    options: [
+      '`Address already in use`（`EADDRINUSE`）',
+      '`can\'t bind to time port: Permission denied`（`EACCES`）',
+      '`Connection refused`（`ECONNREFUSED`）',
+      '`Broken pipe`（`EPIPE`）',
+    ],
+    answer: 1,
+    explanation:
+      '0～1023 熟知端口受操作系统特权保护（见第七讲 PPT10 实机运行截图），普通用户无权绑定，测试时应显式传入高于 1024 的端口（如 `./UDPtimed 9000`）。',
+  },
+  {
+    id: 'q74',
+    module: 'm3',
+    type: 'single',
+    isCalc: false,
+    stem: '调用 `listen(msock, backlog)` 后，Linux 内核维护的两条队列以及观测命令 `ss -ltn` 中 `Recv-Q` / `Send-Q` 的含义分别是？',
+    options: [
+      '输入/输出缓冲队列；`Recv-Q` 为总字节数',
+      'SYN 半连接队列与 Accept 全连接队列；`Recv-Q` 为当前全连接等待数，`Send-Q` 为生效 `backlog` 上限',
+      'UDP 队列与 ICMP 队列；`Send-Q` 为已发字节数',
+      '进程就绪队列与等待队列；二者无关系',
+    ],
+    answer: 1,
+    explanation:
+      '收到 `SYN` 处于 `SYN_RCVD` 的请求进入半连接队列，三次握手完成后进入全连接队列等待 `accept()` 摘除，实际容量受 `net.core.somaxconn` 约束。',
+  },
+  {
+    id: 'q75',
+    module: 'm3',
+    type: 'single',
+    isCalc: false,
+    stem: '在 Linux 下使用 `gcc` 编译链接第 8 讲多线程并发服务器 `TCPmtechod.c` 时，除源文件外必须添加的链接选项是？',
+    options: ['-lm', '-pthread', '-lnsl', '-static'],
+    answer: 1,
+    explanation:
+      'POSIX 线程接口 `pthread_create` / `pthread_mutex_lock` 依赖 pthread 库，编译链接时需指定 `-pthread`（数学库才使用 `-lm`）。',
+  },
+  {
+    id: 'q76',
+    module: 'm3',
+    type: 'single',
+    isCalc: false,
+    stem: '关于 `inet_addr`、`inet_ntoa` 与现代 `inet_pton` / `inet_ntop` 的对比，下列叙述正确的是？',
+    options: [
+      '`inet_ntoa` 是完全线程安全的且支持 IPv6',
+      '`inet_addr` 可准确区分错误码与合法广播地址 `"255.255.255.255"`',
+      '`inet_pton` / `inet_ntop` 由调用方提供缓冲区，线程安全且同时支持 IPv4 与 IPv6',
+      '`inet_pton` 返回主机字节序整数',
+    ],
+    answer: 2,
+    explanation:
+      '`inet_ntoa` 返回静态指针非线程安全，`inet_addr` 返回 `INADDR_NONE`（`0xffffffff`）与广播地址冲突；现代工程应首选 `inet_pton` / `inet_ntop`。',
+  },
+  {
+    id: 'q77',
+    module: 'm4',
+    type: 'single',
+    isCalc: false,
+    stem: '使用现代可重入双栈解析函数 `getaddrinfo()` 时，出错提示与资源释放分别必须调用哪两个配套函数？',
+    options: [
+      '`strerror(errno)` 与 `close()`',
+      '`gai_strerror(rc)` 与 `freeaddrinfo(res)`',
+      '`herror()` 与 `free(res)`',
+      '`perror()` 与 `shutdown()`',
+    ],
+    answer: 1,
+    explanation:
+      '`getaddrinfo()` 返回专属错误码而非置 `errno`，必须调用 `gai_strerror(rc)` 格式化；其返回的链表为动态堆内存，使用完毕必须调用 `freeaddrinfo(res)`。',
+  },
+  {
+    id: 'q78',
+    module: 'm4',
+    type: 'tf',
+    isCalc: false,
+    stem: '【判断】在 `getaddrinfo()` 的 `hints` 参数中将 `ai_family` 设为 `AF_UNSPEC`，可以同时兼容返回 IPv4 与 IPv6 候选地址链表。',
+    options: ['正确', '错误'],
+    answer: 0,
+    explanation:
+      '正确！`AF_UNSPEC` 表示协议族未限定，配合遍历 `ai_next` 依次尝试 `socket` + `connect`，即可编写协议无关的双栈客户端。',
+  },
+  {
+    id: 'q79',
+    module: 'm5',
+    type: 'single',
+    isCalc: false,
+    stem: '第七讲 PPT4 的 `passivesock.c` 中出现 `sin.sin_port = htons(pse->s_port);`，在小端 x86 主机上针对 `time` 服务（端口 37 = `0x0025`）运行该行代码会导致什么后果？',
+    options: [
+      '没有任何影响，端口仍为 37',
+      '发生双重字节序翻转，`s_port` 原本已是网络序，再调 `htons()` 会变成 `0x2500`（端口 9472）',
+      '直接触发段错误（Segmentation Fault）',
+      '自动将 UDP 切换为 TCP',
+    ],
+    answer: 1,
+    explanation:
+      '`getservbyname()` 返回的 `servent->s_port` 已经是网络字节序（大端），再套 `htons()` 会把高低字节再交换一次导致绑定到错误端口！正确写法是 `sin.sin_port = pse->s_port;`。',
+  },
+  {
+    id: 'q80',
+    module: 'm6',
+    type: 'single',
+    isCalc: false,
+    stem: '使用 `signal(SIGCHLD, reaper)` 回收多进程并发服务器僵尸子进程时，`reaper` 中循环条件应写作 `while (waitpid(-1, &status, WNOHANG) > 0)` 而非 `>= 0`，原因是？',
+    options: [
+      '写 `>= 0` 会跳过最后一个子进程',
+      '当仍有存活子进程但暂无已退出僵尸进程时，`waitpid(..., WNOHANG)` 返回 `0`，写 `>= 0` 会造成信号处理器死循环',
+      '写 `> 0` 会自动忽略 `EINTR`',
+      '`waitpid` 永不返回负数',
+    ],
+    answer: 1,
+    explanation:
+      '非阻塞 `WNOHANG` 在“存在子进程但均未结束”时立即返回 `0`；只有返回 `> 0` 才代表成功回收了一个子进程，因此必须写 `> 0` 并保存恢复 `errno`。',
+  },
+  {
+    id: 'q81',
+    module: 'm6',
+    type: 'single',
+    isCalc: false,
+    stem: '在 `TCPmtechod.c` 多线程服务器主循环中，将新连接描述符传递给工作线程 `TCPechod` 时，以下哪种写法是错误的（存在竞态风险）？',
+    options: [
+      '通过 `(void *)(intptr_t)ssock;` 按值传递描述符',
+      '为每个连接 `malloc(sizeof(int))` 存入 `ssock` 后传入，再由工作线程读取并 `free()`',
+      '直接传入局部变量地址 `&ssock`，由工作线程解引用 `*(int *)arg`',
+      '调用 `pthread_attr_setdetachstate(&ta, PTHREAD_CREATE_DETACHED)` 设分离态',
+    ],
+    answer: 2,
+    explanation:
+      '直接传递 `&ssock` 时，主线程下一轮 `accept()` 会立即覆写同一个 `ssock` 栈变量，导致旧线程还没解引用就拿到新客户的描述符（经典竞态 Bug）！',
+  },
+  {
+    id: 'q82',
+    module: 'm6',
+    type: 'single',
+    isCalc: false,
+    stem: '单线程 `select()` 事件循环服务器中，为什么每轮调用 `select()` 之前都必须执行 `memcpy(&rfds, &afds, sizeof(rfds))`？',
+    options: [
+      '防止 `accept()` 清空监听套接字',
+      '`select()` 返回时会原地修改传入的 `rfds` 位图（只保留本轮就绪位，未就绪位被清零），不备份就会丢失其余活跃连接监控',
+      '释放内核缓冲区内存',
+      '将小端位图转为大端位图',
+    ],
+    answer: 1,
+    explanation:
+      '`readfds` 是值-结果参数；只有单独保留全局持久活跃集合 `afds` 并在每轮拷贝到临时 `rfds`，才能保证后续轮次持续监听全部连接。',
+  },
+  {
+    id: 'q83',
+    module: 'm6',
+    type: 'single',
+    isCalc: false,
+    stem: '使用 Linux `epoll` 的边缘触发（ET，`EPOLLET`）模式时，以下哪项是强制要求，否则会导致数据滞留缓冲区再也不触发通知？',
+    options: [
+      '每次调用 `epoll_wait()` 前清空红黑树',
+      '将套接字设为非阻塞（`O_NONBLOCK`），并在每次就绪后用 `while` 循环读写直到返回 `EAGAIN`/`EWOULDBLOCK`',
+      '禁用 `SO_REUSEADDR`',
+      '把连接数限制在 1024 以内',
+    ],
+    answer: 1,
+    explanation:
+      'ET 仅在内核缓冲状态跃变瞬间通知一次；若未设非阻塞循环读完，残余数据不会再触发下次 `epoll_wait`，导致连接假死。',
+  },
+  {
+    id: 'q84',
+    module: 'm6',
+    type: 'single',
+    isCalc: false,
+    stem: '编写 `readn()`/`writen()` 与基于 4 字节长度前缀（Length-Prefixed TLV）的 TCP 分帧接收函数 `recv_frame()` 时，最关键的安全校验是什么？',
+    options: [
+      '将长度头改为小端主机序传输',
+      '先 `readn(4)` 解出 `ntohl(net_len)` 后，必须校验 `len <= MAX_FRAME_LEN` 再分配缓冲并 `readn(len)`，防止恶意超大长度头触发 OOM 崩溃',
+      '接收载荷时改用 `lseek()` 定位帧尾',
+      '忽略 `EINTR` 直接返回 `-1`',
+    ],
+    answer: 1,
+    explanation:
+      '若不校验帧长上限，攻击者只需发送 4 字节 `0xffffffff` 即可让 `malloc(len + 1)` 申请 4GB 内存或引发整数回绕溢出。',
+  },
+  {
+    id: 'q85',
+    module: 'm6',
+    type: 'tf',
+    isCalc: false,
+    stem: '【判断】为避免重启服务器时因 `TIME_WAIT` 报错 `Address already in use`，可以在 `bind()` 调用之后再调用 `setsockopt(msock, SOL_SOCKET, SO_REUSEADDR, ...)` 补救。',
+    options: ['正确', '错误'],
+    answer: 1,
+    explanation:
+      '错误！`SO_REUSEADDR` 必须在 `socket()` 之后、**`bind()` 之前**设置，内核是在执行 `bind()` 检查端口冲突时读取该选项的。',
+  },
+  {
+    id: 'q86',
+    module: 'm7',
+    type: 'single',
+    isCalc: false,
+    stem: '在经典 UNIX `inetd` 超级服务器的 `/etc/inetd.conf` 配置中，为什么 TCP（`stream`）服务通常配置为 `nowait`，而 UDP（`dgram`）服务通常配置为 `wait`？',
+    options: [
+      'UDP 必须由 root 独占且不支持并发',
+      'TCP 每连接有独立 `ssock`，`inetd` 派生后可立刻回 `select` 监听；UDP 共用单监听套接字，若不 `wait`，`inetd` 会因同一个未读数据报反复触发无限 `fork()`',
+      '`wait` 用于强制启用三次握手',
+      '`nowait` 会禁用 `dup2()` 重定向',
+    ],
+    answer: 1,
+    explanation:
+      'UDP 无连接套接字在子进程读走数据报前一直保持可读状态；设 `wait` 让 `inetd` 暂停监控该 UDP 端口直到子进程处理完毕退出，避免惊群式无限派生。',
+  },
 ];
