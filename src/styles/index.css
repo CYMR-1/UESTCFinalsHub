@@ -52,6 +52,41 @@
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
+
+  /* 全站 6px 精致细滚动条（置于 @layer base，确保 .learn-no-scrollbar 等未分层工具类可正常覆盖） */
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--ink-muted) 30%, transparent);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--ink-muted) 52%, transparent);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in srgb, var(--ink-muted) 68%, transparent);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  /* 仅在不支持 ::-webkit-scrollbar 的引擎（如 Firefox）启用标准细滚动条，避免覆盖 Chromium 精确 6px 滑块 */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--ink-muted) 32%, transparent) transparent;
+    }
+  }
 }
 
 /* 主题切换瞬间抑制全部 CSS 过渡，避免亮暗切换闪烁与不同步 */
