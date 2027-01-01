@@ -1,6 +1,6 @@
 import type { FlashcardItem } from '@/types/subject';
 
-/** 36 张高频考前记忆闪卡（覆盖第 1–9 章，每模块 4 张） */
+/** 48 张高频考前记忆闪卡（覆盖第 1–9 章全部 57 考点，含新增漏洞生命周期/ROP/CSRF/shadow/Kaminsky/KRACK） */
 export const FLASHCARDS: FlashcardItem[] = [
   // ==================== m1：概述与社工攻击 ====================
   {
@@ -13,16 +13,16 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     id: 'fc02',
     module: 'm1',
-    q: '黑客三帽分类、建议掌握的四类语言及三大历史安全事件？',
-    a: '• 三帽：白帽（授权防守）、黑帽（恶意破坏谋利）、灰帽（合规边界）；注意 Hacker ≠ Cracker。\n• 四类语言：面向过程（C）、面向对象（C++/Java）、脚本（Python）、汇编（x86/ARM）。\n• 三大事件：1988 Morris 蠕虫（催生 CERT/FIRST）、2017 WannaCry/永恒之蓝（MS17-010）、2022 西工大遭 NSA/TAO 攻击。',
+    q: '黑客三帽分类、建议掌握的四类语言及四大历史安全事件？',
+    a: '• 三帽：白帽（授权防守）、黑帽（恶意破坏谋利）、灰帽（合规边界）；注意 Hacker ≠ Cracker。\n• 四类语言：面向过程（C）、面向对象（C++/Java）、脚本（Python）、汇编（x86/ARM）。\n• 四大事件：1988 Morris 蠕虫（催生 CERT/FIRST）、2010 极光 APT（IE 0day）、2017 WannaCry/永恒之蓝（MS17-010）、2022 西工大遭 NSA/TAO 攻击（剃须刀/孤岛/酸狐狸）。',
     tip: 'MS17-010 位于 Windows SMB v1 内核态，引发缓冲区溢出',
   },
   {
     id: 'fc03',
     module: 'm1',
-    q: '钓鱼邮件（Phishing Email）的哪三类欺骗方式？',
+    q: '钓鱼邮件（Phishing Email）的三类欺骗方式？',
     a: '1. 骗取收件人直接回复账号与口令；\n2. 引导点击链接访问高仿伪装网站窃取身份认证信息；\n3. 诱骗运行附带恶意代码的文档/附件以获取主机访问权限。',
-    tip: '防范双管齐下：安全意识演练 + 核验域名 + 多因素认证/硬件 U 盾',
+    tip: '防范双管齐下：安全意识演练 + 核验域名/SPF/DKIM + 多因素认证/硬件 U 盾',
   },
   {
     id: 'fc04',
@@ -44,14 +44,14 @@ export const FLASHCARDS: FlashcardItem[] = [
     id: 'fc06',
     module: 'm2',
     q: 'Traceroute 拓扑探测原理与穿墙命令？Google Hacking 常用语法？',
-    a: '• Traceroute：发送 TTL 从 1 递增的探测包，沿途路由器减至 0 丢弃并返回 ICMP Time Exceeded 暴露路径；Linux 穿墙用 `traceroute -S -p53 <IP>`。\n• Google Hacking：`site:`、`filetype:`、`inurl:`、`allinurl:`；管理联系人可用“HoneyMan”虚构名防社工。',
+    a: '• Traceroute：发送 TTL 从 1 递增的探测包，沿途路由器减至 0 丢弃并返回 ICMP Time Exceeded 暴露路径；Linux 穿墙用 `traceroute -S -p53 <IP>`。\n• Google Hacking：`site:`、`filetype:`、`inurl:`、`allinurl:`、`intitle:`；管理联系人可用“HoneyMan”虚构名防社工。',
     tip: 'Linux traceroute 默认用 UDP，Windows tracert 默认用 ICMP',
   },
   {
     id: 'fc07',
     module: 'm2',
     q: 'Nmap 各端口扫描响应特征及 FIN/NULL/XMAS 的重大局限？',
-    a: '• `-sT` 全连接：开放完成握手，易留日志；`-sS` 半开：开放收 SYN/ACK 后回 RST，需 root。\n• `-sF`/`-sN`/`-sX`：开放无响应，关闭回 RST；**重大局限：对 Windows/Cisco 不适用**（一律回 RST）！\n• `-sA` 测防火墙过滤（未过滤回 RST）；`-sU` UDP 关闭回 ICMP Port Unreachable。',
+    a: '• `-sT` 全连接：开放完成握手，易留日志；`-sS` 半开：开放收 SYN/ACK 后回 RST，需 root。\n• `-sF`/`-sN`/`-sX`：开放无响应，关闭回 RST；**重大局限：对 Windows/Cisco 不适用**（一律回 RST）！\n• `-sA` 测防火墙过滤（未过滤回 RST）；`-sU` UDP 关闭回 ICMP Port Unreachable；`-b` FTP 弹射扫描。',
     tip: '主机扫描四法：ICMP / TCP ACK / TCP SYN / UDP Ping',
   },
   {
@@ -75,21 +75,21 @@ export const FLASHCARDS: FlashcardItem[] = [
     module: 'm3',
     q: 'TCP SYN Flood 攻击机理与 SYN Cookie 防御核心思想？',
     a: '• 机理：伪造不存在源 IP 发海量 SYN，占满服务端半连接队列（WinNT 退避重发 5 次等待 $$3+6+12+24+48+96=189$$ 秒）。\n• SYN Cookie：无状态三次握手、**延迟分配资源**——收 SYN 不分配内存，算 Cookie 作 SYN/ACK 的 SEQ，仅收到合法 $$\\text{ACK}=\\text{Cookie}+1$$ 验算通过后才分配资源建连。',
-    tip: 'SYN Cookie 不是直接丢弃 SYN，而是把状态编码进初始序列号',
+    tip: 'Linux 开启：`sysctl -w net.ipv4.tcp_syncookies=1`',
   },
   {
     id: 'fc11',
     module: 'm3',
     q: '一眼区分五大经典 DoS：死 Ping、Teardrop、Land、Smurf、Fraggle？',
     a: '• 死 Ping：超 64KB 上限的畸形 ICMP 包致缓冲区出错。\n• Teardrop：偏移重叠的 IP 分片（如 0–36 与 24–27）致重组崩溃。\n• Land：源 IP = 目的 IP 的 SYN 包致自环空连接。\n• Smurf / Fraggle：伪造受害源 IP 向广播地址发 ICMP Echo（Smurf）或 UDP Echo（Fraggle）形成反射放大。',
-    tip: '防 Smurf/Fraggle 关键是禁止路由器转发定向广播',
+    tip: '防 Smurf/Fraggle 关键是禁止路由器转发定向广播（`no ip directed-broadcast`）',
   },
   {
     id: 'fc12',
     module: 'm3',
     q: 'DDoS 三层体系结构的角色分工？僵尸网络（Botnet）三大发现法？',
     a: '• 三层结构：① 攻击者（发命令）→ ② 主控端 Master（中转下发指令，**不直接发攻击包**）→ ③ 代理端 Agent/傀儡机（实际向受害者发射洪水）。\n• Botnet 发现三法：IDS 特征提取、行为监测（快连信道/长在线发呆）、蜜罐捕获样本与 C&C 信道。',
-    tip: 'IDS 查 DDoS 重点盯“同源 IP+同源端口扫射不同目的端口的 UDP 报文”',
+    tip: 'TFN/TFN2K 检测：同源 IP+同源端口扫射不同目的端口且含 4 个空字节的 UDP 报文',
   },
 
   // ==================== m4：缓冲区溢出与安全编程 ====================
@@ -118,7 +118,7 @@ export const FLASHCARDS: FlashcardItem[] = [
     id: 'fc16',
     module: 'm4',
     q: '六层缓冲区溢出防护技术与 STRIDE 威胁模型六个字母含义？',
-    a: '• 六层防护：① 人（安全编码）② 编译器（Stack Canary）③ 语言（Java/C#）④ Runtime（Hook/重写）⑤ OS（PaX/Exec Shield）⑥ 硬件（NX 页执行保护位）。\n• STRIDE：Spoofing 欺骗、Tampering 篡改、Repudiation 抵赖、Information Disclosure 泄密、DoS 拒绝服务、Elevation of Privilege 提权。',
+    a: '• 六层防护：① 人（安全编码）② 编译器（Stack Canary）③ 语言（Java/C#）④ Runtime（Hook/重写）⑤ OS（PaX/Exec Shield/ASLR）⑥ 硬件（NX 页执行保护位）。\n• STRIDE：Spoofing 欺骗、Tampering 篡改、Repudiation 抵赖、Information Disclosure 泄密、DoS 拒绝服务、Elevation of Privilege 提权。',
     tip: 'Stack Canary 位于局部缓冲区与返回地址之间，在 `ret` 前校验',
   },
 
@@ -127,8 +127,8 @@ export const FLASHCARDS: FlashcardItem[] = [
     id: 'fc17',
     module: 'm5',
     q: 'SQL 注入的五步实战流程及三大数据库特有系统表？',
-    a: '• 五步流程：① 发现注入点（`\'`、`and 1=1/1=2`）→ ② 判断数据库类型 → ③ 二分法猜解口令（`len()` + `asc(mid())`）→ ④ 上传后门/拖库（`bcp`/SQLMap）→ ⑤ 扩展存储过程（$$\\texttt{xp\\_cmdshell}$$）本地提权。\n• 系统表：ACCESS `msysobjects`、MS SQL Server `sysobjects`、MySQL `mysql`。',
-    tip: '根治 SQL 注入的核心是参数化查询/预编译 SQL 与最小权限原则',
+    a: '• 五步流程：① 发现注入点（`\'`、`and 1=1/1=2`）→ ② 判断数据库类型 → ③ 二分法猜解口令（`len()` + `asc(mid())`）→ ④ 上传后门/拖库（`bcp`/SQLMap）→ ⑤ 扩展存储过程（`xp_cmdshell`）本地提权。\n• 系统表：ACCESS `msysobjects`、MS SQL Server `sysobjects`、MySQL `mysql`。',
+    tip: '根治 SQL 注入的核心是参数化预编译（如 JDBC `PreparedStatement`）与最小权限',
   },
   {
     id: 'fc18',
@@ -141,7 +141,7 @@ export const FLASHCARDS: FlashcardItem[] = [
     id: 'fc19',
     module: 'm5',
     q: 'XSS 防御的双端核心措施分别是什么？',
-    a: '• 服务端（“限制、拒绝、净化”）：严格输入验证 + **输出净化编码（`HTMLEncode()`）**，将 `<`、`>`、`"`、`\'` 转义为 HTML 实体。\n• 客户端/会话层：为敏感会话 Cookie 设置 **`HttpOnly`** 标志（禁止前端 `document.cookie` 脚本读取）、提高浏览器安全等级。',
+    a: '• 服务端（“限制、拒绝、净化”）：严格输入验证 + **输出净化编码（`HTMLEncode()`）**，将 `<`、`>`、`"`、`\'` 转义为 HTML 实体 + 部署 CSP 策略。\n• 客户端/会话层：为敏感会话 Cookie 设置 **`HttpOnly`** 标志（禁止前端 `document.cookie` 脚本读取）、提高浏览器安全等级。',
     tip: '注意：HttpOnly 防窃取 Cookie，但根治 XSS 仍须服务端输出编码',
   },
   {
@@ -157,21 +157,21 @@ export const FLASHCARDS: FlashcardItem[] = [
     id: 'fc21',
     module: 'm6',
     q: '病毒、蠕虫与特洛伊木马三大恶意代码如何快速辨析？',
-    a: '• 病毒（Virus）：依赖宿主，通过前附着/插入/覆盖/后附着感染文件（CIH、Melissa、熊猫烧香）。\n• 蠕虫（Worm）：无需宿主，独立利用漏洞/邮件/P2P 主动扩散副本（Code Red、SQL Slammer、ILOVEYOU）。\n• 木马（Trojan）：一般**不主动繁殖**，伪装正常软件远控/窃密（冰河、灰鸽子）。',
+    a: '• 病毒（Virus）：依赖宿主，通过前附着/插入/覆盖/后附着感染文件（CIH、Melissa、熊猫烧香）。\n• 蠕虫（Worm）：无需宿主，独立利用漏洞/邮件/P2P 主动扩散副本（Code Red、SQL Slammer、ILOVEYOU）。\n• 木马（Trojan）：一般**不主动繁殖**，伪装正常软件远控/窃密（冰河、灰鸽子、NetBull）。',
     tip: '间谍软件分“恶意间谍软件”（默认查杀）与“灰色软件”（默认关闭）',
   },
   {
     id: 'fc22',
     module: 'm6',
     q: '恶意代码五大强传播途径、自启动方式与五大隐性行为？',
-    a: '• 强传播：邮件、网络共享（`ADMIN$`/`IPC$`）、P2P/网盘、系统漏洞（MS03-026/MS04-011）、移动磁盘。\n• 自启动：注册表（Run/文件关联 `HKCR\\exefile` /服务/BHO）、配置文件（win.ini/system.ini）、批处理、启动文件夹。\n• 隐性行为：下载后门、信息收集、文件感染、网络攻击、自身隐藏。',
+    a: '• 强传播：邮件、网络共享（`ADMIN$`/`IPC$`）、P2P/网盘、系统漏洞（MS03-026/MS04-011）、移动磁盘。\n• 自启动：注册表（Run/文件关联 `HKCR\\exefile` /服务/Winlogon/AppInit/BHO）、配置文件（win.ini/system.ini）、批处理、启动文件夹。\n• 隐性行为：下载后门、信息收集、文件感染、网络攻击、自身隐藏。',
     tip: '加载形态分三类：独立进程/服务、注入白进程的 DLL/OCX、内核 .SYS 驱动',
   },
   {
     id: 'fc23',
     module: 'm6',
     q: '特洛伊木马的植入伪装手法与五大连接建立技术？',
-    a: '• 植入伪装：冒充图片/游戏、程序捆绑、**白加黑**（合法程序载入恶意 DLL）、`system32` 高仿名（`Svch0st.exe`）、双进程保活（冰河）。\n• 五大连接：主动监听端口、**反弹端口型（穿透 NAT/防火墙）**、合并端口复用、**ICMP 无端口隐蔽通信**、原始套接字嗅探唤醒。',
+    a: '• 植入伪装：冒充图片/游戏、程序捆绑、**白加黑**（合法程序载入恶意 DLL）、`system32` 高仿名（`Svch0st.exe`）、双进程保活（冰河）。\n• 五大连接：主动监听端口、**反弹端口型（全/半反弹穿透 NAT）**、合并端口复用、**ICMP 无端口隐蔽通信**、原始套接字嗅探唤醒。',
     tip: '反弹端口由受害机主动外连控制端，必须靠出站防火墙策略管控',
   },
   {
@@ -179,7 +179,7 @@ export const FLASHCARDS: FlashcardItem[] = [
     module: 'm6',
     q: 'Rootkit 三层分类与 Hook 隐藏核心技术？',
     a: '• 三层：应用级（替 ps/ls/netstat）、内核级（Linux LKM / 非 LKM 改 `/dev/mem`）、硬件级（BIOS Bootkit）。\n• Hook 本质：调用链“中间人”，分 Inline-Hook（改函数代码）、表修改型（导入表/虚表/SSDT/IDT Hook）与异常处理/DR 断点。',
-    tip: 'Linux 隐藏文件 Hook sys getdents64，隐藏模块可直接摘除内核模块链表',
+    tip: 'Linux 隐藏文件 Hook `sys_getdents64`，隐藏模块可用 `list_del` 摘链',
   },
 
   // ==================== m7：口令攻击与认证防护 ====================
@@ -194,7 +194,7 @@ export const FLASHCARDS: FlashcardItem[] = [
     id: 'fc26',
     module: 'm7',
     q: '彩虹表攻击原理、适用前提、代表工具及克星？',
-    a: '• 原理：预计算“明文-哈希”链式压缩映射表，**以空间换时间**极速离线查表还原口令。\n• 适用前提：仅适用于**未加盐**的 LM/NTLM/MD5 等哈希；工具含 Ophcrack、RainbowCrack（`.rt`）、Free Rainbow Tables（`.rti`）。\n• 克星：**加盐（Salt）**（$$H(\\text{Password} \\parallel \\text{Salt})$$）令通用预计算表彻底失效。',
+    a: '• 原理：通过 `H`/`R` 交替迭代预计算“明文-哈希”链（仅存链首/链尾），**以空间换时间**极速离线查表还原。\n• 适用前提：仅适用于**未加盐**的 LM/NTLM/MD5 等哈希；工具含 Ophcrack、RainbowCrack（`.rt`）、Free Rainbow Tables（`.rti`）。\n• 克星：**加盐（Salt）**（$$H(\\text{Password} \\parallel \\text{Salt})$$）令通用预计算表彻底失效。',
     tip: '字典生成常用 pydictor，离线加密包爆破常用 ARCHPR',
   },
   {
@@ -216,8 +216,8 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     id: 'fc29',
     module: 'm8',
-    q: 'TCP/IP 四大攻击模式、MITM 本质及 Netwox 三大高频编号？',
-    a: '• 四大模式：被动截获（嗅探）、篡改、中断（DoS）、伪造（Spoofing）。\n• MITM：Mallory 分别与 Alice/Bob 建独立会话并双向转发，集截获、篡改、伪造于一体。\n• Netwox 编号：`41` IP/ICMP 欺骗、`76` SYN Flood、`78` TCP RST 重置。',
+    q: 'TCP/IP 四大攻击模式、MITM 本质及 Netwox 四大高频编号？',
+    a: '• 四大模式：被动截获（嗅探）、篡改、中断（DoS）、伪造（Spoofing）。\n• MITM：Mallory 分别与 Alice/Bob 建独立会话并双向转发，集截获、篡改、伪造于一体。\n• Netwox 编号：`41` IP/ICMP 欺骗、`76` SYN Flood、`78` TCP RST 重置、`86` ICMP 路由重定向。',
     tip: '原始包构造库还有 Raw Socket、Libnet（C）、Scapy（Python）',
   },
   {
@@ -253,16 +253,16 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     id: 'fc34',
     module: 'm9',
-    q: 'WEP、WPA、WPA2 加密机制差异？为何 MAC 过滤与隐藏 SSID 不够安全？',
-    a: '• WEP：RC4 + 24 位明文 IV + CRC32（极不安全）；WPA：TKIP（RC4+Rekeying，过渡方案）；WPA2：**802.11i（AES/CCMP）**，企业版配 802.1X/RADIUS。\n• 弱防护局限：MAC 帧头明文可抓包伪造绕过；隐藏 SSID 仅停发 Beacon，合法端重连仍暴露真实 SSID。',
+    q: 'WEP、WPA、WPA2、WPA3 加密机制差异？为何 MAC 过滤与隐藏 SSID 不够安全？',
+    a: '• WEP：RC4 + 24 位明文 IV + CRC32；WPA：TKIP（RC4+Rekeying）；WPA2：**802.11i（AES/CCMP）**；WPA3：SAE 蜻蜓握手抗离线字典爆破。\n• 弱防护局限：MAC 帧头明文可抓包伪造绕过；隐藏 SSID 仅停发 Beacon，合法端重连仍暴露真实 SSID。',
     tip: '无线踩点 Linux 首选 Kismet（可发现隐藏 SSID 且网卡支持注入）',
   },
   {
     id: 'fc35',
     module: 'm9',
     q: 'WEP 破解报文演进数字及 Aircrack-ng / aireplay-ng 核心模式？',
-    a: '• 破解突破口：24 位 IV 必重复 + SNAP 首字节恒为 `0xAA`；50% 概率所需包量：**FMS 600 万 IV → KoreK 70 万 IV → PTW 约 4 万完整报文**。\n• `aireplay-ng` 六模式：`-0` Deauth、`-1` FakeAuth、`-2` 交互、`-3` ARP 重放放大、`-4` ChopChop、`-5` Fragment。',
-    tip: '套件五工具：airmon-ng / airodump-ng / aireplay-ng / aircrack-ng / airdecap-ng',
+    a: '• 破解突破口：24 位 IV 必重复 + SNAP 首字节恒为 `0xAA`；50% 概率所需包量：**FMS 600 万 IV → KoreK 70 万 IV → PTW 约 4 万完整报文**（另改进 FMS 2.42 万）。\n• `aireplay-ng` 六模式：`-0` Deauth、`-1` FakeAuth、`-2` 交互、`-3` ARP 重放放大、`-4` ChopChop、`-5` Fragment。',
+    tip: 'WPA-PSK 彩虹表：`genpmk` + `cowpatty` 可提速 60–300 倍',
   },
   {
     id: 'fc36',
@@ -270,5 +270,91 @@ export const FLASHCARDS: FlashcardItem[] = [
     q: '移动终端与 IoT 三大标志恶意代码案例及检测框架？',
     a: '• 三大案例：**xHelper**（Android NDK + Dirty COW CVE-2016-5195 提权保活）、**XcodeGhost**（iOS 供应链/水坑攻击）、**Mirai**（扫描默认弱口令的 IoT 僵尸网络）；另有 O 泡果奶。\n• 检测框架：高低交互移动蜜罐现场收集 → 动静结合分析与特征码/行为模型提取 → 终端多模式匹配 + API Hooking 行为监测。',
     tip: '移动终端（MT）指智能手机/PDA（不含笔记本），算力与电储能受限',
+  },
+
+  // ==================== 深度扩充新增高频闪卡（fc37–fc48） ====================
+  {
+    id: 'fc37',
+    module: 'm1',
+    q: '安全漏洞 0day 与 1day 区别？《刑法》285/286/287 条核心红线？',
+    a: '• 0day：补丁发布前的未知/封闭持有期；1day：补丁公布后打击未修复主机的攻击期（如 WannaCry）。\n• 刑法 285 条：非法侵入/获取数据/非法控制/提供专门侵入工具（“大小姐”案首用第 3 款）；286 条：破坏计算机信息系统罪；287 条：借计算机实施传统犯罪。',
+    tip: '地下黑产四类：真实资产盗窃、虚拟资产盗窃、资源服务滥用、黑帽工具培训',
+  },
+  {
+    id: 'fc38',
+    module: 'm2',
+    q: '混杂模式嗅探如何检测？抓包底层驱动 Unix vs Windows 是什么？',
+    a: '• 底层驱动：Unix/Linux 为 **BPF + libpcap**，Windows 为 **NPF + WinPcap/Npcap**。\n• 检测三法：① 发送“正确 IP + 畸形 MAC”ICMP 观察混杂误回包；② 伪造 IP 流量诱发 DNS 反查；③ 高负载下测 ICMP RTT 延迟飙升。',
+    tip: '大规模骨干网流量遥测首选路由器侧 NetFlow，避免 pcap 爆磁盘',
+  },
+  {
+    id: 'fc39',
+    module: 'm3',
+    q: '反射放大倍数公式是什么？DNS / NTP / Memcached 谁放大倍数最大？',
+    a: '• 公式：$$B = \\text{Size}_{\\text{response}} / \\text{Size}_{\\text{request}}$$。\n• 典型量级：SSDP ~30×，DNS `ANY` ~28–54×，CLDAP ~56–70×，NTP `monlist` ~556×，**Memcached（UDP 11211）极端可达 10,000–51,000×**！',
+    tip: '防御核心：禁用反射指令/关闭 UDP + 路由器部署 BCP 38 源地址过滤',
+  },
+  {
+    id: 'fc40',
+    module: 'm4',
+    q: '什么是堆 UAF（Use-After-Free）？如何防御？',
+    a: '• 成因：堆内存块 `free()` 释放后原指针**未置 `NULL`**（成悬空指针）；攻击者重新 `malloc` 同尺寸对象覆盖该内存区，原悬空指针再次解引用或调用函数指针时劫持执行流。\n• 防御：释放后立即置 `NULL`、智能指针/所有权管理、启用现代安全语言与堆隔离机制。',
+    tip: '区别传统堆溢出（写越界冲坏元数据），UAF 利用的是“悬空指针重用”',
+  },
+  {
+    id: 'fc41',
+    module: 'm4',
+    q: 'DEP/NX 开启后如何用 ROP 绕过？ASLR 又如何制约 ROP？',
+    a: '• ROP（面向返回编程）：**不注入新代码**，而是在栈上串联程序/libc 自身可执行段中以 `ret` 结尾的短指令片段（**Gadget**），借连续 `ret` 执行任意逻辑（绕过 DEP/NX）。\n• ASLR 随机化栈/堆/库加载基址令硬编码 Gadget 地址失效，攻击者须先靠信息泄露（如 `%p`）反推基址。',
+    tip: 'GCC 生产安全选项：`-fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now`',
+  },
+  {
+    id: 'fc42',
+    module: 'm5',
+    q: 'CSRF 攻击原理是什么？与 XSS 本质区别及防御三件套？',
+    a: '• 原理：借浏览器向目标域名发请求时**自动携带 Cookie** 的特性，诱导已登录用户从恶意页面代发敏感请求。\n• 区别：XSS 是“站点信任浏览器（注入执行脚本）”，CSRF 是“浏览器信任站点（自动带票据代发）”。\n• 防御三件套：**随机 Anti-CSRF Token + `SameSite=Lax/Strict` + 校验 `Origin`/`Referer`**。',
+    tip: 'SQLi 用 JDBC `PreparedStatement` 预编译隔离代码与数据',
+  },
+  {
+    id: 'fc43',
+    module: 'm5',
+    q: '文件上传、路径遍历与 OS 命令注入各自的核心修复手段？',
+    a: '• 文件上传：扩展名白名单 + 魔术字节内容校验 + 随机重命名 + 无执行权限独立目录存储。\n• 路径遍历（`../`）：`basename()` 剥离目录 + `resolve()` 规范化边界校验。\n• 命令注入（`; id`）：优先原生 API，必须调进程时禁 `shell=True` 用参数列表传参。',
+    tip: '五类 SQLi：联合 / 布尔盲注 / 时间盲注 / 报错 / 堆叠注入',
+  },
+  {
+    id: 'fc44',
+    module: 'm6',
+    q: '杀软 DCS 损害清除服务含哪两组件？灰鸽子排查四维度？',
+    a: '• DCS 两组件：**DCE（损害清除引擎）**与 **DCT（损害清除模板）**；因 Windows 锁已加载进程/DLL 常导致运行态病毒删不掉，需进**安全模式**处理。\n• 四维排查：进程（PCHunter/Process Explorer）、启动项（Autoruns/Winlogon/服务）、文件（`sfc /scannow`、`hosts`、`SHOWALL`）、网络（`netstat -ano` 查反弹端口）。',
+    tip: '`Winlogon` 默认合法值：`Shell = Explorer.exe`，`Userinit = ...\\userinit.exe,`',
+  },
+  {
+    id: 'fc45',
+    module: 'm7',
+    q: 'Linux `/etc/shadow` 有几个字段？哈希前缀 `$1$`/`$2a$`/`$5$`/`$6$` 含义？',
+    a: '• 共 **9 个冒号分隔字段**（用户名、哈希、上次改密、最短/最长/警告/宽限/失效/保留）。\n• 算法前缀：`$1$`=MD5、`$2a$`/`$2b$`=bcrypt（Blowfish）、`$5$`=SHA-256、**`$6$`=SHA-512**、`$y$`=yescrypt。',
+    tip: '现代口令应存加盐慢哈希（Argon2id/bcrypt/PBKDF2），禁用裸 MD5/SHA-256',
+  },
+  {
+    id: 'fc46',
+    module: 'm8',
+    q: 'Kaminsky DNS 缓存投毒为何能突破 TTL 缓存并高效命中？概率公式？',
+    a: '• 两大突破：① 高频请求**不存在的随机子域名**绕过缓存 TTL 强制递归外查；② 伪造响应在 Authority/Glue 段偷渡主域恶意 `NS` 记录，一次命中即控整域。\n• 生日近似概率：$$P \\approx 1 - e^{-k^2/(2N)}$$，纯 16 位 TXID（$$N=65{,}536$$）约 **302 次**即达 50% 命中。',
+    tip: '防御组合：16 位随机源端口（扩至 $$2^{32}$$）+ TXID 随机 + DNSSEC 签名',
+  },
+  {
+    id: 'fc47',
+    module: 'm8',
+    q: '什么是 SSL Strip 剥离攻击？HSTS 响应头如何从源头防御？',
+    a: '• SSL Strip：MITM 截获首跳明文 HTTP，对外保持 HTTPS 连真站，对内将响应中所有 `https://` 重写为明文 `http://` 窃密。\n• 防御：下发 `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`（**HSTS**），强制浏览器在缓存期内直接发起 HTTPS 拒绝降级。',
+    tip: 'TCP 会话劫持须同步掌握四元组与当前 SEQ/ACK 并防 ACK 风暴',
+  },
+  {
+    id: 'fc48',
+    module: 'm9',
+    q: 'KRACK 攻击原理是什么？蓝牙（802.15.1）四大威胁怎么区分？',
+    a: '• KRACK（2017）：免密码拦截四次握手 Msg 4 ACK，迫使 AP 重发 Msg 3，诱导漏洞客户端**重装 TK 并将 AES-CCMP Nonce 归零**，导致密钥流重用解密/篡改；靠终端固件补丁或升级 WPA3 修复。\n• 蓝牙四威胁：**Bluejacking**（骚扰消息）、**Bluesnarfing**（窃通讯录/短信）、**Bluebugging**（接管 AT 指令远控）、**BlueBorne**（免配对远程接管）。',
+    tip: 'Evil Twin：伪造同名强信号热点配合 Deauth 踢下线受害者钓鱼窃密',
   },
 ];

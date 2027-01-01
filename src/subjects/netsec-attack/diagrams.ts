@@ -1,9 +1,13 @@
 import type { SvgDiagramItem, SvgNodeDetail } from '@/types/subject';
+import { EXTRA_FLOW_SVGS } from './diagrams-extra-flow';
+import { EXTRA_KP_SVGS } from './diagrams-extra-kp';
+import { EXTRA_SVG_NODE_DETAILS } from './diagrams-extra-nodes';
 
 /**
- * 6 张动态流程 SVG 图解（严格引用 tokens.css 中定义的 --svg-* 语义变量，零硬编码色值）
+ * 16 张动态流程 SVG 图解（6 张核心 + 10 张深度扩充，严格引用 tokens.css 中定义的 --svg-* 语义变量，零硬编码色值）
  */
 export const ANIMATED_FLOW_SVGS: Record<string, SvgDiagramItem> = {
+  ...EXTRA_FLOW_SVGS,
   kp13: {
     title: '动态流程对照：TCP SYN Flood 半连接耗尽 vs SYN Cookie 无状态防御',
     note: '上层展示 SYN Flood 伪造源 IP 占满半连接队列（WinNT 等待退避达 189 秒）；下层展示 SYN Cookie 延迟分配资源，仅在核验 ACK = Cookie + 1 通过后才建连分配内存。',
@@ -348,9 +352,10 @@ export const ANIMATED_FLOW_SVGS: Record<string, SvgDiagramItem> = {
 };
 
 /**
- * 4 张静态原理架构 SVG 图解（覆盖 Nmap 扫描、DDoS 三层、x86 栈溢出布局、LM vs NTLM）
+ * 18 张静态原理架构 SVG 图解（4 张核心 + 14 张深度扩充，全课程合计 34 张语义化 SVG）
  */
 export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
+  ...EXTRA_KP_SVGS,
   kp09: {
     title: '原理图解：Nmap 四大主流端口扫描响应特征与 Windows 兼容性对照',
     note: '对比全连接（-sT）、SYN 半开（-sS）、隐蔽标志位（-sF/-sN/-sX）与 UDP（-sU）在端口开放与关闭时的报文差异，重点警惕 Windows/Cisco 不适用 FIN/NULL/XMAS。',
@@ -509,7 +514,7 @@ export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
       <text x="194" y="226" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">函数返回时弹出被篡改的返回地址装入 EIP，直接跳转恶意代码</text>
 
       <rect x="384" y="190" width="356" height="44" rx="7" fill="var(--svg-surface)" stroke="var(--svg-ok)"/>
-      <text x="562" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ok)">六层防线：人 / 编译器(Canary) / 语言 / Runtime / OS(PaX) / 硬件(NX)</text>
+      <text x="562" y="210" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-ok)">六层防线：人 / 编译器(Canary) / 语言 / Runtime / OS(PaX) / 硬件(NX)</text>
       <text x="562" y="226" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">无 Canary 时 32 位精确偏移：Offset = sizeof(buf) + 4（旧 EBP）</text>
 
       <rect x="20" y="246" width="720" height="26" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
@@ -585,8 +590,9 @@ export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
   },
 };
 
-/** 交互式 SVG 节点点击详解字典 */
+/** 交互式 SVG 节点点击详解字典（覆盖全部 34 张 SVG 图解） */
 export const SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
+  ...EXTRA_SVG_NODE_DETAILS,
   kp09: [
     {
       match: 'Connect',

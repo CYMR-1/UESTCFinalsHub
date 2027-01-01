@@ -1,19 +1,19 @@
 import type { DetailedLecture, KnowledgePoint } from '@/types/subject';
 
-/** 第 1–4 章（m1–m4）核心考点列表（kp01–kp23） */
+/** 第 1–4 章（m1–m4）核心考点列表（kp01–kp23，保留稳定 ID 并全面补齐课件细节） */
 export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
   // ==================== 第1章：概述与社工攻击 (m1) ====================
   {
     id: 'kp01',
     module: 'm1',
     level: '理解',
-    title: '网络安全的本质与信息安全五大属性',
+    title: '网络安全的本质、攻防框架与信息安全五大属性',
     summary:
       '网络安全是在有敌手模型下保护网络化信息系统，核心是寻找“单向函数”实现攻难守易，归根结底是人与人之间的技术博弈；基本安全目标包含 CIA 三大基本属性与两项扩展属性。',
     details: [
       '网络安全本质：有敌手参与的动态对抗；单向函数使防御方低成本校验而攻击方高成本攻破（攻难守易），最终是人与人的思维与技术博弈。',
-      'CIA 三大基本属性：机密性（Confidentiality，防未授权窃听与泄露）、完整性（Integrity，防未授权篡改与伪造）、可用性（Availability，保障合法用户持续可用）。',
-      '两项扩展属性：真实性（Authentication，确认主体与消息来源真实可信）、不可抵赖性/可审查性（Non-Repudiation / Accountability，事后可审计追责、无法否认已发生行为）。',
+      '信息安全五大属性：CIA（机密性 Confidentiality、完整性 Integrity、可用性 Availability）+ 真实性（Authentication）+ 不可抵赖性/可审查性（Non-Repudiation / Accountability）。',
+      '课程攻防技术三维框架（第一章 p91）：技术基础涵盖软件安全漏洞（系统攻防）、网络协议安全缺陷（网络协议攻防）、人的心理弱点与物理设计缺陷（物理与社会工程学），向上支撑 Web 攻防、无线与移动终端攻防、互联网欺诈等热点领域。',
     ],
     examTip:
       '辨析高频：网络嗅探破坏机密性；DoS/DDoS 破坏可用性；篡改与假消息主要破坏完整性与真实性；数字签名同时兼顾完整性、真实性与不可抵赖性。',
@@ -22,16 +22,17 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     id: 'kp02',
     module: 'm1',
     level: '熟记',
-    title: '黑客文化分类（三帽）、核心技能语言与重大安全事件',
+    title: '黑客文化分类、ESR 态度、核心技能语言与重大安全事件',
     summary:
-      '明确区分黑客（Hacker）与骇客（Cracker），掌握白帽/黑帽/灰帽三类角色、安全人员必备四类编程语言及教材/课件重点强调的历史事件节点。',
+      '区分黑客（Hacker）与骇客（Cracker），掌握白帽/黑帽/灰帽三类角色、四类编程语言、黑客史里程碑与四大典型安全事件（Morris/极光/WannaCry/西工大）。',
     details: [
-      '黑客（Hacker）强调探索精神与技术极客文化，骇客（Cracker）则指恶意入侵破坏者；按行为立场分为白帽（合法防守/漏洞挖掘）、黑帽（恶意谋利/破坏）与灰帽（游走合规边界）。',
-      '课程建议掌握四类语言：面向过程（C，系统底层与溢出分析）、面向对象（C++/Java）、脚本语言（Python，自动化与工具开发）、汇编语言（x86/ARM，逆向与 Shellcode 分析）。',
-      '三大标志事件：1988 年 Morris 蠕虫（直接催生 CERT/FIRST 应急响应组织）；2017 年 WannaCry 勒索软件与永恒之蓝（MS17-010，Windows SMB v1 内核漏洞）；2022 年西北工业大学遭 NSA/TAO 攻击事件（“剃须刀”“孤岛”“酸狐狸”等武器）。',
+      '黑客（Hacker）与骇客（Cracker）：原意“用斧头做家具的能工巧匠”，1961 年 MIT TMRC 实验室获赠 DEC PDP-1 开启黑客文化；Jargon File 强调“编程”与“兴趣”；ESR《如何成为一名黑客》强调五大态度（世界充满迷人问题、一个问题不该解决两次、重复即罪恶、尊重合法合规自由、态度与能力缺一不可）。',
+      '三帽与四类语言：白帽（授权防守）、黑帽（恶意破坏）、灰帽（合规边界）；必备四类语言为面向过程（C）、面向对象（C++/Java）、脚本语言（Python）、汇编语言（x86/ARM）。',
+      '四大标志事件与攻击链：① 1988 **Morris 蠕虫**（催生 CERT/FIRST）；② 2010 **“极光”APT**（欺骗邮件→IE 0day 网页木马→加密 C&C→Man-in-the-Mailbox→窃取知识产权）；③ 2017 **WannaCry/永恒之蓝（MS17-010）**（2013.6 武器研发/被窃→2017.3.14 微软发补丁→4.14 泄露→4.16 预警→5.12 全球爆发）；④ 2022 **西工大遭 NSA/TAO 攻击**（“剃须刀”自动打日韩跳板，“孤岛”手动打边界，“酸狐狸”配“二次约会”打内网浏览器）。',
+      '补充：“黛蛇”蠕虫五步机理——攻击 MSDTC/WINS/uPnP/MSSQL 注入 Shellcode → 连 C&C 取 FTP 地址 → 下载黛蛇 → 激活 → 继续扩散；国内成电 1964–1966 试制 441-B 晶体管计算机凝聚“441-B 精神”。',
     ],
     examTip:
-      '简答与选择常考 1988 年 Morris 蠕虫催生 CERT/FIRST，以及 MS17-010 永恒之蓝对应的 WannaCry 事件。',
+      '简答与选择常考：1988 Morris 蠕虫催生 CERT/FIRST；MS17-010 对应 WannaCry；西工大 TAO 三大武器“剃须刀/孤岛/酸狐狸”各自用途！',
   },
   {
     id: 'kp03',
@@ -41,9 +42,10 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     summary:
       '物理攻击直接作用于计算与网络基础设施硬件载体，绕过逻辑防火墙与加密机制造成直接中断或信息泄露，是安全防线最易被忽视的底层环节。',
     details: [
+      '定义与经典场景：绕开物理安全防护进入设施场所或设备资源内获取/破坏受保护信息（如《碟中谍》/《越狱》桥段、便贴纸窥视口令、1978 年最大计算机诈骗案）。',
       '核心攻击目标：计算机主机、路由器与交换机、网络配线室、网络主干光缆/电缆段、UPS 电源与机房冷却空调设备。',
       '典型物理破坏手段：强行断电或破坏散热导致宕机、将网络电缆接地、向传输介质引入电磁干扰信号、拔除以太网总线端接器造成信号反射中断。',
-      '防护要点：门禁与视频监控、关键配线间与机柜上锁、双路冗余电源与精密空调、电磁屏蔽与线路物理巡检。',
+      '防护要点：门禁与视频监控、关键配线间与机柜上锁、双路冗余电源与精密空调、电磁屏蔽、涉密介质严格管控与线路物理巡检。',
     ],
     examTip:
       '物理实体破坏同时也是第三章 DoS 四大基本模式之一，注意“电缆接地、引入干扰信号、移除端接器”属于“信号接地”形式。',
@@ -57,11 +59,12 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
       '社会工程学以“人”为薄弱环节，利用信任、好奇、贪婪或紧迫心理诱使受害者主动交出凭据或执行恶意代码；钓鱼邮件是最典型的落地形态。',
     details: [
       '钓鱼邮件三类欺骗方式：① 骗取收件人直接回复账号与口令；② 引导点击链接访问高度伪装网站窃取身份验证信息；③ 诱骗下载并运行附带恶意代码的文档/附件获取主机访问权限。',
-      '常见心理操控：冒充学校/运维/权威机构发出紧急账号升级通知、伪造中奖或福利（“天上掉馅饼”），如 2022 年中科大“中秋送月饼”钓鱼演习与西北工业大学定向鱼叉钓鱼事件。',
-      '综合防范：全员安全意识培训与定期红蓝钓鱼演练、核验发件人真实域名与跳转 URL、禁止在非官方页面输入口令、部署多因素认证（MFA）与硬件令牌（U 盾）。',
+      '课件九大社会工程学技巧：不引人关注的职业伪装、攻击新员工、伪装权威身份、正面强攻、构造陷阱施以援手、制造陷阱骗取同情与帮助、奉承改善对方自我感觉、施以小恩小惠、垃圾搜寻（翻找碎纸/废料），并常结合多种技术手段（如 Kevin Mitnick 与 Frank Abagnale）。',
+      '典型演习与事件：2022.9.7 中科大“中秋送月饼”钓鱼演习（面向 3 万学生+6000 教工，1 小时内访问达 8000 人次，甚至有学生反手对钓鱼站发动 DoS）、2022.6 西北工业大学定向鱼叉钓鱼邮件事件。',
+      '综合防范六条准则：不在不可靠网站暴露个人信息、不轻信陌生人、不把终端随意交人（维修前清隐私）、建立规范门禁/分级访问/垃圾处理规程、开展全员安全意识培训与定期演练、启用多因素认证（MFA）与硬件 U 盾。',
     ],
     examTip:
-      '主观题分析社工攻击时，务必同时覆盖“技术防护（邮件网关/MFA/补丁）”与“管理意识（核验域名/定期演练）”两个维度。',
+      '主观题分析社工攻击时，务必同时覆盖“技术防护（邮件网关/SPF/DKIM/MFA/补丁）”与“管理意识（核验真实域名/定期演练/碎纸垃圾管控）”两个维度。',
   },
 
   // ==================== 第2章：网络信息搜集与嗅探 (m2) ====================
@@ -90,7 +93,7 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     details: [
       'DNS 解析模式：主机到本地 DNS 服务器通常采用“递归查询”（一次请求返回最终结果）；本地 DNS 向根域/顶级域/权威服务器通常采用“迭代查询”（逐级返回下一跳指引）。',
       '域名 3R 注册体系：注册人（Registrant，域名实际拥有者）→ 注册商（Registrar，受理注册服务的商业机构）→ 注册局（Registry，管理顶级域根数据库，如 VeriSign、CNNIC）。',
-      'Whois 与 DNS 查询工具：通过 ARIN、APNIC、CNNIC 等机构数据库执行 `whois` 获取注册人与 IP 块分配；通过 `nslookup`、`dig` 查询 A/MX/NS/TXT 记录及区域传送配置。',
+      'Whois 与 DNS 查询工具：通过 ARIN（北美）、APNIC（亚太）、RIPE（欧洲）、CNNIC（中国 `.cn`）数据库执行 `whois` 获取注册人与 IP 块分配；通过 `nslookup`、`dig` 查询 A/AAAA/MX/NS/TXT 记录及检测 DNS 区域传送（AXFR）配置泄露。',
     ],
     examTip:
       '易混淆：3R 顺序是 Registrant（注册人）→ Registrar（注册商）→ Registry（注册局）；APNIC 负责亚太地区 IP 分配，CNNIC 负责中国 .cn 域名。',
@@ -103,9 +106,9 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     summary:
       '通过构造递增 TTL 报文描绘逻辑路由拓扑，结合 IP 地理库实现物理位置映射，并利用搜索引擎高级语法（Google Hacking）挖掘目标暴露的敏感文件与后台入口。',
     details: [
-      'Traceroute 原理：发送 TTL 从 1 依次递增的探测包（Linux 默认 UDP，Windows `tracert` 默认 ICMP Echo），每跳路由器将 TTL 减 1 归零后丢弃报文并返回 `ICMP Time Exceeded`，从而逐跳暴露路径。',
-      '穿透与防御：防火墙过滤默认端口时，Linux 可用 `traceroute -S -p53 <IP>` 借 DNS 端口穿透；防御可限制路由器 ICMP/UDP 响应、部署 Snort 告警或使用 RotoRouter 混淆路径。',
-      'IP2Location 与 Google Hacking：借助 WHOIS、GeoIP、纯真 IP 库及地图工具定位物理位置；使用 GHDB 与语法 `site:`、`filetype:`、`inurl:`、`allinurl:` 检索敏感泄露；管理联系人可用“HoneyMan”虚构名防范社工追踪。',
+      'Traceroute 原理：发送 TTL 从 1 依次递增的探测包（Linux 默认 UDP 高端口，Windows `tracert` 默认 ICMP Echo），每跳路由器将 TTL 减 1 归零后丢弃报文并返回 `ICMP Time Exceeded`，从而逐跳暴露路径。',
+      '穿透与防御：防火墙过滤默认端口时，Linux 可用 `traceroute -S -p53 <IP>` 借 DNS 端口穿透；防御可限制 ICMP/UDP 响应、部署 Snort 告警或使用 RotoRouter 混淆路径。',
+      'IP2Location 与 Google Hacking：借助 WHOIS、GeoIP、纯真 IP 库及 Google Map/Earth 定位物理位置；使用 GHDB 与语法 `site:`、`filetype:`、`inurl:`、`allinurl:`、`intitle:`、`cache:` 检索敏感泄露；管理联系人可用“HoneyMan”虚构名防范社工。',
     ],
     examTip:
       '牢记 Traceroute 依赖的是 IP 头部 TTL 逐跳减 1 触发的 ICMP Time Exceeded 超时差错报文，且 Windows `tracert` 与 Linux `traceroute` 默认探测协议不同。',
@@ -137,7 +140,7 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
       'TCP Connect（`-sT`）：调用系统 `connect()` 完成完整三次握手，无需 root 权限但极易在应用层留下连接日志。',
       'TCP SYN 半开扫描（`-sS`）：收到 SYN/ACK 即判定开放并主动发送 RST 中止连接，隐蔽性较好但需 root 构造原始包。',
       '隐蔽标志位扫描：FIN（`-sF`）、NULL（`-sN`，标志全 0）、XMAS（`-sX`，FIN/URG/PSH 置 1）遵循 RFC 793：开放端口静默丢弃无响应，关闭端口回 RST；但对不严格遵循该条款的 Windows/Cisco 系统均回 RST 而不适用！',
-      'ACK 扫描（`-sA`）用于探测防火墙规则（未过滤回 RST，被过滤无响应或回 ICMP 差错）；UDP 扫描（`-sU`）关闭时回 `ICMP Port Unreachable` 且受限速影响较慢；FTP 弹射扫描利用代理 FTP 的 `PORT` 命令隐藏扫描源。',
+      'ACK 扫描（`-sA`）用于探测防火墙规则（未过滤回 RST，被过滤无响应或回 ICMP 差错）；UDP 扫描（`-sU`）关闭时回 `ICMP Port Unreachable` 且受限速影响较慢；FTP 弹射扫描（`-b`）利用代理 FTP 的 `PORT` 命令隐藏扫描源。',
     ],
     examTip:
       '必考陷阱：FIN/NULL/XMAS 扫描对 Windows 和 Cisco 设备不适用！防护需关闭多余端口并部署 Snort（portscan 插件）、`scanlogd`、`PortSentry`。',
@@ -162,17 +165,16 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     id: 'kp11',
     module: 'm2',
     level: '应用',
-    title: '网络查点（Enumeration）、网络嗅探原理与 Wireshark 协议分析',
+    title: '网络查点（Enumeration）实战命令、Windows 加固与嗅探概述',
     summary:
-      '网络查点直接深入服务获取账号与共享清单；网络嗅探则通过混杂模式截获链路原始报文并借助 Wireshark 还原应用层明文数据。',
+      '网络查点直接深入目标服务获取账号、共享清单与域控信息；Windows 默认 SMB/NetBIOS 共享是高危查点目标，必须落实注册表加固，同时结合交换网安全防范明文嗅探。',
     details: [
-      '常见查点手段与 Windows 防护：FTP（TCP 21 匿名登录）、SMTP（`VRFY`/`EXPN` 枚举邮箱）、Windows 查点（`net view /domain`、`nltest /dclist`、`nbtstat -A`、`nbtscan`）；防护需关闭默认共享（`AutoShareServer`/`AutoShareWks = 0`）并禁止 SMB 匿名空会话（`restrictanonymous = 2`）。',
-      '网络嗅探原理与交换网突破：集线器（Hub）共享广播天然可嗅探；交换机（Switch）维护“MAC-端口”表隔离单播，需借助 SPAN 镜像口、MAC 地址洪泛、MAC 欺骗或 ARP 欺骗劫持流量；网卡需置为混杂模式，底层依赖 Unix 的 BPF/libpcap 或 Windows 的 NPF/WinPcap。',
-      '嗅探特点与防检测：被动静默隐蔽性强、依赖共享介质或劫持、需配合协议分析还原原始二进制流；检测可发“异常 MAC + 有效 IP”的 ICMP 包观察混杂网卡是否误响应；根本防范是交换网+VLAN 分段、静态 ARP/MAC 绑定，并用 SSH/HTTPS/TLS 替代明文协议。',
-      'Wireshark 与 NetFlow：捕获过滤器采用 BPF 语法（抓包前生效，减少磁盘开销），显示过滤器用于抓包后精细筛选；支持 Follow TCP/UDP Stream 流重组、协议层次统计与 I/O Graph；高层流量遥测标准为 NetFlow。',
+      '常见查点手段：旗标抓取（`telnet`/`nc`）、FTP（TCP 21 匿名登录）、SMTP（`VRFY`/`EXPN` 枚举邮箱）、Windows 查点（`net view /domain`、`nltest /dclist`、`nbtstat -A`、`nbtscan`）。',
+      'Windows 查点防护：关闭不必要的 SMB/NetBIOS 服务；关闭默认共享（`AutoShareServer`/`AutoShareWks = 0`）；禁止 SMB 匿名空会话（`restrictanonymous = 2`）。',
+      '网络嗅探概述：共享式 Hub 天然广播可见，交换式 Switch 需借 SPAN 镜像、MAC 洪泛、MAC/ARP 欺骗嗅探；底层机制、混杂模式检测与 Wireshark/tcpdump 过滤器详解见 `kp52`。',
     ],
     examTip:
-      '牢记 Windows 禁空会话注册表值 `restrictanonymous = 2`；以及 Wireshark 捕获过滤器（BPF 语法）与显示过滤器的生效时机与语法差异。',
+      '牢记 Windows 禁空会话注册表值 `restrictanonymous = 2`，以及 SMTP 枚举账号两条指令 `VRFY` / `EXPN`！',
   },
 
   // ==================== 第3章：拒绝服务与DDoS攻击 (m3) ====================
@@ -185,7 +187,7 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
       '拒绝服务（DoS）通过利用协议、系统或应用漏洞耗尽目标关键资源，使系统无法向合法用户提供正常服务，直接破坏信息安全三要素中的可用性。',
     details: [
       '核心原理：攻击者发送大量伪造源地址请求，服务器回复后因永远收不到回传确认而持续占用缓冲区与连接槽，直至超时重传期满，反复投递最终耗尽资源。',
-      '四种基本模式：① 资源耗尽型（消耗带宽、磁盘空间、CPU/内存，如 UNIX 经典 `fork()` 递归进程炸弹）；② 配置修改型（篡改路由表、Windows 注册表或 `/etc` 系统配置）；③ 基于系统缺陷型（如故意反复输错口令触发账户锁定策略阻断合法用户）；④ 物理实体破坏型（破坏服务器、路由器、电源与冷却系统）。',
+      '四种基本模式：① 资源耗尽型（消耗带宽、磁盘空间、CPU/内存，如 UNIX `fork()` 炸弹）；② 配置修改型（篡改路由表、Windows 注册表或 `/etc` 系统配置）；③ 基于系统缺陷型（如故意反复输错口令触发账户锁定策略阻断合法用户）；④ 物理实体破坏型（破坏服务器、路由器、电源与冷却系统）。',
       '四种基本形式：① 服务过载（海量请求压垮守护进程）；② 消息流（如“广播风暴”拖垮处理能力）；③ 信号接地（物理手段将电缆接地、引入干扰或移除端接器）；④ “粘住”攻击（利用 TCP 半连接长期占坑耗尽资源）。',
     ],
     examTip:
@@ -202,7 +204,7 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
       '攻击机理：攻击者伪造不存在或不可达的源 IP 发送大量 TCP SYN；服务器为每条请求分配半连接资源并回发 SYN/ACK，进入等待 ACK 状态；因伪造源永不回复 ACK，服务器按指数退避持续重发并死占队列。',
       '典型超时计算（课件原例）：早期 Windows NT 3.5/4.0 默认重发 5 次 SYN-ACK，等待间隔依次为 3、6、12、24、48、96 秒，单条半连接占坑长达 $$3+6+12+24+48+96=189\\text{ 秒}$$！',
       '四大特点：针对 TCP/IP 薄弱环节、极少攻击流量即可产生显著瘫痪效果、伪造源地址难以定位溯源、服务端无法从单个 SYN 包区分请求是否合法。',
-      '核心防御：SYN Cookie 实现“无状态三次握手、延迟分配资源”——收到 SYN 时不分配缓冲区，而是基于连接四元组与密钥计算 Cookie 作为 SYN/ACK 的初始序列号；仅当客户端返回有效 $$\\text{ACK} = \\text{Cookie} + 1$$ 并核验通过后，才真正建立连接并分配内存资源；辅以防火墙过滤。',
+      '核心防御：SYN Cookie 实现“无状态三次握手、延迟分配资源”——收到 SYN 时不分配缓冲区，而是基于连接四元组、MSS、时间戳与密钥计算 Cookie 作为 SYN/ACK 的初始序列号；仅当客户端返回有效 $$\\text{ACK} = \\text{Cookie} + 1$$ 并核验通过后，才真正建立连接并分配内存资源；辅以防火墙限流与 `sysctl`/`iptables` 配置。',
     ],
     formula: '$$T_{\\text{wait}} = 3 + 6 + 12 + 24 + 48 + 96 = 189\\text{ s} \\quad ; \\quad \\text{ACK}_{\\text{verify}} = \\text{Cookie} + 1$$',
     examTip:
@@ -226,17 +228,19 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
   {
     id: 'kp15',
     module: 'm3',
-    level: '辨析',
-    title: '流量放大类（Smurf / Fraggle）与炸弹类 DoS 攻击',
+    level: '计算',
+    title: '反射放大类 DoS（Smurf/Fraggle/DNS/NTP/Memcached）与炸弹攻击',
     summary:
-      '反射放大类 DoS 结合 IP 源地址欺骗与网络广播/无连接协议放大效应，将攻击者的少量请求放大为汇聚向受害者的洪流；炸弹攻击则直接向应用层灌入垃圾信息。',
+      '反射放大类 DoS 结合 IP 源地址欺骗与广播/无连接 UDP 协议放大效应，将极小的请求放大数十至数万倍淹没受害者；炸弹攻击则直接向应用层灌入垃圾信息。',
     details: [
-      'Smurf 攻击：伪造受害者 IP 作为源地址，向支持定向广播的路由器广播地址发送 ICMP Echo 请求；局域网内全部主机同时向受害者回发 ICMP Echo 应答，形成显著流量放大与带宽拥塞。防御：禁止路由器转发定向广播、边界过滤 ICMP。',
-      'Fraggle 攻击：原理与 Smurf 高度相似，区别在于将底层协议由 ICMP 替换为 UDP Echo（UDP 端口 7/19 等），同样借广播反射放大流量。防御：防火墙过滤 UDP Echo 应答消息并关闭定向广播。',
-      '炸弹攻击（邮件炸弹、聊天室炸弹）：利用自动化工具短时间向目标邮箱或服务发送海量垃圾或超长消息，导致磁盘/带宽耗尽与服务堵塞。防御：配置自动限流与过滤规则，自动删除同一来源的过量重复消息。',
+      'Smurf 攻击：伪造受害者 IP 作为源地址，向支持定向广播的路由器广播地址发送 ICMP Echo 请求；局域网内全部主机同时向受害者回发 ICMP Echo 应答，形成显著流量放大。防御：Cisco `no ip directed-broadcast`、边界过滤 ICMP。',
+      'Fraggle 攻击：原理与 Smurf 高度相似，改用 **UDP Echo**（端口 7/19）替代 ICMP，同样借广播反射放大流量。防御：防火墙过滤 UDP Echo 应答并关闭定向广播。',
+      '现代 UDP 反射放大倍数计算：定义带宽放大倍数 $$B = \\frac{\\text{响应包总字节数}}{\\text{请求包字节数}}$$。典型协议：DNS `ANY`（约 28–54×）、NTP `monlist`（约 556×）、SSDP（约 30×）、CLDAP（约 56–70×）、Memcached `stats`（极端可达 10,000–51,000×）。',
+      '炸弹攻击（邮件炸弹、聊天室炸弹）：短时间向目标邮箱或服务集中投递海量垃圾/重复消息致负载过高或磁盘写满。防御：限流并自动删除同源过量重复消息。',
     ],
+    formula: '$$B = \\frac{\\text{Size}_{\\text{response}}}{\\text{Size}_{\\text{request}}}$$',
     examTip:
-      '高频辨析：Smurf 用 ICMP Echo，Fraggle 用 UDP Echo，二者都必须配合“伪造受害者源 IP + 定向广播地址”实现反射放大。',
+      '高频辨析：Smurf 用 ICMP Echo，Fraggle 用 UDP Echo，二者都必须配合“伪造受害者源 IP + 定向广播地址”；现代反射放大必须叠加 BCP 38 出站源地址验证（Egress Filtering）。',
   },
   {
     id: 'kp16',
@@ -246,10 +250,10 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     summary:
       'DDoS 通过操控海量分布式傀儡机协作向大型目标倾泻流量，具有极强带宽压制能力，现代 DDoS 普遍依托僵尸网络（Botnet）与反射放大协议演进。',
     details: [
-      'DDoS 目的与特点：分布协作、规模迅猛、主要瞄准商业网站、搜索引擎与政府等大型站点，常见动机包括黑产敲诈勒索（如游戏上线勒索）与地缘政治对抗（如 2022 年以来欧洲局势、2026 年德国铁路与 DeepSeek 遭 NTP/SSDP/CLDAP 反射放大攻击）。',
-      'DDoS 三层体系结构：① 攻击者（Attacker，总控台，向主控端下发命令）；② 主控端（Master，被控中转节点，负责向代理端分发指令，注意其**不直接向受害者发送攻击包**）；③ 代理端（Agent / 傀儡机，运行攻击器程序，实际向受害者发射洪水报文）。',
-      '僵尸网络（Botnet）：由 Bot 恶意程序、Zombie（肉鸡/僵尸机）与 C&C Server（命令与控制服务器，早期多基于 IRC 聊天室协议）组成；IRC Bot 具备发起 DoS、信息窃取、上传/下载、充当代理/SMTP、升级与卸载 Bot 等八大功能；发现手段含 IDS 特征提取、行为监测（快连信道/长在线发呆）与蜜罐捕获。',
-      'DDoS 检测防御与趋势：IDS 检测“同源 IP + 同源端口却扫射不同目的端口”的异常 UDP 序列，以及同源同目的大量 `ICMP Port Unreachable` 报文；因核心消耗带宽，单机难抵御，需结合上游流量清洗、SYN Cookie 与限制放大协议。发展趋势：重放追踪技术升级、攻击过程智能化、手段多样化。',
+      'DDoS 目的与特点：分布协作、规模迅猛、主要瞄准商业网站、搜索引擎与政府等大型站点，常见动机包括黑产敲诈勒索（2021《弈剑行》）与地缘对抗（2019 腾讯截获 194 Gbps CDN TCP 反射 SYN/ACK、2025–2026 DeepSeek 遭 NTP/SSDP/CLDAP 反射攻击）。',
+      'DDoS 三层体系结构：① 攻击者（Attacker，总控台）；② 主控端（Master，中转下发指令，**不直接向受害者发送攻击包**）；③ 代理端（Agent / 傀儡机，实际发射洪水流量）。',
+      '僵尸网络（Botnet）：由 Bot 恶意程序、Zombie（肉鸡）与 C&C Server（早期基于 IRC）组成；具备 DDoS、信息窃取、上传/下载、代理/SMTP、升级与卸载 Bot 等八大功能；发现手段含 IDS 特征提取、行为监测与蜜罐捕获。',
+      'TFN/TFN2K UDP Flood IDS 检测特征：每包载荷含 4 个空字符、来自**相同源 IP + 相同源端口却随机扫射目标不同目的端口**的 UDP 报文序列，以及同源同目的大量 `ICMP Port Unreachable` 报文。趋势：重放追踪升级、攻击智能化、手段多样化。',
     ],
     examTip:
       '常考细节：DDoS 三层结构中，主控端（Master）只下发控制指令、不直接发攻击流量，实际攻击包由代理端（Agent）发出！',
@@ -265,9 +269,9 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
       '缓冲区是保存用户输入或临时数据的内存区域（栈、堆、数据段）；当写入超出容量时覆盖相邻内存，轻则崩溃、重则劫持执行流夺取系统控制权。',
     details: [
       '定义与三大危害：向缓冲区写入超长数据覆盖相邻内存，如果覆盖数据被当作代码或跳转目标即可执行任意代码；三大危害为① 应用程序异常、② 系统不稳定甚至崩溃、③ 程序跳转到恶意代码导致控制权被窃（如 MS17-010 永恒之蓝）。',
-      '32 位进程虚拟内存布局（由低地址到高地址）：代码段（Text）→ 数据段（已初始化数据段 + 未初始化 BSS）→ 堆（Heap，向高地址增长）→ 共享库/系统 DLL → 栈（Stack，向低地址增长）→ PEB/TEB（位于 `0x7FFFFFFF` 以下用户空间）→ 内核空间（`0x80000000` 以上）。',
+      '32 位进程虚拟内存布局（低 → 高）：代码段（Text）→ 已初始化数据段 → 未初始化数据段（BSS）→ 堆（Heap，向高地址增长）→ 共享库/系统 DLL → 栈（Stack，向低地址增长）→ PEB/TEB（位于 `0x7FFFFFFF` 以下用户空间）→ 内核空间（`0x80000000` 以上）。',
       'PEB 与 TEB：PEB（进程环境块，每进程一个，Win 2000 固定在 `0x7FFDF000`）；TEB（线程环境块，每线程一个，从 `0x7FFDE000` 起每 4KB 向下扩展）。',
-      '堆与栈区别及经典考题：栈线程相关、由编译器自动分配释放，速度更快；堆进程相关、由程序员手动 `malloc/free` 或 `new/delete` 维护。对于 `void f() { int *p = new int[5]; }`，指针变量 `p` 在**栈空间**，动态数组在**堆空间**，因此**同时使用了栈和堆**，释放必须用 `delete[] p`！',
+      '堆与栈区别及经典考题：栈线程相关、由编译器自动维护，速度更快；堆进程相关、手动 `malloc/free` 或 `new/delete` 维护。对于 `void f() { int *p = new int[5]; }`，指针变量 `p` 在**栈空间**，动态数组在**堆空间**，**同时使用了栈和堆**，释放必须用 `delete[] p`！',
     ],
     examTip:
       '课件原题必背：`int *p = new int[5];` 同时使用了栈空间（指针 p）和堆空间（数组），释放用 `delete[] p`；堆向高地址长，栈向低地址长！',
@@ -280,10 +284,10 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     summary:
       '理解 32 位 x86 关键寄存器作用、小端序存储规律以及 `ret` 指令等价于 `POP EIP` 的本质，是分析栈溢出劫持执行流的钥匙。',
     details: [
-      '32 位核心寄存器（4 字节）：`ESP`（栈顶指针，执行 `pop` 后 `ESP = 原 ESP + 4`）、`EBP`（当前函数栈帧基址指针）、`EIP`（指令指针寄存器，始终指向下一条待执行指令地址）。',
+      '32 位核心寄存器（4 字节）：`ESP`（栈顶指针，执行 `pop` 后 `ESP = 原 ESP + 4`）、`EBP`（当前函数栈帧基址指针）、`EIP`（指令指针寄存器，始终指向下一条待执行指令地址），以及通用寄存器 `EAX/EBX/ECX/EDX/ESI/EDI`。',
       '小端字节序（Little-Endian）：低位字节存放在内存低地址、高位字节存放在高地址（俗称“倒读”），如 32 位整数 `0x12345678` 在内存中由低到高依次存放 `78 56 34 12`。',
-      '执行流控制指令对比：`jmp`（无条件/条件跳转）、`call`（压入返回地址并跳转）、`ret`（函数返回，等价于 `POP EIP`，从当前栈顶弹出 4 字节装入 `EIP`）。',
-      '为何栈溢出首选 `ret`：正常程序中不存在硬编码的攻击代码地址（无法直接改写指令为 `jmp 0x12345678`），而返回地址存放在可写的栈内存中，故通过溢出错写返回地址、借函数末尾 `ret` 自动将其弹入 `EIP` 是最核心的控制流劫持途径。',
+      '执行流控制指令对比：`jmp`（跳转）、`call`（压入返回地址并跳转）、`ret`（函数返回，等价于 `POP EIP`，从当前栈顶弹出 4 字节装入 `EIP`）。',
+      '为何栈溢出首选 `ret`：正常程序中不存在硬编码的攻击代码地址（无法直接改写只读代码段指令为 `jmp`），而返回地址存放在可写的栈内存中，借函数末尾 `ret` 自动将其弹入 `EIP` 是最核心的控制流劫持途径。',
     ],
     examTip:
       '记住两句铁律：① `ret` 等价于 `POP EIP`；② x86 32 位下每次 `pop` 使 `ESP` 增加 4 字节，小端序为“低位在低地址、高位在高地址”。',
@@ -292,18 +296,18 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     id: 'kp19',
     module: 'm4',
     level: '计算',
-    title: '函数调用栈帧布局、栈溢出覆盖原理与精确偏移计算',
+    title: '函数调用栈帧布局、x86 反汇编剖析与精确偏移计算',
     summary:
       '由于局部变量位于栈帧低地址而保存的 EBP 与返回地址位于高地址，缺乏边界检查的拷贝函数向高地址线性写入时，会按顺序冲毁 EBP 与返回地址。',
     details: [
-      '函数调用与返回过程：调用方从右至左将实参压栈 → `call` 压入返回地址并跳转 → 被调函数入口执行 `PUSH EBP; MOV EBP, ESP` 并开辟局部变量空间 → 返回前释放局部变量、`POP EBP`、`RET` 弹出返回地址至 `EIP`。',
+      '函数调用与返回过程：调用方从右至左压实参 → `call` 压入返回地址并跳转 → 被调函数入口 `PUSH EBP; MOV EBP, ESP` 并 `SUB ESP, N` 开辟局部变量空间 → 返回前 `MOV ESP, EBP; POP EBP`（等价 `leave`）与 `RET` 弹出返回地址至 `EIP`。',
       '栈帧内存排布（由低地址向高地址）：`buf[0] ... buf[n-1]`（局部数组）→ 保存的旧 `EBP`（4 字节）→ **返回地址**（4 字节）→ 函数实参（如 `src`）。',
-      '覆盖方向与偏移公式：虽然栈向低地址增长，但数组元素 `buf[0] → buf[n-1]` 及 `strcpy` 拷贝方向均是**由低地址向高地址**！在 32 位无填充/无 Canary 环境下，若定义 `char buf[N]`（按 4 字节对齐），则 `buf + N` 为保存的旧 EBP，**`buf + N + 4` 恰好为返回地址**。',
+      '覆盖方向与偏移公式：栈向低地址增长，但数组元素与 `strcpy` 拷贝方向均是**由低地址向高地址**！在 32 位无填充/无 Canary 环境下，`buf + N` 为保存的旧 EBP，**`buf + N + 4` 恰好为返回地址**。',
       '课件特例计算：当 `char buf[4]` 时，`buf+0` 为数组本身，`buf+4` 为保存的 `EBP`，**`buf+8`** 即为返回地址精确偏移！',
     ],
     formula: '$$\\text{Offset}_{\\text{RET}} = \\text{sizeof}(\\text{buf}) + 4\\text{ (Saved EBP, 32-bit x86)}$$',
     examTip:
-      '计算题高频：一定先确认缓冲区字节大小 N（如 4、16 或学号后两位对齐长度），再加上 4 字节旧 EBP，即为覆盖返回地址的起始偏移！',
+      '计算题高频：一定先确认缓冲区字节大小 N（如 4、16 或对齐长度），再加上 4 字节旧 EBP，即为覆盖返回地址的起始偏移！',
   },
   {
     id: 'kp20',
@@ -325,13 +329,13 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     id: 'kp21',
     module: 'm4',
     level: '计算',
-    title: '堆溢出、整型溢出（宽度/运算/符号）与常见危险 C 函数',
+    title: '堆溢出、UAF 悬空指针、整型溢出三分类与常见危险 C 函数',
     summary:
-      '除栈溢出外，堆管理结构破坏与整数定长存储回绕同样极具威胁；整型溢出虽常不能直接写内存，却往往诱发极小 `malloc` 分配进而引发严重的堆/栈缓冲区溢出。',
+      '除栈溢出外，堆管理结构破坏、Use-After-Free（释放后重用）与整数定长存储回绕同样极具威胁；整型溢出往往诱发极小 `malloc` 分配进而引发严重的堆/栈溢出。',
     details: [
-      '堆溢出：缓冲区在堆上动态分配（`malloc`/`new`），超长拷贝覆盖相邻堆块头部的**堆管理结构**（如空闲链表指针），在后续 `free()` 或堆合并操作时触发任意地址写从而劫持流程。',
-      '整型溢出三大分类：① **宽度溢出**（大范围整数赋给窄类型被截断，如 `int a = 0x0079786c` 赋给 `short c` 得 `0x786c`、赋给 `char d` 得 `0x6c`，且小端内存 `6c 78 79 00` 按字符串读出 `"lxy"`）；② **运算溢出**（算术结果超最大值回绕取模，如 16 位 `short size = 0x8000` 时 `malloc(size * 2)` 变为 `malloc(0)`）；③ **符号溢出**（有符号数与无符号数混用导致负数绕过长度检查或变极大正数）。',
-      '常见 C 语言危险函数：`strcpy`/`wcscpy`、`strcat`/`wcscat`、`strncpy`（不保证补 `\\0`）、`memcpy`、`printf`/`sprintf`、`gets`（完全无长度参数，极度危险）、`scanf`（`%s` 未限定宽度）。',
+      '堆溢出与 UAF（Use-After-Free）：堆上超长拷贝覆盖相邻堆块的**堆管理结构**（空闲链表指针），在后续 `free()` 或合并时触发任意写；**UAF** 指内存块被 `free()` 后指针未置 `NULL`，若攻击者随后申请同尺寸对象覆盖原内存（堆占位），原悬空指针再次解引用或调用虚函数表时即被劫持执行。',
+      '整型溢出三大分类：① **宽度溢出**（大范围整数赋给窄类型被截断，如 `int a = 0x0079786c` 赋给 `short c` 得 `0x786c`、赋给 `char d` 得 `0x6c`，小端内存 `6c 78 79 00` 按字符串读出 `"lxy"`）；② **运算溢出**（算术结果超最大值回绕取模，如 `short size = 0x8000` 时 `malloc(size * 2)` 变为 `malloc(0)`，`int a = 0x7FFFFFFF; a + 1` 变为 `-2147483648`）；③ **符号溢出**（有符号负数绕过长度检查后传给无符号 $$\\texttt{size\\_t}$$ 参数变极大正数）。',
+      '常见 C 语言危险函数与安全替代：`gets`→`fgets`、`strcpy`/`wcscpy`→`strncpy`/`strlcpy`、`strcat`/`wcscat`→`strncat`、`sprintf`/`printf`→`snprintf`/固定格式串、`scanf("%s")`→限定宽度 `%15s`、`memcpy`→先严格校验无符号边界。',
     ],
     formula: '$$\\text{16-bit: } \\texttt{0x8000} \\times 2 = \\texttt{0x10000} \\equiv \\texttt{0x0000} \\pmod{2^{16}}$$',
     examTip:
@@ -345,8 +349,8 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
     summary:
       '当用户输入被直接作为 `printf` 等格式化函数的 format 参数时，攻击者可借占位符越界读取栈内存，或利用 `%n` 向任意目标地址写入字节数实现控制流劫持。',
     details: [
-      '格式化函数族与占位符：`printf`、`fprintf`、`sprintf`、`snprintf`、`vprintf` 等；常用占位符含 `%s`（字符串）、`%p`（指针）、`%x`（十六进制）以及极度危险的 **`%n`**（将此前已打印的字符总数写入对应指针参数指向的内存地址）。',
-      '两类典型利用：① **越界读栈**——如 `printf("%s, %p, %p\\n", str);` 占位符多于实参，`printf` 按参数位置继续向高地址读取栈中数据造成内存信息泄露；② **任意内存写**——如 `printf("%.20x%n", buffer, &bytesFormatted);` 将已输出的 20 写入 `bytesFormatted`，若精心构造栈上指针即可改写返回地址或 GOT/函数指针。',
+      '格式化函数族与占位符：`printf`、`fprintf`、`sprintf`、`snprintf`、`vprintf` 等；常用占位符含 `%s`（字符串）、`%p`（指针）、`%x`（十六进制）以及极度危险的 **`%n`**（将此前已打印的字符总数写入对应指针参数指向的内存地址；新版 MSVC 需 `_set_printf_count_output(1)` 才允许 `%n`）。',
+      '两类典型利用：① **越界读栈**——如 `printf("%s, %p, %p\\n", str);` 占位符多于实参，`printf` 继续向高地址读取栈数据造成信息泄露（可绕过 Canary/ASLR）；② **任意内存写**——如 `printf("%.20x%n", buffer, &bytesFormatted);` 将已输出的 20 写入 `bytesFormatted`。',
       '其他溢出类型：Data Section（数据段）溢出、PEB/TEB 结构溢出、文件流溢出（伪造堆上 `FILE` 结构体并覆写其虚函数/函数指针）。',
       '全部缓冲区溢出的三大共性：① 大对象向小对象复制数据且缺乏边界检查；② 溢出覆盖关键控制数据（返回地址、堆管理结构、异常处理链或函数指针）；③ 借助程序后续正常执行流程劫持控制权。',
     ],
@@ -362,7 +366,7 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
       '抵御缓冲区溢出需要从开发者、语言、编译器、运行时、操作系统到硬件构建六层纵深防线，并在设计阶段引入 STRIDE 威胁建模。',
     details: [
       '六层溢出防护体系：① **人（代码作者）**——安全编程规范、代码审查与源码级静态纠错工具；② **编译器**——数组边界检查与 **Stack Canary（栈金丝雀）**（函数入口在 `buf` 与返回地址之间放入随机 Canary 值，`ret` 前重算校验，若被覆盖篡改则直接抛异常终止）；③ **编程语言**——从非类型安全的 C/C++ 迁移至具备自动边界检查的 Java/C# 等类型安全语言。',
-      '后三层防护：④ **Runtime（运行时）**——二进制地址重写、Hook 截获并校验危险函数调用；⑤ **操作系统**——强制堆栈与数据段不可执行的内核补丁（如 PaX、Exec Shield、Solar Designer 补丁、kNoX、OpenBSD 安全特性）；⑥ **硬件层**——CPU 页表新增不可执行控制位 **NX 位**（解决早期 x86 4GB 平坦模式“可读即可执行”缺陷，Windows XP SP2 与 Linux 2.6 开始支持）。',
+      '后三层防护：④ **Runtime（运行时）**——二进制地址重写、Hook 截获并校验危险函数调用；⑤ **操作系统**——强制堆栈与数据段不可执行的内核补丁（如 PaX、Exec Shield、Solar Designer 补丁、kNoX、OpenBSD 安全特性）及 ASLR；⑥ **硬件层**——CPU 页表新增不可执行控制位 **NX 位**（解决早期 x86 4GB 平坦模式“可读即可执行”缺陷，Windows XP SP2 与 Linux 2.6 开始支持）。',
       '安全编程原则与 STRIDE 威胁模型：核心原则含最小权限、纵深防御、假设外部输入不可信、安全默认值、做好失效计划。STRIDE 六大威胁：**S**poofing（欺骗标识）、**T**ampering（篡改数据）、**R**epudiation（拒绝履约/抵赖）、**I**nformation Disclosure（信息泄露）、**D**enial of Service（拒绝服务）、**E**levation of Privilege（特权提升）。',
     ],
     examTip:
@@ -370,7 +374,7 @@ export const KNOWLEDGE_POINTS_PART1: KnowledgePoint[] = [
   },
 ];
 
-/** 第 1–4 章（kp01–kp23）知识点深度精讲 */
+/** 第 1–4 章（kp01–kp23）知识点深度精讲（全面补全课件真实代码、命令与攻防演练） */
 export const DETAILED_LECTURES_PART1: Record<string, DetailedLecture> = {
   kp01: {
     sections: [
@@ -382,6 +386,10 @@ export const DETAILED_LECTURES_PART1: Record<string, DetailedLecture> = {
         '2. 信息安全五大属性辨析（CIA + 2）',
         '传统信息安全三大基石是 **CIA**：① **机密性（Confidentiality）**保证信息不被未授权主体窃取或窥视；② **完整性（Integrity）**保证信息在存储与传输中未被未授权篡改、插删或伪造；③ **可用性（Availability）**保证授权用户在需要时能够及时、可靠地访问服务与数据。在网络攻防语境下（见第八章协议栈攻防），还需补充两项扩展属性：④ **真实性（Authentication）**确认通信实体与数据来源的真实身份；⑤ **不可抵赖性 / 可审查性（Non-Repudiation / Accountability）**确保已实施的通信或操作事后可审计追责，行为方无法否认。',
       ],
+      [
+        '3. 课程知识全景三维框架',
+        '课件第一章（p91）给出了整门课程的攻防金字塔结构：\n```text\n[热点领域]   Web 攻防        无线与移动终端攻防        互联网欺诈\n                ↑                   ↑                      ↑\n[主要内容]   系统攻防          网络协议攻防       物理攻击与社会工程学\n                ↑                   ↑                      ↑\n[技术基础] 软件安全漏洞        网络协议安全缺陷      人的心理弱点 / 物理缺陷\n```\n后续第 2–9 章均围绕这三大根源展开：第 2、3、8 章聚焦网络协议安全缺陷，第 4、5、6、9 章聚焦软件与系统安全漏洞，第 1、5、7 章贯穿人的心理弱点与认证博弈。',
+      ],
     ],
     example:
       '【高频辨析场景】在网络协议栈中：网络嗅探（Sniffing）直接破坏**机密性**；TCP SYN Flood 与 Smurf 破坏**可用性**；ARP 欺骗与 IP 源欺骗主要破坏**真实性**；数据包中间人篡改同时破坏**完整性**与**真实性**。',
@@ -389,44 +397,44 @@ export const DETAILED_LECTURES_PART1: Record<string, DetailedLecture> = {
   kp02: {
     sections: [
       [
-        '1. 黑客文化与三大帽子分类',
-        '严格语境下，**黑客（Hacker）**代表富有探索精神、热衷钻研系统底层原理的技术极客；而专门从事非法入侵、盗窃与破坏的攻击者应称为**骇客（Cracker）**。按动机与合规边界可分为三类：**白帽（Whitehat）**遵循授权与法律规范，从事漏洞挖掘、渗透测试与防御加固；**黑帽（Blackhat）**出于经济谋利或政治破坏目的发动恶意攻击；**灰帽（Grayhat）**介于两者之间，可能在未获明确授权时探测漏洞后再披露或通报。',
+        '1. 黑客文化、三帽分类与 ESR 黑客态度',
+        '严格语境下，**黑客（Hacker）**代表富有探索精神、热衷钻研系统底层原理的技术极客（“黑客搞建设”）；而专门从事非法入侵、盗窃与破坏的攻击者应称为**骇客（Cracker）**（“骇客搞破坏”）。按动机与合规边界可分为：**白帽（Whitehat）**遵循授权从事漏洞挖掘与防守；**黑帽（Blackhat）**出于经济或政治目的实施恶意攻击；**灰帽（Grayhat）**游走于合规边界。1961 年 MIT TMRC 实验室获赠 DEC PDP-1 开启黑客文化；1969 年 Ken Thompson 与 Dennis Ritchie 在贝尔实验室创立 Unix 与 C 语言（1983 年图灵奖）；国内 1964–1966 年成电教师参与并在西南率先试制成功 441-B 全晶体管通用数字计算机，铸就“441-B 精神”。\n\nESR 五部曲《如何成为一名黑客》总结了五条黑客应有态度：\n1. 世界充满了待解决的迷人问题（享受钻研乐趣）；\n2. 一个问题不应该被解决两次（乐于开源共享成果）；\n3. 重复就是罪恶（善于自动化枯燥任务）；\n4. 尊重合法合规前提下的自由（合法合规是底线）；\n5. 态度和能力缺一不可。',
       ],
       [
-        '2. 必备技能与标志性安全事件复盘',
-        '开展网络与系统攻防研究需掌握四类编程语言：面向过程语言（**C**，理解指针与内存溢出）、面向对象语言（**C++/Java**）、脚本语言（**Python**，快速编写扫描/发包/利用脚本）及汇编语言（**x86/ARM**，剖析栈帧与逆向分析）。三大里程碑事件：① **1988 年 Morris 蠕虫**——首个引发互联网大规模瘫痪的蠕虫，直接催生了 CERT 与 FIRST 安全应急响应组织；② **2017 年 WannaCry**——利用 NSA 泄露的“永恒之蓝”（MS17-010）Windows SMB v1 内核缓冲区溢出漏洞全球爆发；③ **2022 年西北工业大学遭 NSA/TAO 攻击事件**——国家级 APT 综合使用鱼叉钓鱼与“剃须刀”“孤岛”“酸狐狸”等定制武器长期窃密。',
+        '2. 四大标志性安全事件全过程复盘',
+        '课程建议掌握四类语言：**C**（面向过程）、**C++/Java**（面向对象）、**Python**（脚本）、**x86/ARM 汇编**，并通过四大真实事件串联全书：\n- **1988 Morris 蠕虫**：Robert T. Morris 编写，首个瘫痪互联网的蠕虫，直接催生了 CERT/FIRST 应急响应组织。\n- **2010 “极光”APT 攻击**：① 发送带恶意 URL 的欺骗邮件诱骗点击 → ② 浏览器触发 IE 0day 极光漏洞植入木马 → ③ 加密伪装回连 C&C → ④ 借信任关系实施 Man-in-the-Mailbox 扩散 → ⑤ 窃取知识产权。\n- **2017 WannaCry（永恒之蓝 MS17-010）**：2013.6 NSA 开发并被 Shadow Brokers 窃取 → **2017.3.14** 微软发布 MS17-010 补丁 → **2017.4.14** 武器公开泄露 → **2017.4.16** CNCERT 预警 → **2017.5.12** 爆发波及 150 国 30 万台设备、损失 80 亿美元。\n- **2022 西北工业大学遭 NSA/TAO 攻击**：窃密超 140 GB，动用三款武器——**“剃须刀”**（自动探测 RPC 打 X86/SPARC Solaris，控制日韩跳板）、**“孤岛”**（手动配置打西工大边界 Solaris）、**“酸狐狸”**（部署哥伦比亚，结合“二次约会”MITM 打 IE/FireFox/Safari/Android 浏览器渗透内网）。',
       ],
     ],
     example:
-      '【考试提示】MS17-010（永恒之蓝）漏洞位于 Windows SMB v1 内核函数 `SrvOs2FeaListToNt` 处理 FEA 列表大小计算错误引发缓冲区溢出，将第 1 章历史案例与第 4 章缓冲区溢出紧密串联。',
+      '【“黛蛇”蠕虫五步机理对照】① 攻击 MSDTC/WINS/uPnP/MSSQL 服务漏洞注入 Shellcode → ② 连接控制指令服务器获取 FTP 下载位置与指令 → ③ 下载黛蛇蠕虫本体 → ④ 激活运行 → ⑤ 扫描内网继续扩散。本题同时映射了第 4 章溢出与第 6 章蠕虫自动传播。',
   },
   kp03: {
     sections: [
       [
-        '1. 物理安全威胁的攻击面',
-        '信息系统无论在逻辑层部署多么严密的加密与访问控制，最终都运行在物理硬件与基础设施之上。物理威胁的直接目标涵盖：核心服务器主机、路由器与交换机、网络配线室（IDF/MDF）、园区或城域网络主干光缆段、供电系统（市电/UPS/柴油发电机）以及机房精密冷却空调设备。',
+        '1. 物理安全威胁的定义与攻击面',
+        '信息系统无论在逻辑层部署多么严密的加密与访问控制，最终都运行在物理硬件与基础设施之上。**物理攻击**指通过各种技术手段绕开物理安全防护体系，进入受保护的设施场所或设备资源内，直接获取或破坏受保护信息。攻击目标涵盖：核心服务器主机、路由器与交换机、网络配线室（IDF/MDF）、园区/城域主干光缆段、供电系统（市电/UPS/柴油发电机）以及机房精密冷却空调设备。',
       ],
       [
         '2. 常见物理破坏形式与防护思路',
-        '除直接窃取设备或切断电源/破坏散热外，网络链路层还面临典型“信号接地”类破坏：将通信电缆直接接地短路、向传输线缆耦合强电磁干扰信号、或恶意拔除早期总线型以太网的端接器以引发信号反射，导致整段局域网通信彻底瘫痪。防护必须落实“物理隔离 + 环境监控 + 冗余容灾”三位一体：核心机房与配线间分级门禁与审计录像、双路独立供电与 N+1 散热冗余、强弱电分离与屏蔽布线。',
+        '除直接窃取硬件、翻阅便贴纸口令、强行断电或破坏散热外，网络链路层还面临典型“信号接地”类破坏：将通信电缆直接接地短路、向传输线缆耦合强电磁干扰信号、或恶意拔除早期总线型以太网的端接器以引发信号反射，导致整段局域网通信彻底瘫痪。防护必须落实“物理隔离 + 环境监控 + 冗余容灾”三位一体：核心机房与配线间分级门禁与审计录像、双路独立供电与 N+1 散热冗余、强弱电分离与电磁屏蔽布线、严格落实介质销毁制度。',
       ],
     ],
     example:
-      '【考点联动】某攻击者潜入配线间拔除主干光纤或给交换机断电，这属于第三章 DoS 四种基本模式中的“物理实体破坏型”，直接破坏系统可用性。',
+      '【考点联动】某攻击者潜入配线间拔除主干光纤、移除总线端接器或给交换机断电，这属于第三章 DoS 四种基本模式中的“物理实体破坏型”与四种形式中的“信号接地”，直接破坏系统可用性。',
   },
   kp04: {
     sections: [
       [
-        '1. 社会工程学心理机制与钓鱼邮件三类形态',
-        '社会工程学绕过坚固的技术防线，专攻安全链条中最脆弱的一环——人。攻击者常借助权威背书（冒充校方/IT 管理员/银行）、紧迫感（账号即将停用/补交材料截止）或利益诱惑（福利发放/中秋礼盒）降低目标警觉。课件明确将**钓鱼邮件（Phishing Email）**归纳为三类欺骗方式：① 诱骗收件人直接回复邮件告知账号与口令；② 诱导点击正文链接访问高仿钓鱼登录页窃取凭据；③ 诱骗下载并打开含宏病毒、脚本或漏洞利用代码的恶意附件，从而在终端植入木马获取控制权。',
+        '1. 社会工程学心理机制、九大技巧与钓鱼邮件三类形态',
+        '社会工程学绕过坚固的技术防线，专攻安全链条中最脆弱的一环——人。课件归纳了九类常见社工技巧：不引人关注的职业伪装、专攻缺乏经验的新员工、伪装权威身份、正面强攻施压、构造陷阱后主动施以援手、制造陷阱骗取同情与帮助、奉承改善对方自我感觉、施以小恩小惠（如 U 盘/福利），以及垃圾搜寻（翻找废弃打印件与便签）。\n\n其中最具代表性的**钓鱼邮件（Phishing Email）**包含三类欺骗方式：① 诱骗收件人直接回复邮件告知账号与口令；② 诱导点击正文链接访问高仿钓鱼登录页窃取凭据；③ 诱骗下载并打开含宏病毒、脚本或漏洞利用代码的恶意附件获取主机访问权限。',
       ],
       [
-        '2. 真实案例与综合纵深防范',
-        '2022 年中科大“中秋送月饼”钓鱼演习以及西北工业大学遭遇的定向鱼叉钓鱼邮件事件均表明，高针对性的社工邮件即使面向高学历专业群体仍有极高点击率。有效防御需坚持技术与管理并重：① 定期开展全员安全意识培训与常态化钓鱼演练；② 养成核验发件人真实域名、悬停检查超链接目标地址的习惯，关键系统手动输入官方网址访问；③ 启用多因素认证（MFA）与硬件 U 盾，即使口令泄露也能阻断异地登录；④ 及时修补邮件客户端与办公软件漏洞，禁止随意启用未知文档宏脚本。',
+        '2. 真实案例复盘与六条纵深防范准则',
+        '2022.9.7 中科大“中秋送月饼”钓鱼演习向全校 3 万学生与 6000 教工群发模拟邮件，1 小时内访问量即达 8000 人次（期间甚至有学生识别后提交假信息或对钓鱼站发动 DoS）；2022.6 西工大亦遭境外定向鱼叉钓鱼邮件渗透。防范社工须做到技术与管理并重：\n- **个人层面**：① 不在不可靠网站暴露个人信息与照片；② 不轻信未建立信任关系的陌生人；③ 不随意将电脑/手机交他人使用（维修前必清隐私）；④ 核验发件人真实域名并手动输入官方网址。\n- **组织与技术层面**：⑤ 建立门禁、分级访问控制及规范的碎纸/垃圾回收制度，常态化开展安全培训与红蓝钓鱼演练；⑥ 部署邮件网关反钓鱼过滤，强制核心系统启用**多因素认证（MFA）/ 硬件 U 盾**，禁用未知办公文档宏脚本。',
       ],
     ],
     example:
-      '【情景分析】收到主题为“教务系统密码过期，请 2 小时内点击链接更新”的邮件，发件人为 `admin@uestc-edu.cn.xyz`。攻击者综合运用了“权威冒充 + 制造紧迫感 + 相似域名伪装”手段，属于第二类钓鱼邮件欺骗。',
+      '【钓鱼邮件头鉴伪示例】观察如下伪造邮件头，虽然显示名称伪装为“信息中心”，但 `Return-Path` 与真实发件域名明显不属于官方域：\n```http\nFrom: "UESTC信息中心" <service@uestc-notice.xyz>\nReply-To: collect@evil-drop.net\nSubject: [紧急] 教务系统密码今日过期，请立即重设\nAuthentication-Results: spf=fail; dkim=none\n```\n结合 `spf=fail`、`dkim=none`、紧迫语气与外部相似域名，即可果断判定为第二类钓鱼邮件。',
   },
   kp05: {
     sections: [
@@ -436,63 +444,63 @@ export const DETAILED_LECTURES_PART1: Record<string, DetailedLecture> = {
       ],
       [
         '2. 网络踩点的核心目标与双层对象',
-        '踩点的根本目的是有计划、有步骤地了解目标网络环境和安全态势，生成完整的**目标剖析图**并定位薄弱环节。其搜集对象清晰划分为两个维度：① **组织层面**——主域名及子域名、网络地址块（CIDR）、公网 IP 及对外开放服务、内外网拓扑结构、单位电话号段、员工邮箱命名规则与列表、防火墙/IDS 等安全体系架构；② **个人层面**——核心管理人员的真实身份信息、联系方式、教育与职业履历以及在社交媒体/论坛无意暴露的隐私信息（可直接用于社工与定制口令字典）。',
+        '踩点的根本目的是有计划、有步骤地了解目标网络环境和安全态势，生成完整的**目标剖析图**并定位薄弱环节。其搜集对象划分为两大维度：① **组织层面**——主域名及子域名、网络地址块（CIDR）、公网 IP 及对外开放服务、内外网拓扑结构、单位电话号段、员工邮箱命名规则与列表、防火墙/IDS 等安全体系架构；② **个人层面**——核心管理人员的真实身份信息、联系方式、教育与职业履历以及在社交媒体/论坛无意暴露的隐私信息（可直接用于社工与定制口令字典）。',
       ],
     ],
     example:
-      '【阶段判别】用 `whois` 查询某高校域名注册人和 IP 段属于**踩点**；用 `nmap -sS -O` 探测开放端口与 OS 属于**扫描**；用 `nbtstat -A` 枚举共享目录与用户名属于**查点**。',
+      '【阶段判别演练】\n1. 用 `whois uestc.edu.cn` 查域名注册人和 IP 段 → **踩点（被动公开情报）**；\n2. 用 `nmap -sS -O 192.168.1.0/24` 探存活、端口与 OS → **扫描（主动探测暴露面）**；\n3. 用 `nbtstat -A 192.168.1.10` 或 SMTP `VRFY admin` 枚举共享与账号 → **查点（强针对性交互）**。',
   },
   kp06: {
     sections: [
       [
-        '1. DNS 递归与迭代查询机制',
-        'DNS 将人类可读域名映射为 IP 地址。典型的两段解析中：客户端主机向本地 DNS 递归解析器发出的是**递归查询**（要求本地 DNS 负责到底并直接给出最终 IP 或错误）；本地 DNS 未命中缓存时，依次向根域名服务器、顶级域（TLD）服务器、权威域名服务器发起**迭代查询**（每级服务器仅告知下一跳权威服务器地址，由本地 DNS 继续追问）。利用 `nslookup`、`dig` 可查询 A（IPv4）、AAAA（IPv6）、MX（邮件交换）、NS（权威名称服务器）等记录，若权威服务器配置不当允许任意主机执行区域传送（AXFR），将一次性泄露全站子域名拓扑。',
+        '1. DNS 递归与迭代查询机制及 3R 注册体系',
+        'DNS 将域名映射为 IP 地址。客户端主机向本地 DNS 递归解析器发出的是**递归查询**（要求本地 DNS 负责到底并直接给出最终结果）；本地 DNS 未命中缓存时，依次向根域名服务器、顶级域（TLD）服务器、权威域名服务器发起**迭代查询**（每级服务器仅返回下一跳指引）。互联网域名管理采用标准 **3R 体系**：**Registrant（注册人）→ Registrar（注册商）→ Registry（注册局）**。地区 IP 分配机构包括 ARIN（北美）、APNIC（亚太）、RIPE（欧洲），中国 `.cn` 域名由 CNNIC 管理。',
       ],
       [
-        '2. 3R 域名注册体系与 Whois 情报挖掘',
-        '互联网域名管理采用标准的 **3R 架构**：**Registrant（注册人）**向商业 **Registrar（注册商）**提交注册申请，注册商将信息写入由 **Registry（注册局）**集中维护的顶级域主数据库。攻击者通过 `whois` 工具查询 ARIN（北美）、APNIC（亚太）、CNNIC（中国 `.cn`）等公开数据库，可直接获取组织分配的公网 IP 地址块范围、自治系统号（ASN）、域名有效期、DNS 服务器及管理员邮箱电话。',
+        '2. `whois` / `nslookup` / `dig` 实战命令与区域传送风险',
+        '踩点阶段常用 DNS 与 Whois 查询命令如下：\n```bash\n# 1. Whois 查询域名归属、注册商与权威 DNS 服务器\nwhois example.edu.cn\n\n# 2. dig 查询 A（IPv4）、MX（邮件）、NS（权威名称服务器）、TXT（SPF/验证）记录\ndig example.edu.cn A +short\ndig example.edu.cn MX\ndig example.edu.cn NS\ndig example.edu.cn TXT\n\n# 3. 测试 DNS 区域传送漏洞（AXFR）——若未限制来源 IP 将一次性泄露全部子域名！\ndig @ns1.example.edu.cn example.edu.cn AXFR\n\n# 4. nslookup 交互式指定 DNS 服务器查询\nnslookup -type=ns example.edu.cn 8.8.8.8\n```',
       ],
     ],
     example:
-      '【防护建议】运维团队应严格限制 DNS 区域传送（仅允许合法辅 DNS 的 IP 执行 AXFR），并在 Whois 注册信息中开启隐私保护或采用虚拟管理员联系人信息以防定向社工。',
+      '【防护建议】权威 DNS 应在配置文件（如 BIND `allow-transfer`）中严格限制仅允许合法辅 DNS 的 IP 执行 AXFR 区域传送；同时在 Whois 注册信息中启用隐私保护或虚拟联系人，降低社工攻击风险。',
   },
   kp07: {
     sections: [
       [
-        '1. Traceroute 拓扑探测原理与防火墙绕过',
-        'IP 首部中的 **TTL（Time To Live，生存时间）**每经过一台三层路由器减 1，当 TTL 减至 0 时路由器丢弃该包并向源主机返回 **`ICMP Time Exceeded`**（超时差错报文）。`traceroute`（Linux 默认发 UDP 高端口包）与 `tracert`（Windows 默认发 ICMP Echo 包）正是通过发送 TTL = 1, 2, 3, ... 依次递增的报文，逐跳记录沿途路由器 IP 从而绘制逻辑网络拓扑。当边界防火墙阻断常规 UDP/ICMP 探测时，攻击者可使用 `traceroute -S -p53 <目标IP>` 借常见放行的 DNS 53 端口尝试穿透。防御措施包括在边界路由器限制 ICMP Time Exceeded 响应、部署 Snort 检测扫描特征或使用 RotoRouter 伪造路由响应误导探测。',
+        '1. Traceroute 拓扑探测原理与穿透防火墙命令',
+        'IP 首部中的 **TTL（生存时间）**每经过一台三层路由器减 1，当 TTL 减至 0 时路由器丢弃该包并向源主机返回 **`ICMP Time Exceeded`** 超时差错报文。`traceroute`（Linux 默认 UDP 高端口）与 `tracert`（Windows 默认 ICMP Echo）通过发送 TTL = 1, 2, 3, ... 递增报文描绘逻辑网络拓扑。\n```bash\n# Linux 默认 UDP 路由追踪（-n 禁用 DNS 反解加速）\ntraceroute -n example.edu.cn\n\n# 当边界防火墙拦截默认 UDP/ICMP 时，借常用放行的 TCP/DNS 53 端口穿透\ntraceroute -S -p53 203.0.113.10\n\n# 使用 TCP SYN 模式追踪 443 端口（需 root）\nsudo traceroute -T -p 443 example.edu.cn\n\n# Windows 命令行 ICMP 追踪（-d 不解析主机名）\ntracert -d example.edu.cn\n```',
       ],
       [
-        '2. IP 地理位置映射与 Google Hacking 防范',
-        '**IP2Location** 通过交叉比对 WHOIS 注册地、GeoIP、纯真 IP 数据库及 Google Map/Earth 实现从逻辑 IP 到物理地理位置的映射。**Google Hacking** 则借助 GHDB（Google Hacking Database）与高级搜索语法精准定位泄露资产：`site:` 限定域名、`filetype:` 限定文件后缀（如 `pdf`/`xls`/`bak`）、`inurl:` 与 `allinurl:` 检索 URL 路径关键词（如管理后台或注入参数）。防御上应严控敏感文档公网索引（配置 `robots.txt` 与访问认证）、定期自查数字足迹，并在公开管理联系人中采用 **“HoneyMan”虚构姓名** 以识别和诱捕社工试探。',
+        '2. IP 地理位置映射与 Google Hacking 高级语法实战',
+        '**IP2Location** 交叉比对 WHOIS 注册地、GeoIP、纯真 IP 库与 Google Map/Earth 实现物理定位。**Google Hacking** 利用 GHDB 与高级搜索语法挖掘公网误暴露资产：\n```text\nsite:example.edu.cn filetype:pdf                 # 检索指定高校站下所有 PDF 文档\nsite:example.edu.cn filetype:xls "学号" OR "工资"  # 排查误传公网的敏感表格\ninurl:admin/login.php site:example.edu.cn         # 定位后台登录入口\nallinurl:id= news.php                             # 筛选潜在 SQL 注入参数页面\nintitle:"index of /" "parent directory"           # 发现开启了目录浏览的 Web 目录\n```\n防御上应定期自查数字足迹、关闭目录浏览、严控敏感文件公网可见性，并在公开管理联系人中使用 **“HoneyMan”虚构姓名** 以识别诱捕社工试探。',
       ],
     ],
     example:
-      '【实战指令】检索某高校域名下暴露的 Excel 表格：`site:example.edu.cn filetype:xls`；若要穿透防火墙探测路由路径，Linux 下执行 `traceroute -S -p53 目标IP`。',
+      '【防火墙对抗】若某服务器部署了禁止 UDP 高端口和入站 ICMP Echo 的防火墙，常规 `tracert` 在末尾连续打印 `* * *` 请求超时；切换为 `traceroute -T -p 80` 或 `traceroute -S -p53` 借助业务放行端口即可恢复路径探测。',
   },
   kp08: {
     sections: [
       [
-        '1. 主机扫描的目的与传统 ICMP 局限',
-        '在扫描阶段，攻击者首先需要对踩点获得的整个 IP 地址段（如 `/24` 网段）实施**主机扫描（Ping 扫射 / Ping Sweep）**，快速筛出在线活跃主机以缩小后续端口扫描范围。最基础的方法是 **ICMP Ping**（发 Echo Request，在线主机回 Echo Reply），但现代企业边界防火墙常默认丢弃入站 ICMP 报文，导致单纯 ICMP Ping 漏报大量存活主机。',
+        '1. 主机扫描（Ping 扫射）目的与四大探测方式机理',
+        '面对踩点获取的 CIDR 网段（如 `/24`），须先执行**主机扫描（Ping Sweep）**筛出在线主机。四大探测技术对照：① **ICMP Ping**（Echo Request → Echo Reply，易被防火墙屏蔽）；② **TCP ACK Ping**（无连接发 ACK → 在线回 **RST**，绕过仅拦 SYN 的过滤）；③ **TCP SYN Ping**（发 SYN → 开放回 SYN/ACK 再发 RST、关闭回 RST，收到任一回复即存活）；④ **UDP Ping**（向冷门高端口发 UDP → 在线回 **`ICMP Port Unreachable`**）。',
       ],
       [
-        '2. 四种主流主机探测方式辨析与常用工具',
-        '为绕过 ICMP 过滤，主机扫描发展出四大技术：① **ICMP Ping**：标准 Echo Request/Reply；② **TCP ACK Ping**：直接向目标发送未建立连接的 TCP ACK 报文，根据 TCP 规范，无论端口开闭，存活主机都会直接回复 **RST**，能有效穿透仅过滤 SYN 的无状态包过滤防火墙；③ **TCP SYN Ping**：向目标常见端口（如 80/443）发 SYN，开放回 SYN/ACK（扫描端随即回 RST 避免建连）、关闭回 RST，只要收到回复即证实在线；④ **UDP Ping**：向极少开放的高端口发 UDP 包，存活主机回复 **`ICMP Port Unreachable`**。代表工具有 `nmap -sn`（早期版本 `-sP`）、`fping`、`hping2` 及 `SuperScan`。',
+        '2. 主机发现实战命令（`nmap -sn` / `fping` / `hping2`）',
+        '```bash\n# 1. Nmap 仅主机发现（禁用端口扫描，默认 -sn 替代旧版 -sP）\nnmap -sn 192.168.1.0/24\n\n# 2. 跳过 ICMP Ping，改用 TCP SYN Ping (80,443) + TCP ACK Ping (22) 穿墙\nnmap -sn -PS80,443 -PA22 192.168.1.0/24\n\n# 3. 使用 UDP Ping 向 40125 冷门端口探测存活主机（回 ICMP Port Unreachable 即存活）\nnmap -sn -PU40125 192.168.1.0/24\n\n# 4. fping 并发快速扫射整个 C 类网段（-a 仅输出存活 IP，-g 生成地址段）\nfping -a -g 192.168.1.0/24 2>/dev/null\n```',
       ],
     ],
     example:
-      '【易错辨析】使用 UDP Ping 探测网段时，若某主机返回 `ICMP Port Unreachable` 报文，说明该主机**处于在线状态**（只是被测 UDP 端口关闭），而非主机宕机！',
+      '【易错辨析】使用 UDP Ping 探测网段时，若某主机返回 `ICMP Port Unreachable` 报文，说明该主机**处于在线活跃状态**（仅被测 UDP 端口关闭），而非主机宕机！',
   },
   kp09: {
     sections: [
       [
-        '1. 端口扫描原理与 TCP/UDP 响应机制差异',
-        '端口扫描通过向目标主机不同 TCP/UDP 端口投递探测包并解析响应，识别正在监听的网络服务。最基础的 **TCP Connect 扫描（`nmap -sT`）**走完完整三次握手（SYN → SYN/ACK → ACK），无需特权但会在服务端留下清晰审计日志。**TCP SYN 半开扫描（`nmap -sS`）**收到 SYN/ACK 后立即回 RST 终止握手，大幅降低应用层日志记录概率，但需要 root 权限构造原始包。',
+        '1. Nmap 全套端口扫描机制与 FTP 弹射扫描',
+        '根据探测报文与 RFC 793 响应差异，端口扫描分为七大经典模式：① **`-sT` 全连接**：完整三次握手，免 root 但易留应用层日志；② **`-sS` SYN 半开**：开放收 SYN/ACK 即回 RST，隐蔽且快但需 root；③ **`-sF` FIN / `-sN` NULL（全 0）/ `-sX` XMAS（FIN+URG+PSH）**：遵循 RFC 793，Linux/Unix 开放静默丢弃、关闭回 RST，但**对 Windows/Cisco 不适用**（开闭均回 RST）；④ **`-sA` ACK 扫描**：测防火墙规则（未过滤回 RST）；⑤ **`-sU` UDP 扫描**：关闭回 `ICMP Port Unreachable`（受限速影响较慢）；⑥ **`-b` FTP 弹射扫描**：滥用 FTP `PORT` 命令借第三方 FTP 代理探测隐藏真实源 IP。',
       ],
       [
-        '2. 隐蔽扫描、ACK/UDP 扫描、FTP 弹射与防范',
-        '**FIN（`-sF`）、NULL（`-sN`，标志位全 0）、XMAS（`-sX`，FIN/URG/PSH 同时置 1）**均利用 RFC 793 规范：开放端口收到无 SYN/ACK 的异常标志报文直接丢弃（无响应），关闭端口返回 RST。但**Windows 与 Cisco 协议栈不严格遵循此规范**（开闭端口一律回 RST），因此这三种隐蔽扫描对其无效！**ACK 扫描（`-sA`）**并非查端口开闭，而是判断防火墙是否过滤了该端口（未过滤回 RST）。**UDP 扫描（`-sU`）**关闭回 `ICMP Port Unreachable`，因内核限速通常较慢。此外，**FTP 弹射扫描**滥用支持代理的 FTP `PORT` 命令借第三方服务器代为探测以隐藏真实源 IP。防护上需最小化开放端口，启用防火墙，并部署 **Snort（portscan 插件）、`scanlogd`、`PortSentry`** 实时告警阻断。',
+        '2. Nmap 实战命令、典型输出解读与 Snort 防范',
+        '```bash\n# 全连接 (-sT，无需 root) / SYN 半开 (-sS，默认需 root)\nnmap -sT -p 21,22,80,443,3306 192.168.1.10\nsudo nmap -sS -p 1-1024 -T4 192.168.1.10\n\n# 隐蔽标志位扫描（仅对遵循 RFC 793 的 Linux/Unix 准确）\nsudo nmap -sF -p 22,80 192.168.1.10\nsudo nmap -sN -p 22,80 192.168.1.10\nsudo nmap -sX -p 22,80 192.168.1.10\n\n# 防火墙过滤探测 (-sA) 与 UDP 常见端口扫描 (-sU)\nsudo nmap -sA -p 80,443,8080 192.168.1.10\nsudo nmap -sU -p 53,67,123,161 192.168.1.10\n```\n典型 Nmap 扫描输出分析（关注 `STATE` 列 `open` / `closed` / `filtered` / `open|filtered`）：\n```text\nPORT     STATE         SERVICE\n22/tcp   open          ssh\n80/tcp   open          http\n443/tcp  filtered      https      # 防火墙静默丢弃或回 ICMP 管理员禁止\n161/udp  open|filtered snmp       # UDP 开放或被防火墙丢弃均可能无响应\n```\n防御上关闭多余端口，启用防火墙，并部署 **Snort（portscan 插件）、`scanlogd`、`PortSentry`** 实时检测阻断（如 Snort 配置 `preprocessor sfportscan: proto { all } scan_type { all } sense_level { medium }`）。',
       ],
     ],
     example:
@@ -501,197 +509,197 @@ export const DETAILED_LECTURES_PART1: Record<string, DetailedLecture> = {
   kp10: {
     sections: [
       [
-        '1. 操作系统指纹识别：主动探测 vs 被动辨识',
-        '不同操作系统（Windows/Linux/BSD/Cisco IOS）在实现 TCP/IP 协议栈时对 RFC 未严格限定的边界细节存在差异，形成独特的“协议栈指纹”。① **主动 OS 指纹（`nmap -O`、`queso`、`Xprobe`）**：主动发送多组特制或畸形包（如带未定义 BOGUS 标志的包、向开放端口发 FIN、采样 ISN 初始序列号规律、检查 DF 不分片位、初始滑动窗口大小及 ICMP 报错速率抑制）并与指纹库比对，准确率高但易触发 IDS；② **被动 OS 指纹（`p0f`、`siphon`）**：纯静默监听目标日常流量中的初始 TTL、Window Size、DF、TOS、SYN 包长和 TCP 选项顺序，零发包、最隐蔽。',
+        '1. 主动 vs 被动 OS 指纹识别与服务旗标抓取（Banner Grabbing）',
+        '不同操作系统在 TCP/IP 协议栈实现细节上存在特征指纹：**主动 OS 指纹（`nmap -O`、`queso`、`Xprobe`）**发送特制/畸形包比对 FIN 响应、BOGUS 标志、ISN 采样规律、DF 不分片位、初始窗口大小与 ICMP 限速；**被动 OS 指纹（`p0f`、`siphon`）**静默监听正常流量中的 TTL、Window Size、DF、TOS、SYN 包长和 TCP 选项顺序（零发包、最隐蔽）。服务版本识别同理：主动使用 `nmap -sV`、`telnet`/`nc` 抓取 Banner，被动使用 `PADS`。',
       ],
       [
-        '2. 应用服务指纹识别与自动化漏洞扫描',
-        '精准识别运行在开放端口上的具体软件及版本号同样分主动与被动：**主动服务指纹**以旗标抓取（Banner Grabbing，如 `telnet`/`nc` 连接读取欢迎信息）与多协议交互探测为主（代表工具 `nmap -sV`）；**被动服务指纹**代表工具为 `PADS`，通过监听正常通信载荷特征推断服务版本。拿到系统与服务清单后，攻击者或管理员会对照 **CVE、NVD、微软 MS 公告号、SecurityFocus BID** 漏洞库，利用 **Nessus（C/S 架构 + NASL 专用漏洞脚本）**、OpenVAS、Xscan、绿盟极光、启明星辰天镜等漏洞扫描器批量发现可利用弱点。防守方的关键原则是“先于攻击者定期自查并及时修补”。',
+        '2. 指纹探测命令与漏洞扫描实战',
+        '```bash\n# 1. 主动操作系统指纹 (-O) 与应用服务版本探测 (-sV)\nsudo nmap -O -sV --version-intensity 7 192.168.1.10\n\n# 2. p0f 被动监听网卡判断对端 OS（不向目标发任何包）\nsudo p0f -i eth0\n\n# 3. netcat 手工 Banner Grabbing（HTTP HEAD 探测服务器软件与版本）\nnc -nv 192.168.1.10 80\nHEAD / HTTP/1.0\n\n# 典型响应泄露精确版本信息：Server: Apache/2.4.49 (Unix) -> 关联 CVE-2021-41773\n```\n结合 **CVE、NVD、MSxx-xxx、SecurityFocus BID** 漏洞库，使用 **Nessus（C/S 架构 + NASL 插件脚本）**、OpenVAS、Xscan、绿盟极光或启明星辰天镜开展自动化漏扫，并坚持“先于攻击者自查并打补丁”。',
       ],
     ],
     example:
-      '【参数辨析】在 Nmap 中，`-O` 用于主动操作系统指纹识别，`-sV` 用于主动应用服务版本探测，`-sn` 用于仅主机发现（禁用端口扫描）。',
+      '【参数辨析】在 Nmap 中，`-O` 用于主动操作系统指纹识别，`-sV` 用于主动应用服务版本探测，`-sn` 用于仅主机发现（禁用端口扫描），`-A` 为综合激进扫描（含 OS/版本/脚本/路由追踪）。',
   },
   kp11: {
     sections: [
       [
-        '1. 网络查点手段与 Windows 主机查点加固',
-        '**网络查点（Enumeration）**是信息搜集的最后一步，入侵性与针对性最强，旨在提取系统用户名、共享目录、域控清单和精确服务配置。典型手段包括：旗标抓取（`telnet`/`nc`）、FTP 21 端口匿名登录检查、SMTP `VRFY`/`EXPN` 指令验证邮箱账号，以及 Windows NetBIOS/SMB 查点（`net view /domain`、`nltest /dclist`、`nbtstat -A`、`nbtscan`）。Windows 加固三板斧：① 关闭不必要的 SMB/NetBIOS 服务；② 注册表设置 `AutoShareServer = 0` / `AutoShareWks = 0` 禁用默认隐藏共享；③ 设置 **`restrictanonymous = 2`** 彻底禁止 SMB 匿名空会话。',
+        '1. 网络查点实战命令（FTP/SMTP/Windows SMB/NetBIOS）',
+        '查点是信息搜集中入侵性与针对性最强的阶段，直接枚举账号名、共享资源、域控列表与服务配置：\n```bash\n# 1. Windows NetBIOS / 域信息查点\nnet view /domain                     # 列出当前域与工作组\nnltest /dclist:CORP                  # 获取域控制器清单\nnbtstat -A 192.168.1.10              # 通过 IP 反查 NetBIOS 名称表（<20> 文件共享、<00> 主机名）\nnbtscan 192.168.1.0/24               # 批量扫描网段 NetBIOS 名称与 MAC\n\n# 2. SMTP 邮件服务器用户枚举（VRFY 验证账号 / EXPN 展开邮件列表）\nnc -nv 192.168.1.25 25\nVRFY root\nEXPN admins\n\n# 3. FTP 21 端口匿名登录测试\nftp 192.168.1.20   # 用户名 anonymous，密码任意邮箱\n```',
       ],
       [
-        '2. 网络嗅探底层机制、交换网劫持与 Wireshark 实战',
-        '传统共享式网络（Hub）天然广播全部帧，网卡开启**混杂模式（Promiscuous Mode）**即可通过底层捕获驱动（Unix **BPF/libpcap**，Windows **NPF/WinPcap**）截获全网流量。现代交换式网络（Switch）依据“MAC-端口”表精确单播转发，攻击者需借 **SPAN 交换机镜像口**、**MAC 地址洪泛（填满 CAM 表迫使交换机退化为集线器）**、**MAC 欺骗** 或 **ARP 欺骗** 将流量引向自身。嗅探具有极强隐蔽性（被动静默监听），检测可通过发送“伪造非本机 MAC + 目标真实 IP”的 ICMP 请求，若混杂模式网卡误交由协议栈响应即可暴露。根本防护是划分 VLAN、静态绑定 ARP/MAC，以及全面弃用 Telnet/HTTP/FTP 等明文协议改用 SSH/HTTPS/IPsec。协议分析利器 **Wireshark** 须严格区分**捕获过滤器（BPF 语法，如 `tcp port 80`，抓包阶段过滤）**与**显示过滤器（如 `http.request.method == "POST"`，展示阶段筛选）**，并善用 Follow TCP/UDP Stream 重组完整会话；大规模网络统计则常采用 **NetFlow** 标准。',
+        '2. Windows 查点加固与交换网嗅探引入',
+        'Windows 抵御查点的三项核心注册表与服务加固：\n```text\n1. 关闭不必要服务与 SMB 默认共享（C$ / D$ / ADMIN$）：\n   HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters\n     AutoShareServer = 0   (服务器版)\n     AutoShareWks    = 0   (工作站版)\n\n2. 禁止建立 SMB 匿名空会话（Null Session）：\n   HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\n     restrictanonymous = 2   (2 = 无显式匿名权限则彻底拒绝访问)\n```\n此外，若目标网段仍混用明文协议（Telnet/FTP/HTTP），攻击者在查点外还会在交换网利用 SPAN、MAC 洪泛、MAC/ARP 欺骗开展网络嗅探（完整抓包架构、混杂检测与 Wireshark 过滤器见 **`kp52`**）。',
       ],
     ],
     example:
-      '【Wireshark 辨析】若只需在抓包时保存 192.168.1.10 的 80 端口流量以节省内存，应配置**捕获过滤器** `host 192.168.1.10 and port 80`；若已在抓好的 pcap 文件中筛选 HTTP 报文，则应在顶部栏输入**显示过滤器** `http`。',
+      '【安全加固判断】在 Windows 中把 `restrictanonymous` 从默认值 `0` 修改为 `2` 后，未认证的外部主机无法再通过 `net use \\\\IP\\ipc$ "" /u:""` 建立匿名空会话枚举用户名与共享清单。',
   },
   kp12: {
     sections: [
       [
-        '1. DoS 的本质与四类基本模式',
-        '**拒绝服务攻击（Denial of Service, DoS）**指利用协议漏洞、系统或应用软件缺陷耗尽目标有限资源，迫使目标停止向合法用户提供正常服务。按资源消耗与破坏路径分为**四种基本模式**：① **资源耗尽型**——消耗网络带宽、磁盘空间（如塞满日志/邮件）或 CPU/内存（如 UNIX 经典两行 C 进程炸弹 `main(){ fork(); main(); }` 呈指数级创建子进程拖垮内核）；② **配置修改型**——篡改路由表、Windows 注册表或 UNIX `/etc` 目录关键配置文件；③ **基于系统缺陷型**——反向利用系统安全策略本身（如故意对合法账号反复输入错误口令触发账户锁定机制，使正常用户无法登录）；④ **物理实体破坏型**——直接损毁主机、路由器、配线室、主干链路、电源或空调冷却设备。',
+        '1. DoS 四种基本模式与 `fork()` 炸弹代码剖析',
+        '**拒绝服务攻击（DoS）**利用协议、系统或应用漏洞耗尽有限资源以阻断合法访问。四种基本模式为：① **资源耗尽型**（带宽、磁盘、CPU/内存）；② **配置修改型**（改路由、注册表、`/etc` 配置）；③ **基于系统缺陷型**（如利用账户锁定策略锁死管理员）；④ **物理实体破坏型**（损毁服务器/路由/电源/空调）。\n\n经典的资源耗尽型本地进程炸弹（**仅限原理教学，严禁在生产或宿主机运行！**）：\n```c\n/* UNIX 经典两行 C fork() 进程炸弹：每轮循环进程数翻倍 (2^n) 耗尽 PID 与内存 */\n#include <unistd.h>\nint main(void) {\n    while (1) {\n        fork();\n    }\n    return 0;\n}\n```\n```bash\n# 等价 Bash fork 炸弹与 Linux ulimit 防护\n# 炸弹形式（递归后台派生）： :(){ :|:& };:\n# 防护措施：在 /etc/security/limits.conf 限制单用户最大进程数 nproc\necho "* hard nproc 512" | sudo tee -a /etc/security/limits.conf\n```',
       ],
       [
         '2. DoS 的四种基本表现形式',
-        '从网络与系统层表现观察，DoS 又归纳为**四种基本形式**：① **服务过载**——海量合法或伪造请求压垮服务守护进程，且 TCP 服务触发客户端不断重发进一步加剧拥塞；② **消息流**——向目标持续倾倒数据报（如广播风暴）拖慢正常任务调度；③ **信号接地**——物理手段将网络电缆接地、注入电磁干扰或拔除端接器阻断通信；④ **“粘住”攻击**——利用 TCP 半连接（未完成第三次握手）迫使接收方长期保留连接状态表项直至资源枯竭。',
+        '从现象层归纳，DoS 体现为四种基本形式：① **服务过载**（海量请求压垮守护进程且触发重发加剧拥塞）；② **消息流**（如广播风暴塞满链路与 CPU）；③ **信号接地**（物理将电缆接地、注入干扰或拔端接器）；④ **“粘住”攻击**（利用 TCP 半连接死占队列不放）。',
       ],
     ],
     example:
-      '【典型辨析】攻击者明知网站设置了“连续输错 5 次口令锁定账号 30 分钟”策略，便编写脚本不断对管理员账号提交错误口令使其无法登录。这属于 DoS 四种基本模式中的“基于系统缺陷型”。',
+      '【典型辨析】攻击者明知某系统设置了“连续输错 5 次口令锁定账号 30 分钟”策略，便不断提交错误口令令合法管理员无法登录。这属于 DoS 四种基本模式中的**“基于系统缺陷型”**。',
   },
   kp13: {
     sections: [
       [
-        '1. TCP SYN Flood 攻击机理与指数退避资源占用',
-        '正常 TCP 三次握手要求服务端在收到首个 `SYN` 后即分配 TCB（传输控制块）内存、进入 `SYN-RECEIVED` 半连接状态并回复 `SYN/ACK`，等待客户端发回最终 `ACK`。**SYN Flood** 正是抓住这一“先分配资源、后验证身份”的协议设计弱点：攻击者伪造海量不存在或不可达的源 IP 发送 `SYN` 报文，服务端回复的 `SYN/ACK` 石沉大海，半连接队列迅速被占满，导致合法用户的 `SYN` 请求全部被丢弃。以课件中的 Windows NT 3.5/4.0 为例，服务端默认重发 5 次 `SYN/ACK`，指数退避等待总时长高达 $$3+6+12+24+48+96=189\\text{ 秒}$$，因此攻击者只需极低带宽就能持续瘫痪目标服务。',
+        '1. TCP SYN Flood 攻击机理、189 秒退避计算与 `netwox 76` 演示',
+        '正常 TCP 三次握手在收到首个 `SYN` 后即分配 TCB 内存、置状态为 `SYN-RECEIVED` 并回发 `SYN/ACK`。**SYN Flood** 伪造不存在源 IP 海量发 `SYN`，使服务端等不到最终 `ACK` 而不断指数退避重传。课件原例：早期 Windows NT 3.5/4.0 默认重发 5 次 `SYN-ACK`，等待时长依次为 3、6、12、24、48、96 秒，单条半连接占坑高达 $$3+6+12+24+48+96=189\\text{ 秒}$$！\n```bash\n# 第八章课件实验演示：向目标 80 端口发送海量伪造源 SYN 报文\nnetwox 76 -i "172.*.*.188" -p 80\n# 此时正常主机连接目标将报错：Unable to connect to remote host: Connection timed out\n```',
       ],
       [
-        '2. SYN Cookie 无状态防御原理',
-        '单纯靠限流难以在首包阶段区分合法 SYN 与伪造 SYN，因此最经典的协议栈级防御机制是 **SYN Cookie**。其核心思想是**“无状态三次握手、延迟分配资源”**：① 服务端收到 `SYN` 后**不立即分配半连接缓冲区**，而是根据四元组、MSS、时间戳与本地密钥计算出 32 位哈希值 `Cookie`，将其作为 `SYN/ACK` 报文的初始序列号 `SEQ = Cookie` 发回客户端；② 伪造源不会返回有效确认，服务端零内存损耗；③ 合法客户端会发回包含 $$\\text{ACK} = \\text{Cookie} + 1$$ 的第三次握手报文，服务端提取 `ACK - 1` 重新验算通过后，才真正分配连接资源并转入 `ESTABLISHED` 状态。',
+        '2. SYN Cookie 无状态防御原理与 Linux 内核 / `iptables` 配置',
+        'SYN Cookie 核心思想为**“无状态三次握手、延迟分配资源”**：收 `SYN` 时零内存分配，按四元组、MSS、时间戳与本地密钥哈希算得 Cookie 作为 `SYN/ACK` 的 `SEQ`；仅当收到合法客户端返回的 $$\\text{ACK} = \\text{Cookie} + 1$$ 并验算通过后才分配 TCB 建连！\n```bash\n# 1. Linux 内核开启 SYN Cookie 并调优半连接队列与重传次数\nsudo sysctl -w net.ipv4.tcp_syncookies=1\nsudo sysctl -w net.ipv4.tcp_max_syn_backlog=4096\nsudo sysctl -w net.ipv4.tcp_synack_retries=2\n\n# 2. iptables 配合 limit 模块限制单源新建 SYN 速率\nsudo iptables -A INPUT -p tcp --syn -m hashlimit \\\n  --hashlimit-name syn_limit --hashlimit-mode srcip \\\n  --hashlimit-above 30/sec --hashlimit-burst 60 -j DROP\n```',
       ],
     ],
     example:
-      '【实战演示】在第八章实验演示中，使用 `netwox 76 -i "172.*.*.188" -p 80` 可向目标 80 端口发送海量伪造源 SYN 报文，此时正常主机尝试连接目标将直接提示 `Connection timed out`。',
+      '【核心辨析】SYN Cookie 不是简单丢弃超出阈值的 SYN 包，而是**把连接状态无状态编码进 `SYN/ACK` 的初始序列号中**；伪造源地址收不到 `SYN/ACK` 因而无法构造有效 `ACK = Cookie + 1`，服务端全程零内存消耗。',
   },
   kp14: {
     sections: [
       [
-        '1. 死 Ping（Ping of Death）与泪滴（Teardrop）分片漏洞',
-        'IPv4 报头总长度字段为 16 位，理论最大 IP 数据包为 $$2^{16}-1 = 65535\\text{ 字节}$$（约 64 KB）。**死 Ping** 通过 IP 分片构造出一个重组后长度超过 64 KB 上限的超大 ICMP Echo 包，导致早期操作系统内核在按首部长度申请缓冲区时发生内存分配错误或溢出，直接引发 TCP/IP 协议栈崩溃。**泪滴攻击（Teardrop）**则针对 IP 分片重组逻辑缺陷：攻击者故意构造偏移量相互重叠的伪造 IP 分片（如第一片携带 0–36 字节，第二片携带 24–27 字节，完全落入前片内部），早期系统（如 Windows NT SP4 以前）在计算剩余拷贝长度时出现负数/下溢，破坏整个协议栈迫使机器重启。',
+        '1. 三大协议畸形 DoS 的报文字段构造分析',
+        '早期 TCP/IP 协议栈缺乏边界校验，畸形首部字段即可触发内核崩溃：\n```text\n① 死 Ping (Ping of Death) — IPv4 总长上限 2^16 - 1 = 65535 字节\n   [分片 1: offset=0] ... [末片: offset=65520, len=40]  => 重组总长 65560 > 65535 字节!\n   后果：早期栈缓冲区分配溢出/崩溃（Win98/NT SP3 前）\n\n② 泪滴攻击 (Teardrop) — IP 分片偏移重叠\n   [分片 1: bytes 0 .. 36]    len = 36\n   [分片 2: bytes 24 .. 27]   offset=24 完全落入前片内部 => 重组长度算出负数/下溢!\n   后果：早期 NT/Linux TCP/IP 栈蓝屏死机\n\n③ Land 攻击 — 自环 SYN 报文\n   IP Header:  Src IP = 192.168.1.100,  Dst IP = 192.168.1.100  (源 = 目!)\n   TCP Header: Src Port = 80,           Dst Port = 80,  Flags = SYN\n   后果：目标向自己发 SYN-ACK 并建立空连接自环，早期 UNIX 崩溃/WinNT 卡顿约 5 分钟\n```',
       ],
       [
-        '2. Land 攻击自环消耗与三类畸形包防御汇总',
-        '**Land 攻击**特制一个 TCP SYN 包，将其**源 IP 与目的 IP（及源/目的端口）全部填写为目标服务器自身地址**；早期系统收到该包后向自己发送 SYN-ACK，又触发自己回发 ACK 形成空连接循环保留至超时，令许多 UNIX 主机直接崩溃、Windows NT 陷入极度卡顿（持续约 5 分钟）。针对三类畸形报文，现代防御均已成熟：① 及时升级操作系统与协议栈补丁；② 边界防火墙启用深度包检测，自动丢弃超大畸形 ICMP、对分片先做安全重组再转发，并直接拦截源 IP 等于目的 IP 的非法包。',
+        '2. `iptables` 畸形包与 Land 攻击阻断配置',
+        '除及时升级系统协议栈补丁外，边界网关与防火墙须落实分片安全重组与源目地址异常校验：\n```bash\n# 阻断伪造源 IP == 目的 IP 或非法回环源进入外网接口的异常包（防 Land / Spoofing）\nsudo iptables -A INPUT -i eth0 -s 127.0.0.0/8 -j DROP\nsudo iptables -A INPUT -i eth0 -s <SERVER_PUBLIC_IP> -j DROP\n# 限制异常 ICMP 频率与超大 ICMP 探测包\nsudo iptables -A INPUT -p icmp --icmp-type echo-request -m length --length 1000:65535 -j DROP\nsudo iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 5/sec -j ACCEPT\nsudo iptables -A INPUT -p icmp --icmp-type echo-request -j DROP\n```',
       ],
     ],
     example:
-      '【速记口诀】“死 Ping 超 64K，泪滴分片有重叠，Land 源目同地址自己打自己”。',
+      '【速记口诀】“死 Ping 超 64K，泪滴分片有重叠（0–36 与 24–27），Land 源目同地址自己打自己”。',
   },
   kp15: {
     sections: [
       [
-        '1. Smurf 与 Fraggle 反射放大攻击机理',
-        '反射放大攻击的核心在于“以小博大”：利用 IP 源地址欺骗将受害者伪装为请求发起者，再借第三方网络群体的集体回应淹没受害者。**Smurf 攻击**分三步：① 攻击者寻找允许转发定向广播且响应 ICMP 的路由器网络（充当放大器）；② 将源 IP 伪造为受害者地址，向该路由器广播地址发送 **ICMP Echo Request**；③ 广播域内成百上千台主机同时向受害者回发 ICMP Echo Reply，瞬间将攻击流量放大数十至数百倍。**Fraggle 攻击**结构与 Smurf 完全一致，仅把承载协议由 ICMP 更换为 **UDP Echo**（端口 7/19）。防御的关键在于切断放大链路：在路由器上明确禁用定向广播转发（如 Cisco `no ip directed-broadcast`），并在防火墙过滤外部入站 ICMP 与 UDP Echo 应答。',
+        '1. Smurf、Fraggle 与现代 UDP 反射放大倍数计算',
+        '反射放大攻击借 **IP 源地址欺骗（`src = victim`）** 与广播/无连接 UDP 接口实现“以小博大”。带宽放大倍数公式为 $$B = \\frac{\\text{响应总字节}}{\\text{请求字节}}$$。\n- **Smurf**：伪造受害者源 IP 向定向广播地址发 **ICMP Echo**，局域网全部主机同时回复 ICMP Echo Reply 淹没受害者。\n- **Fraggle**：同样机制，将 ICMP 替换为 **UDP Echo（端口 7/19）**。\n- **现代反射协议典型放大倍数**：DNS `ANY`（约 60B → 3000B，约 **28–54×**）、NTP `monlist`（约 234B → 上百包累计，约 **556×**）、SSDP（约 **30×**）、CLDAP（约 **56–70×**）、Memcached UDP 11211（极端请求 15B → 响应超 750KB，**>10,000×**）。',
       ],
       [
-        '2. 应用层炸弹攻击与防护',
-        '**炸弹攻击**（如邮件炸弹、聊天室炸弹）不依赖底层协议畸形，而是通过自动化工具在短时间内向目标服务集中投递海量垃圾信息或超出接收阈值的巨量数据，使目标服务器 CPU 负载飙升、磁盘写满或队列阻塞从而拒绝合法服务。防御措施包括在邮件服务器与应用网关上设置单源频率限制（Rate Limiting）、黑名单过滤，并配置规则自动丢弃来自同一主机的过量重复消息。',
+        '2. 放大链路切断配置与炸弹攻击防御',
+        '```text\n# 1. Cisco 路由器禁用定向广播转发（根治 Smurf / Fraggle 广播放大）\nRouter(config)# interface GigabitEthernet0/1\nRouter(config-if)# no ip directed-broadcast\n\n# 2. Linux 防火墙屏蔽外部入站 UDP Echo / 限制 NTP monlist / 启用 BCP 38 出站过滤\n# /etc/ntp.conf 中禁用 monlist 查询：\nrestrict default kod nomodify notrap nopeer noquery\ndisable monitor\n\n# 3. Memcached 绑定本地回环并禁用 UDP 监听端口 11211：\nmemcached -l 127.0.0.1 -U 0\n```\n对于应用层**炸弹攻击**（邮件炸弹、聊天室炸弹），则应在网关配置单源速率限制（Rate Limiting）并自动丢弃同源过量重复垃圾消息。',
       ],
     ],
     example:
-      '【对比题】Smurf 与 Fraggle 攻击都需要伪造受害者的源 IP，且都需要借助广播网络形成流量放大，二者的核心差异在于 Smurf 利用 ICMP Echo，而 Fraggle 利用 UDP Echo。',
+      '【计算例题】攻击者利用 100 台可响应的 DNS 放大器，每台发送 64 字节 `ANY` 查询并收到 3200 字节响应。单台放大倍数 $$B = 3200 / 64 = 50$$ 倍；若攻击者自身仅发 10 Mbps 请求流量，汇聚至受害者处峰值带宽可达 **500 Mbps**！',
   },
   kp16: {
     sections: [
       [
-        '1. DDoS 三层体系结构与职责划分',
-        '相较于单机发动的传统 DoS，**分布式拒绝服务（DDoS）**动员分布在全球的大批受控主机协同冲锋，破坏力极强。其标准体系结构严格分为三层（面向第 4 部分受害者）：① **攻击者（Attacker）**——隐匿在幕后的总控端，仅负责向主控端下发攻击指令；② **主控端（Master）**——被攻陷并植入控制程序的中间主机，负责管理大批代理主机并转发攻击指令，**本身不直接向受害者发送攻击包**；③ **代理端（Agent / 傀儡机）**——真正运行攻击程序、向受害者倾泻洪水流量的执行层。这种分层隔离大幅提高了溯源难度。',
+        '1. DDoS 三层体系结构与 IRC Botnet 僵尸网络',
+        '**DDoS** 通过分布式傀儡机协作耗尽目标带宽或连接资源，常用于敲诈勒索（2021《弈剑行》）或地缘对抗（2019 腾讯 194 Gbps CDN TCP 反射 SYN/ACK、2026 DeepSeek 遭 NTP/SSDP/CLDAP 反射）。其三层架构严格分工：① **攻击者（Attacker）**——总控发命令；② **主控端（Master）**——中转分发控制指令，**不直接向受害者发射攻击包**；③ **代理端（Agent / Zombie 傀儡机）**——实际倾泻洪水流量的执行层。\n\n经典 **Botnet** 由 Bot 程序、Zombie 肉鸡与 C&C Server（早期基于 IRC 频道）组成，课件列出 IRC Bot 八大功能：发起 DDoS、窃取敏感信息、上传/下载文件、充当代理/SMTP 垃圾邮件源、在线升级/卸载 Bot 等；三大发现法为 **IDS 特征提取、行为监测（快连信道/长在线发呆）、蜜罐捕获**。',
       ],
       [
-        '2. 僵尸网络（Botnet）、检测策略与演进趋势',
-        '现代 DDoS 的主力基础设施是**僵尸网络（Botnet）**，由自动执行恶意程序的 **Bot**、被感染的肉鸡 **Zombie** 以及命令控制中心 **C&C Server** 构成（经典模型基于 IRC 协议隐藏频道通信，支持发起 DoS、窃密、下载上传、充当代理/SMTP、升级与卸载 Bot）。发现僵尸网络依赖三大技术：① **IDS 特征检测**（提取 Bot 指纹）；② **行为监测**（识别快速接入 C&C 信道、长期静默待命等异常行为）；③ **蜜罐捕获**（诱捕样本并反向追踪 C&C 信道）。在 DDoS 检测上，IDS 可重点分析“相同源 IP、相同源端口却随机打向目标不同目的端口”的 UDP 序列，以及同源同目的密集爆发的 `ICMP Port Unreachable` 报文。由于 DDoS 旨在耗尽接入带宽，单机极难扛住，必须依托运营商/云端高防清洗中心、SYN Cookie 及禁用反射放大协议协同防护。未来趋势呈现**重放追踪升级、攻击智能化、手段多样化**（如结合 NTP/SSDP/CLDAP/CDN 反射放大）。',
+        '2. TFN/TFN2K UDP Flood 检测特征与防御趋势',
+        '课件第三章（p36–37）给出了针对 UDP 泛洪型 DDoS 的精确 IDS 检测规则思路：\n```text\n[TFN / TFN2K UDP Flood 典型报文特征]\n  - 每条 UDP 报文载荷常包含 4 个空字符 (0x00 0x00 0x00 0x00)\n  - 均源自【相同的源 IP + 相同的源端口】，却随机扫射目标主机的【不同目的端口】\n  - 目标主机端口未开放，触发海量【同源同目的】的 ICMP Port Unreachable 差错回包\n\n[检测方法]\n  连续采样约 10 个 UDP 报文 -> 若 (src_ip, dst_ip, src_port) 相同但 dst_port 随机分散 -> 告警阻断！\n```\n因 DDoS 核心耗尽带宽，终端难以独扛，需结合运营商/云端高防流量清洗、SYN Cookie 及关闭放大协议协同应对。未来趋势：**重放追踪技术升级、攻击过程智能化、攻击手段多样化**。',
       ],
     ],
     example:
-      '【真实案例】2016 年 Mirai 僵尸网络操控 50 万台弱口令摄像头致利比里亚全国断网；2019 年腾讯安平截获基于 CDN 的 TCP 反射型 SYN/ACK 泛洪峰值达 194 Gbps；2025–2026 年 DeepSeek 服务器亦遭遇 NTP/SSDP/CLDAP 混合反射放大攻击。',
+      '【职责陷阱题】判断：“在 DDoS 三层攻击结构中，主控端（Master）会与代理端（Agent）一起直接向受害者服务器发送海量攻击报文。”答：**错误**！主控端只负责接收攻击者指令并中转下发给代理端，不直接发攻击包，避免自身 IP 过早暴露。',
   },
   kp17: {
     sections: [
       [
-        '1. 缓冲区溢出定义与 32 位进程虚拟内存映像',
-        '程序在内存中为存放用户输入或临时数据开辟的连续空间称为**缓冲区**，可分布在**栈**（局部变量/数组）、**堆**（`malloc`/`new` 动态申请）或**数据段**（全局变量/`static` 变量）。当写入数据超出缓冲区容量时，多余字节会覆写相邻内存，引发程序异常、系统崩溃甚至跳转至攻击者恶意代码导致**控制权被窃**。在经典 32 位 Windows 虚拟地址空间中，由低地址到高地址依次为：**代码段（Text）→ 已初始化数据段 → 未初始化数据段（BSS）→ 堆（向高地址增长）→ 系统 DLL → 栈（向低地址增长）→ PEB/TEB（`0x7FFFFFFF` 以下）→ 内核空间（`0x80000000` 及以上）**。其中 PEB（进程环境块，每进程一个，Win 2000 位于 `0x7FFDF000`）与 TEB（线程环境块，每线程 4KB，从 `0x7FFDE000` 向下扩展）均在用户态可直接访问。',
+        '1. 32 位虚拟内存映像分区对照代码与 PEB/TEB',
+        '程序内存由低地址到高地址分为代码段（Text）、已初始化数据段、未初始化数据段（BSS）、堆（Heap，向高地址生长）、共享 DLL、栈（Stack，向低地址生长）、PEB/TEB（`0x7FFFFFFF` 以下）与内核空间（`0x80000000` 以上）。其中 **PEB（进程环境块，Win 2000 固定 `0x7FFDF000`）**每进程一份，**TEB（线程环境块，每块 4KB 从 `0x7FFDE000` 向下扩展）**每线程一份。\n```cpp\nint g_init = 10;              // 全局已初始化数据段 (.data)\nchar *g_uninit;               // 全局未初始化数据段 (.bss)\nvoid f() {\n    char s[] = "abc";         // 数组本体在【栈空间】\n    const char *p3 = "12345"; // "12345" 在【只读常量区】，指针 p3 本身在【栈空间】\n    int *p = new int[5];      // 指针 p 在【栈空间】，5 个 int 的数组在【堆空间】!\n    delete[] p;               // 释放数组必须用 delete[]，不能用 delete p\n}\n```',
       ],
       [
-        '2. 堆与栈的核心差异及 C++ 分配考题',
-        '**栈（Stack）**与线程绑定，用于函数传参、保存返回地址和局部自动变量，由编译器自动分配与回收，构造速度更快；**堆（Heap）**与进程绑定，用于动态数据存储，由程序员显式申请与释放（若遗漏释放将引发内存泄漏，直至进程结束才由 OS 回收）。课件重点例题：`void f() { int *p = new int[5]; }`——局部指针变量 `p` 自身存放在**栈空间**，而 `new int[5]` 申请的 5 个整型元素存放在**堆空间**，因此该语句**同时使用了栈空间和堆空间**；释放对象数组必须使用 **`delete[] p`**（确保逐个调用析构函数并正确回收整块数组内存），而非 `delete p`。',
+        '2. 堆与栈的核心区别及三大危害',
+        '**栈（Stack）**绑定线程、编译器自动压弹出栈、速度快；**堆（Heap）**绑定进程、程序员手动 `malloc/free` 或 `new/delete[]` 管理（忘释放即内存泄漏）。一旦写入数据超过缓冲区边界，轻则程序异常崩溃，重则覆盖关键控制数据引发控制权被窃（如 2017 年 WannaCry 利用 MS17-010 SMB v1 内核缓冲区溢出）。',
       ],
     ],
     example:
-      '【内存分区对照】`int a = 0;`（全局初始化区）、`char *p1;`（全局未初始化 BSS）、`char s[] = "abc";`（栈区）、`char *p3 = "123456";`（`"123456"` 在常量区，`p3` 指针本身在栈区）、`malloc(10)`（堆区）。',
+      '【课件原题】`void f() { int *p = new int[5]; }` 使用了什么内存空间？怎么释放？答：**同时使用了栈空间（指针变量 `p`）和堆空间（`new int[5]` 数组）**，释放时必须调用 **`delete[] p;`**。',
   },
   kp18: {
     sections: [
       [
-        '1. 32 位 x86 寄存器体系与小端字节序',
-        'x86 架构将通用寄存器由 16 位（`ax/sp/bp`）扩展至 32 位 4 字节（`eax/ebx/ecx/edx/esp/ebp/esi/edi`）。栈操作默认粒度为 4 字节：执行 `push` 时 `ESP = 原 ESP - 4` 再写入数据；执行 `pop` 时先读出栈顶 4 字节再令 **`ESP = 原 ESP + 4`**。三个关键控制寄存器是：`ESP`（栈顶指针）、`EBP`（栈帧基址指针）与 `EIP`（下一条待执行指令的地址）。x86 采用**小端字节序（Little-Endian）**，即高位字节存高地址、低位字节存低地址（俗称“倒读”），构造溢出覆盖地址时必须将 4 字节目标地址按字节倒序排布。',
+        '1. 32 位 x86 核心寄存器、堆栈操作与小端序',
+        'x86 32 位寄存器宽度均为 4 字节：`EAX/EBX/ECX/EDX` 为通用寄存器，`ESI/EDI` 为源/目的变址，`ESP` 为栈顶指针，`EBP` 为栈帧基址指针，`EIP` 为指令指针（指向下一条待执行指令）。\n```asm\n; 32 位 x86 栈操作粒度 = 4 字节（栈向低地址增长）\npush eax          ; 等价于：ESP = ESP - 4;  [ESP] = EAX\npop  ebx          ; 等价于：EBX = [ESP];    ESP = ESP + 4\ncall func1        ; 等价于：push 下一条指令地址(RET); jmp func1\nret               ; 等价于：POP EIP  (从栈顶弹出 4 字节装入 EIP！)\n```\nx86 采用**小端序（Little-Endian，“倒读”）**：低位字节存放在低地址。例如 `0x0040106D` 在内存中由低地址到高地址依次存放为 `6D 10 40 00`。',
       ],
       [
-        '2. 为何只能借 `ret` 劫持正常程序执行流',
-        '汇编中改变 `EIP` 的指令主要有 `jmp`（跳转）、`call`（压栈返回地址并调用）和 `ret`（函数返回）。攻击者希望让 `EIP` 指向其注入的数据地址（假设为 `0x12345678`），但正常编译好的代码段是只读的，根本不可能存在硬编码的 `jmp 0x12345678` 或 `call 0x12345678`。唯有 **`ret` 指令等价于 `POP EIP`**——它无条件从可写的栈内存中弹出返回地址并装入 `EIP`！因此，只要溢出覆盖栈上保存的返回地址，函数执行 `ret` 的瞬间即可精准劫持控制流。',
+        '2. 为什么栈溢出最常用 `ret` 控制执行流？',
+        '改变 `EIP` 的三类指令是 `jmp`、`call`、`ret`。攻击者想把 `EIP` 导流至自己的攻击代码地址（假设为 `0x12345678`），但正常代码段（`.text`）只读且不可能事先存在硬编码的 `jmp 0x12345678`；而**函数返回地址存放在可写的栈内存中**，只要利用溢出覆写它，函数执行末尾 `ret`（等价于 `POP EIP`）就会无条件把恶意地址弹入 `EIP`！',
       ],
     ],
     example:
-      '【小端序换算】若攻击目标函数 `exploit` 的入口地址为 `0x0040106D`，则在 32 位 x86 栈内存中从低地址到高地址依次存放的 4 个字节为 `6D 10 40 00`。',
+      '【小端序排布练习】若要让 `func1` 返回时跳转至 `exploit = 0x004011A0`，写入 `gbuf + 8` 起的 4 个字节在内存（低→高）中必须为 **`A0 11 40 00`**。',
   },
   kp19: {
     sections: [
       [
-        '1. 函数调用时的栈帧建立与销毁细节',
-        '以 `main` 调用 `func1(char *src)` 为例：调用前将参数 `src` 压栈；执行 `CALL func1` 时 CPU 自动把下条指令地址（即**返回地址**）压栈并跳入 `func1`；进入 `func1` 后执行函数序言 `PUSH EBP; MOV EBP, ESP` 保存调用方基址，随后向下（低地址）移动 `ESP` 为局部数组 `char buf[N]` 分配空间。由此形成严格的栈帧高/低地址布局（低 → 高）：`buf[0] ... buf[N-1]` → **保存的旧 EBP（4 字节）** → **返回地址（4 字节）** → **函数实参 `src`**。',
+        '1. `func1` 完整 x86 汇编反汇编与栈帧演变',
+        '以课件经典 `void func1(char *src) { char buf[4]; strcpy(buf, src); }` 为例，逐行剖析栈帧建立与销毁：\n```asm\n; --- 调用方 main 准备参数并调用 ---\npush eax                  ; 将参数 src 压栈（高地址）\ncall func1                ; 自动将返回地址 RET 压栈，跳入 func1\n\n; --- 被调函数 func1 序言 (Prologue) ---\npush ebp                  ; 保存调用方旧 EBP (4 字节)\nmov  ebp, esp             ; 建立本函数栈帧基址 EBP\nsub  esp, 4               ; 向低地址开辟局部变量 char buf[4]\n\n; --- 函数体：无边界拷贝 ---\nlea  eax, [ebp+8]         ; 取出参数 src 地址\npush eax                  ; 压入 strcpy 第 2 参数\nlea  ecx, [ebp-4]         ; 取出 buf[0] 首地址\npush ecx                  ; 压入 strcpy 第 1 参数\ncall strcpy               ; 从 [ebp-4] 向高地址逐字节复制，直冲旧 EBP 与 RET!\nadd  esp, 8               ; 清理 cdecl 调用参数\n\n; --- 函数尾声 (Epilogue) ---\nmov  esp, ebp             ; 释放局部变量（以上两句等价 leave）\npop  ebp                  ; 弹出被覆写的旧 EBP\nret                       ; POP EIP! 弹出被覆写的返回地址 -> 劫持控制流！\n```',
       ],
       [
-        '2. 覆盖方向矛盾与精确偏移推导',
-        '栈溢出最精妙的物理根源在于“**栈向低地址生长，但数组与字符串拷贝向高地址推进**”。`strcpy(buf, src)` 从 `buf[0]` 开始逐字节向高地址递增复制直至遇到 `\\0`，没有任何长度校验。当 `src` 长度超出 `N` 字节时，多余字节顺着高地址方向先踩扁 `buf` 与 `EBP` 之间的对齐填充（若无填充则紧贴 `buf+N`），紧接着覆写 4 字节旧 `EBP`，再往后 4 字节直接改写**返回地址**！以课件 `char buf[4]` 为例：`buf+0..3` 为数组自身，`buf+4..7` 为旧 `EBP`，**`buf+8..11` 即为返回地址**。函数末尾执行 `POP EBP; RET` 时，被篡改的地址即刻弹入 `EIP`。',
+        '2. 覆盖方向矛盾与通用偏移公式',
+        '虽然栈空间整体向低地址生长，但局部数组 `buf[0] → buf[N-1]` 和 `strcpy` 复制方向却是**由低地址向高地址**！在 32 位 x86、无 Canary 与无额外对齐填充下：\n- `buf + 0` ～ `buf + N - 1`：局部数组本身（`N` 字节）\n- `buf + N` ～ `buf + N + 3`：保存的旧 `EBP`（4 字节）\n- **`buf + N + 4` ～ `buf + N + 7`：返回地址 `RET`（4 字节）**',
       ],
     ],
     example:
-      '【偏移计算实战】若作业要求将 `func1` 中的缓冲区改为 `char buf[20]`（32 位无 Canary、无额外对齐填充），则 `buf+0` 到 `buf+19` 为数组，`buf+20` 到 `buf+23` 为保存的旧 EBP，覆盖返回地址的起始偏移应为 `20 + 4 = 24`（即写入 `gbuf + 24` 处）。',
+      '【偏移演算】① 课件 `char buf[4]`：旧 EBP 在 `buf+4`，`RET` 在 **`buf+8`**；② 若题目改为 `char buf[16]`：旧 EBP 在 `buf+16`，`RET` 在 **`buf+20`**；③ 若编译器按 16 字节对齐并在 `buf[10]` 后补了 6 字节填充，则需先通过反汇编看 `[ebp - X]`，精确偏移恒等于 **`X + 4`**！',
   },
   kp20: {
     sections: [
       [
-        '1. 课件栈溢出完整代码与编译防护开关',
-        '在教学实例中，`exploit()` 模拟溢出后执行的恶意代码，`func1(char *src)` 定义 `char buf[4]; strcpy(buf, src);`。主函数定义 `char gbuf[13] = "111111111111";`（前 8 字节填满 `buf[4]` 与旧 `EBP`），随后通过指针强转 `*((void **)(gbuf + 8)) = exploit;` 把 `exploit` 地址写入偏移 8–11 字节（第 12 字节保持 `\\0` 终止符）。调用 `func1(gbuf)` 时，返回地址被精准替换为 `exploit`，因此“正常情况不会执行到这里”永远不会被打印。在 Visual Studio 下实验时，必须在项目属性中关闭 **SDL 检查** 与 **SecurityCookie（/GS 安全检查）**，否则编译器插入的金丝雀校验会拦截跳转。',
+        '1. 课件完整栈溢出 C 代码逐行剖析',
+        '下面还原课件第四章（1）经典栈溢出演示源码（Visual Studio 需关闭 **SDL 检查** 与 **SecurityCookie `/GS`**，否则会被栈金丝雀拦截）：\n```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nvoid exploit(void) {\n    printf("这里模拟攻击代码，控制流已被劫持!\\n");\n    system("pause");\n    exit(0);\n}\n\nvoid func1(char *src) {\n    char buf[4];\n    strcpy(buf, src);          /* 无边界检查，向高地址冲毁 EBP 与返回地址 */\n}\n\nint main(void) {\n    char gbuf[13] = "111111111111"; /* 前 8 字节填满 buf[4] + 旧 EBP */\n    *((void **)(gbuf + 8)) = exploit; /* 偏移 8 恰好写入返回地址（需避开 0x00 提前截断） */\n    func1(gbuf);\n    printf("正常情况不会执行到这里\\n");\n    return 0;\n}\n```\n注：若 `exploit` 地址最高字节为 `0x00`（如 `0x0040106D`），因小端序最后写入 `0x00` 恰作字符串终止符而不会被提前截断；若中间字节含 `0x00` 则 `strcpy` 会中途停止拷贝。',
       ],
       [
-        '2. Shellcode 作用与不能通用的四大根源',
-        '真实攻击中目标程序里并不存在现成的 `exploit()` 函数，攻击者需将一段原生恶意机器码（**Shellcode**）随输入一同写入缓冲区（常见如 `NOP` 雪橇 `0x90` 滑行区 + 载荷，类似 SQL Slammer 借 `jmp esp` 跳入），并将返回地址覆盖指向 Shellcode。Shellcode 常见功能包括提权建管理员用户、开远程 Shell、下载木马及抗 NIDS/穿防火墙。但 Shellcode **无法跨环境通用**，原因有四：① 硬件 CPU 指令集架构不同（x86/ARM/PowerPC/Alpha）；② 操作系统平台不同（Windows API vs Linux 系统调用）；③ 内核与补丁版本差异导致系统函数或 `jmp esp` 跳板地址漂移；④ 不同漏洞输入接口存在特殊字符限制（如 `strcpy` 禁止载荷中出现 `0x00` 坏字符）。',
+        '2. Shellcode 功能、SQL Slammer 跳板与四大不通用原因',
+        '真实目标中不存在现成的 `exploit()` 函数，需注入原生机器码 **Shellcode**（添加管理员、开远程 Shell、下载木马、抗 NIDS）。如 2003 年 **SQL Slammer** 蠕虫将返回地址覆写为 `sqlsort.dll` 内 `jmp esp` 指令地址 `0x42B0C9DC`，`ret` 后 CPU 恰好跳回栈顶执行 `EB 0E`（`JMP +0x0E`）落入 `0x90` NOP 滑行区启动蠕虫本体。\n\nShellcode **无法跨环境通用**的四大原因：① **硬件指令集平台不同**（x86/ARM/PowerPC/Alpha）；② **操作系统不同**（Windows API vs Linux `int 0x80` 系统调用）；③ **内核与补丁版本不同**（系统 DLL 函数与 `jmp esp` 基址变化）；④ **漏洞输入字符限制不同**（如 `strcpy` 禁含 `0x00` 空字节、`gets` 禁含换行 `0x0A`）。',
       ],
     ],
     example:
-      '【案例印证】2003 年 SQL Slammer 蠕虫利用 SQL Server 栈溢出，将返回地址覆盖为 `sqlsort.dll` 中 `jmp esp` 的地址 `0x42B0C9DC`，`ret` 后 CPU 恰好跳入栈上的短跳转与 `0x90` 空指令滑行区进而执行蠕虫本体。',
+      '【思考题】如果把 `strcpy(buf, src)` 替换为 `strncpy(buf, src, sizeof(buf) - 1); buf[sizeof(buf) - 1] = \'\\0\';`，能否阻断上述 `exploit` 覆盖？答：**可以**，因为最多拷贝 3 字节加终止符 `\\0`，完全无法触及 `buf+4` 旧 EBP 与 `buf+8` 返回地址。',
   },
   kp21: {
     sections: [
       [
-        '1. 堆溢出与整型溢出三分类剖析',
-        '**堆溢出**发生在 `malloc`/`new` 动态分配的堆缓冲区中，超长写入虽不能直接触及栈返回地址，却会覆写相邻堆块的**堆管理结构**（块大小、空闲链表前后指针等），诱使堆管理器在后续 `free()` 时向任意指定地址写入篡改数据。**整型溢出**源于计算机采用定长二进制补码存储整数，超界时编译器通常静默取模回绕，按成因分三类：① **宽度溢出（Widthness Overflow）**——宽整数赋给窄变量发生高位截断；② **运算溢出（Arithmetic Overflow）**——加减乘等运算结果超出表示上限导致回绕变小或变号；③ **符号溢出（Signedness Bug）**——有符号数与无符号数混用，如负数绕过 `< MAX` 校验后传给 `memcpy` 无符号长度参数变成极大正数。',
+        '1. 三类整型溢出与堆溢出/UAF 完整 C 代码剖析',
+        '课件第四章（2）中的典型整型溢出与现代堆利用 UAF 源码对照：\n```c\n/* ① 宽度溢出：高位被截断，小端内存 6c 78 79 00 按字符串读出 "lxy" */\nint a = 0x0079786c;\nshort c = a;              /* c = 0x786c */\nchar  d = a;              /* d = 0x6c (\'l\') */\n\n/* ② 运算溢出：16 位乘法回绕归零，诱发 malloc(0) 后续严重堆溢出 */\nvoid vuln_alloc(short size) {\n    int *p = (int *)malloc(size * 2);  /* 传入 size = 0x8000 => size * 2 = 0x0000! */\n    /* 若后续仍按原 size 拷贝数据，将冲毁相邻堆块管理结构 */\n}\n\n/* ③ 符号溢出：负数绕过 <= MAX 检查，传给 memcpy(size_t) 变极大无符号数 */\nvoid vuln_copy(char *dst, char *src, int len) {\n    if (len <= 64) {                   /* 攻击者传入 len = -1，顺利绕过! */\n        memcpy(dst, src, len);         /* (size_t)-1 = 0xFFFFFFFF 超级越界拷贝! */\n    }\n}\n\n/* ④ 堆 UAF (Use-After-Free) 示例 */\ntypedef struct { void (*fn)(void); } Obj;\nObj *o = (Obj *)malloc(sizeof(Obj));\nfree(o);                               /* 释放后未置 o = NULL（悬空指针!） */\nchar *fake = (char *)malloc(sizeof(Obj)); /* 攻击者申请同大小块伪造函数指针 */\no->fn();                               /* 悬空指针调用伪造函数指针 -> 劫持控制流! */\n```',
       ],
       [
-        '2. 课件原题解析与常见危险 C 函数清单',
-        '牢记课件两大整型溢出代码：① 宽度截断：`int a = 0x0079786c; short c = a; char d = a;` 小端内存为 `6c 78 79 00`，截断后 `c = 0x786c`、`d = 0x6c`，若强转为 `char *` 打印则按 ASCII 输出 `"lxy"`；② 运算回绕诱发堆溢出：`void func(short size) { int *p = malloc(size * 2); }` 当传入 `size = 0x8000` 时，`size * 2` 在 16 位截断下变为 `0x0000`，`malloc(0)` 仅分配极小块，后续按原 `size` 拷贝立即造成严重堆溢出！编程中必须警惕危险函数：`strcpy/wcscpy`、`strcat/wcscat`、`strncpy`、`memcpy`、`printf/sprintf`、`gets`、`scanf`，优先采用带目标缓冲区长度校验的安全版本（如 `snprintf`、`fgets`）。',
+        '2. 常见危险 C 函数与安全替代清单',
+        '编写系统级 C/C++ 代码时须严格替换无界函数：\n- `gets(buf)` → **`fgets(buf, sizeof(buf), stdin)`**（`gets` 已在 C11 标准彻底移除）\n- `strcpy(d, s)` / `wcscpy` → **`strncpy`（务必手动补 `\\0`）/ `strlcpy` / $$\\texttt{strcpy\\_s}$$**\n- `strcat(d, s)` / `wcscat` → **`strncat(d, s, sizeof(d) - strlen(d) - 1)`**\n- `sprintf(buf, fmt, ...)` → **`snprintf(buf, sizeof(buf), fmt, ...)`**\n- `scanf("%s", buf)` → **`scanf("%15s", buf)`**（长度不超过数组大小减 1）',
       ],
     ],
     example:
-      '【高频判断】大多数整数溢出本身无法像栈溢出那样直接改写返回地址，但当溢出后的错误整数被用作 `malloc` 分配大小或数组下标时，会间接诱发致命的缓冲区溢出。',
+      '【算术边界提醒】32 位有符号整数最大值 `int a = 0x7FFFFFFF`（2147483647），执行 `a + 1` 后静默回绕为 **`0x80000000`（-2147483648）**；无符号 `unsigned short c = 0xFFFF` 加 1 后回绕为 **`0x0000`**！',
   },
   kp22: {
     sections: [
       [
-        '1. 格式化字符串漏洞的读取与写入双杀原理',
-        'C 语言格式化函数（`printf`、`fprintf`、`sprintf`、`snprintf`、`vprintf` 等）根据首个 `format` 字符串中的占位符个数，依次从栈上取出后续参数并格式化输出。若程序员误将用户输入直接作为格式串（如 `printf(userInput)`）或传入实参数量少于占位符（如 `printf("%s, %p, %p\\n", str)`），函数并不会检查参数个数，而是按栈布局继续向高地址读取后续内存值，导致**栈内存信息泄露**（可借此窃取 Canary 值或内存地址）。更危险的是 **`%n` 占位符**：它不输出内容，而是将**此前已打印的字节总数**写入对应参数指向的内存地址！如 `printf("%.20x%n", buffer, &bytesFormatted)` 会把数值 20 写入 `bytesFormatted`。攻击者只需通过宽度修饰符精确控制输出字节数，再配合 `%n` 即可向栈上可控指针位置写入任意数值，改写返回地址或函数指针。',
+        '1. 格式化字符串漏洞完整 C 代码（越界读栈 & `%n` 任意写）',
+        '当用户输入被直接作为 `printf` 第一参数时，栈窥探与任意地址写同时打开：\n```c\n#include <stdio.h>\n\nint main(void) {\n    char str[] = "secret";\n    int bytes_formatted = 0;\n\n    /* ① 越界读栈：占位符多于实参，printf 顺着栈高地址持续打印敏感内存（可泄 Canary/ASLR） */\n    printf("%s, %p, %p, %x\\n", str);\n\n    /* ② 任意内存写：%n 将已输出字符总数(20)写入 &bytes_formatted（MSVC 需 _set_printf_count_output(1)） */\n    printf("%.20x%n\\n", 0x1234, &bytes_formatted);\n    printf("bytes_formatted = %d\\n", bytes_formatted); /* 输出 20! */\n\n    /* ③ 错误写法 vs 安全修复 */\n    /* 危险: printf(user_input); */\n    /* 安全: */ printf("%s", user_input);\n    return 0;\n}\n```',
       ],
       [
         '2. 其他溢出类型与全部缓冲区溢出的三大共性',
-        '除栈、堆、整型、格式化字符串溢出外，还包括：**Data Section（数据段）溢出**、**PEB/TEB 结构溢出**（覆盖 Windows 关键环境块指针）、以及**文件流溢出**（伪造堆上 `FILE` 结构体并覆写其内部函数指针）。归根结底，所有溢出攻击共享**三大本质共性**：① 大对象向小对象复制数据且缺乏有效边界检查；② 溢出字节覆盖关键控制数据（返回地址、堆管理元数据、异常处理链或函数指针）；③ 利用程序后续正常执行路径（如 `ret`、`free`、函数指针回调）夺取控制权。',
+        '除栈、堆、整型、格式化字符串外，还有 **Data Section（数据段）溢出**、**PEB/TEB 结构溢出**、以及 **文件流溢出**（伪造堆上 `FILE` 结构体并覆写其虚函数指针）。一切溢出共享**三大本质共性**：① 大对象向小对象复制数据且缺乏边界检查；② 溢出覆盖关键控制数据（返回地址、堆管理元数据、异常处理链或函数指针）；③ 借助程序后续正常执行路径（`ret`、`free`、函数回调）劫持控制权。',
       ],
     ],
     example:
-      '【安全修复】只需将危险的 `printf(str);` 改为显式格式串 `printf("%s", str);`，即可彻底阻止用户输入的 `%x`/`%p`/`%n` 被解析为格式化指令。',
+      '【高频判断】在格式化字符串占位符 `%s`、`%p`、`%x`、`%n` 中，唯一能够向目标内存**写入数据**的是 **`%n`**！此外 `%hn` 写入 2 字节（short）、`%hhn` 写入 1 字节（char），常用于分字节精准改写返回地址。',
   },
   kp23: {
     sections: [
       [
         '1. 六层缓冲区溢出纵深防护体系',
-        '单一防线易被绕过，现代计算机体系构建了从人到硬件的**六层溢出防护**：① **人（代码作者）**——遵循安全编码规范、开展代码审计与静态分析；② **编译器**——插入边界检查与 **Stack Canary（栈金丝雀）**，在函数入口将动态生成的 Canary 值置于局部缓冲区与旧 EBP/返回地址之间，函数执行 `ret` 前重新校验，一旦发现被溢出改写立即抛异常终止；③ **语言层**——选用 Java、C# 等类型安全且自带数组边界检查的托管语言替代 C/C++；④ **Runtime 层**——二进制地址重写或 Hook 拦截 `strcpy`/`gets` 等高危函数；⑤ **操作系统层**——部署强制堆栈/数据段不可执行的内核补丁（如 PaX、Exec Shield、Solar Designer 补丁、kNoX、OpenBSD 安全机制）；⑥ **硬件层**——CPU 页表引入 **NX（No-Execute）页执行保护位**，从硬件根除早期 x86 4GB 平坦模式下“数据页可读即可执行”的历史缺陷（Windows XP SP2 / Linux 2.6 起支持）。',
+        '现代系统构建了从人到硬件的六层纵深防线：① **人（代码作者）**——安全编程规范、代码审查、静态分析工具；② **编译器**——数组边界检查、**Stack Canary（/GS 金丝雀）**（在 `buf` 与旧 EBP/返回地址间置入随机值，`ret` 前校验防覆写）；③ **编程语言**——迁移至 Java/C#/Rust 等内存/类型安全语言；④ **Runtime 层**——二进制地址重写或 Hook 拦截高危库函数；⑤ **操作系统层**——非执行堆栈内核补丁（PaX、Exec Shield、Solar Designer、kNoX、OpenBSD）与 **ASLR** 随机化内存布局；⑥ **硬件层**——CPU 页表 **NX（No-Execute）页执行位**（WinXP SP2 / Linux 2.6 起支持）。\n```bash\n# Linux GCC 生产安全编译推荐选项组合\ngcc -O2 -Wall -fstack-protector-strong -D_FORTIFY_SOURCE=2 \\\n    -fPIE -pie -Wl,-z,relro,-z,now app.c -o app\n```',
       ],
       [
         '2. 安全系统设计原则与 STRIDE 威胁模型',
-        '安全编程强调系统化设计原则：**最小权限、纵深防御、假设外部输入均不安全、使用安全默认值、做好失效计划**。微软提出的 **STRIDE 威胁模型**将系统威胁归纳为六大类并对应清晰缓解手段：① **S - Spoofing（欺骗标识）**→ 强认证与秘密保护；② **T - Tampering（篡改数据）**→ 哈希、MAC、数字签名与抗篡改协议；③ **R - Repudiation（拒绝履约）**→ 数字签名、时间戳与审计日志；④ **I - Information Disclosure（信息泄露）**→ 加密、授权与保密存储；⑤ **D - Denial of Service（拒绝服务）**→ 过滤、限流（扼杀）与 QoS；⑥ **E - Elevation of Privilege（特权提升）**→ 最小权限运行与严格授权。',
+        '设计安全软件必须遵循五原则：**最小权限、纵深防御、假设外部输入均不安全、使用安全默认值、做好失效计划**。微软 **STRIDE 威胁模型**涵盖六大维度：\n- **S - Spoofing（欺骗标识）** → 强身份认证、保护秘密\n- **T - Tampering（篡改数据）** → 授权、哈希、MAC、数字签名\n- **R - Repudiation（拒绝履约/抵赖）** → 数字签名、时间戳、审核日志\n- **I - Information Disclosure（信息泄露）** → 加密存储与传输、严格鉴权\n- **D - Denial of Service（拒绝服务）** → 过滤、限流扼杀、QoS 保障\n- **E - Elevation of Privilege（特权提升）** → 最小权限运行与严格鉴权',
       ],
     ],
     example:
-      '【综合设计题思路】若题目要求为关键 C 服务设计缓冲区溢出综合防御方案，应按“编码期禁用危险函数与安全审查 → 编译期开启 Stack Canary（/GS） → 系统/硬件层启用 NX/DEP 数据执行保护 → 进程以最小权限运行并结合 STRIDE 审计”分层作答。',
+      '【综合设计题思路】为 C 语言网络服务端设计防溢出方案时，按层次回答：源码期禁用 `gets`/`strcpy`/`printf(input)` 改用 `fgets`/`snprintf`/`printf("%s", input)` → 编译期开启 `-fstack-protector-strong`（Canary）与 `-fPIE -pie`（配合 ASLR）→ 系统与硬件层强制启用 DEP/NX → 进程以最小权限非 root 用户运行并建立 STRIDE 审计日志。',
   },
 };

@@ -7,15 +7,15 @@ export interface NetsecAttackModuleItem extends ModuleItem {
 
 /** 9 大核心模块复习路线导读字典（对应 SubjectContentBundle.chapterRoadmap） */
 export const CHAPTER_ROADMAP: Record<string, string> = {
-  m1: '夯实网络安全“攻难守易”本质与五大安全属性（CIA+真实性+不可抵赖性），掌握黑客分类、物理威胁及社会工程学钓鱼防范。',
-  m2: '贯通“踩点→扫描→查点”信息搜集三阶段，熟记 Nmap 主机/端口扫描响应矩阵、OS/服务指纹识别、网络嗅探劫持与 Wireshark 过滤器。',
-  m3: '理清 DoS 四种基本模式与形式，吃透 SYN Flood/死 Ping/Teardrop/Land/Smurf/Fraggle 攻防机理，以及 DDoS 三层架构与僵尸网络。',
-  m4: '重点攻克 x86 寄存器与函数调用栈帧、ret 控制流与偏移计算、堆/整型/格式化字符串溢出代码分析，及六层溢出防护与 STRIDE 模型。',
-  m5: '掌握 B/S 与 MVC 攻击面，吃透 SQL 注入五步流程与防御、三类 XSS 载荷与蠕虫机制，以及 IDN 同形异义钓鱼与网页挂马防护。',
-  m6: '辨析病毒/蠕虫/木马/间谍软件/Rootkit 特征与传播路径，掌握自启动入口、木马植入与反弹/ICMP 连接、三层 Rootkit 与 Hook 隐藏。',
-  m7: '理解 4W 身份认证与口令搜索空间，对比主动/被动破解与彩虹表原理，剖析 Windows LM/NTLM/SAM/Mimikatz 机制及口令安全策略。',
-  m8: '聚焦 TCP/IP 协议栈缺陷与 MITM 中间人攻击，精通 IP 源欺骗（On-Path/Off-Path）、ARP 欺骗、ICMP 重定向、TCP RST、DNS 欺骗与分层防护。',
-  m9: '掌握 802.11 架构与四大安全威胁，对比开放/WEP/WPA/WPA2 安全性与 Aircrack-ng 破解流程，了解移动终端及 IoT 恶意代码检测框架。',
+  m1: '夯实网络安全“攻难守易”本质与五大安全属性，掌握黑客三帽与态度、漏洞生命周期（0day/1day）、“极光/黛蛇/WannaCry/西工大”案例、地下黑产、《刑法》285–287 条及社工钓鱼防范。',
+  m2: '贯通“踩点→扫描→查点”三阶段，精通 Whois/dig/Traceroute/Google Hacking、Nmap 全套扫描选项响应矩阵、OS/服务指纹识别、混杂模式检测、tcpdump/Wireshark BPF 过滤器与 NetFlow。',
+  m3: '理清 DoS 四模式四形式，吃透 SYN Flood/死 Ping/Teardrop/Land/Smurf/Fraggle、NTP/DNS/Memcached 反射放大倍数计算、iptables/SYN Cookie 配置，以及 DDoS 三层架构与僵尸网络检测。',
+  m4: '重点攻克 x86 寄存器与栈帧反汇编、ret 劫持与精确偏移、堆/UAF/整型/格式化字符串完整代码，以及 NOP Sled、ROP、Stack Canary、DEP/NX、ASLR 与 STRIDE 模型。',
+  m5: '掌握 B/S 与 MVC 攻击面，吃透 SQL 注入五步与五类 Payload 及 JDBC 预编译防御、三类 XSS 与蠕虫 PoC、CSRF/文件上传/路径遍历/命令注入及 IDN 钓鱼与网页木马防护。',
+  m6: '辨析病毒/蠕虫/木马/间谍软件/Rootkit 特征与传播路径，掌握自启动注册表全项、Mini 木马/反弹/ICMP 通信、远程线程注入与 `sys_getdents64` Hook、DCS 查杀机制与灰鸽子应急排查。',
+  m7: '理解 4W 认证与口令搜索空间，精通彩虹表链、Linux `/etc/shadow` 九字段、Windows LM vs NTLM/SAM/Mimikatz/Pass-the-Hash，以及加盐慢哈希对比代码与本地安全策略。',
+  m8: '聚焦 TCP/IP 分层缺陷与 MITM，精通 IP 源欺骗（On-Path/Off-Path）、ARP 欺骗、ICMP 重定向（netwox 86）、TCP RST 与会话劫持、Kaminsky DNS 缓存投毒概率推导、SSL 剥离与 IPsec/DNSSEC。',
+  m9: '掌握 802.11 架构与四大威胁、WEP RC4 IV/SNAP 0xAA 弱点与 Aircrack-ng/cowpatty 实战、WPA2 四次握手与 KRACK 重装攻击、Evil Twin/蓝牙威胁，以及 Android/iOS/IoT 恶意代码与蜜罐框架。',
 };
 
 /** 9 大核心复习模块（与第 1–9 章课件严格一一对应） */

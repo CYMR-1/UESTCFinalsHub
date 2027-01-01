@@ -1,6 +1,6 @@
 import type { LectureTable } from '@/types/subject';
 
-/** 16 组高密度考前对照表格（覆盖第 1–9 章核心辨析与协议矩阵） */
+/** 29 组高密度考前对照表格（全面覆盖第 1–9 章核心辨析、代码/命令速查与协议矩阵） */
 export const LECTURE_TABLES: Record<string, LectureTable[]> = {
   kp01: [
     {
@@ -12,6 +12,18 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
         ['可用性', 'Availability', '保障合法用户持续可靠访问服务', 'DoS/DDoS、TCP RST、信道干扰', 'SYN Cookie、流量清洗、冗余容灾'],
         ['真实性', 'Authentication', '确认通信主体与消息来源真实可信', 'IP/ARP/DNS 欺骗、钓鱼假冒', '强身份认证（802.1X/证书/U 盾）'],
         ['不可抵赖性', 'Non-Repudiation', '事后可审查追责，无法否认已发生行为', '否认交易、擦除入侵日志', '数字签名、可信时间戳、安全审计'],
+      ],
+    },
+  ],
+  kp02: [
+    {
+      title: '课程四大标志性安全事件与核心技术映射表',
+      headers: ['时间与事件', '涉及漏洞/武器', '核心攻击链路特征', '对应章节与历史影响'],
+      rows: [
+        ['1988 Morris 蠕虫', '早期 Unix `fingerd`/`sendmail` 溢出等', '首个大规模互联网自我传播蠕虫', '催生 CERT 与 FIRST 应急响应组织'],
+        ['2010 “极光”APT', 'IE 浏览器极光 0day', '钓鱼邮件→网页木马→加密 C&C→邮箱扩散→窃密', '融合系统、网络与人三维攻击面'],
+        ['2017 WannaCry', '永恒之蓝（MS17-010 SMB v1）', '2017.3 补丁→4 月泄露→5.12 爆发（1day）', '波及 150 国 30 万台，损失 80 亿美元'],
+        ['2022 西工大事件', 'NSA/TAO“剃须刀/孤岛/酸狐狸”', '自动打跳板+手动打边界+MITM 打内网浏览器', '窃密超 140 GB，覆盖第 4/5/8 章'],
       ],
     },
   ],
@@ -35,9 +47,10 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
         ['TCP SYN 半开', '-sS', 'SYN/ACK（攻方回 RST）', 'RST', '较隐蔽、速度快，需要 root 权限'],
         ['FIN 扫描', '-sF', '无响应（静默丢弃）', 'RST', '隐蔽扫描；对 Windows/Cisco 不适用'],
         ['NULL 扫描', '-sN', '无响应（静默丢弃）', 'RST', '标志位全 0；对 Windows/Cisco 不适用'],
-        ['XMAS 扫描', '-sX', '无响应（静默丢弃）', 'RST', 'FIN/URG/PSH 置 1；Windows/Cisco 不适用'],
+        ['XMAS 圣诞树扫描', '-sX', '无响应（静默丢弃）', 'RST', 'FIN/URG/PSH 置 1；Windows/Cisco 不适用'],
         ['ACK 扫描', '-sA', '测防火墙过滤（未过滤回 RST）', 'RST', '不判开闭，专用于探测防火墙规则'],
         ['UDP 扫描', '-sU', '无响应或 UDP 应答', 'ICMP Port Unreachable', '无连接且受限速影响，扫描较慢'],
+        ['FTP 弹射扫描', '-b', '借代理 FTP `PORT` 命令转发探测', '依代理返回判断', '隐匿真实源 IP，现代 FTP 默认禁用'],
       ],
     },
   ],
@@ -50,6 +63,22 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
         ['操作系统版本', '被动辨识', '监听正常流量：TTL、Window Size、DF、TOS、SYN 长度、TCP 选项顺序', 'p0f、siphon'],
         ['应用服务版本', '主动探测', '旗标抓取（Banner Grabbing）与多协议交互探测', 'nmap -sV、telnet、nc'],
         ['应用服务版本', '被动辨识', '静默监听并匹配应用服务特征流', 'PADS'],
+      ],
+    },
+  ],
+  kp12: [
+    {
+      title: 'DoS 四种基本模式与四种基本形式对照表',
+      headers: ['分类维度', '具体类型', '核心机理与课件代表案例'],
+      rows: [
+        ['四种基本模式', '1. 资源耗尽型', '耗尽带宽、磁盘或 CPU/内存（如 UNIX `fork()` 进程炸弹）'],
+        ['四种基本模式', '2. 配置修改型', '篡改路由表、Windows 注册表或 UNIX `/etc` 配置'],
+        ['四种基本模式', '3. 基于系统缺陷型', '反向利用账户锁定策略反复输错口令锁死合法账号'],
+        ['四种基本模式', '4. 物理实体破坏型', '破坏主机、路由器、配线室、电源或机房冷却系统'],
+        ['四种基本形式', '1. 服务过载', '海量请求压垮守护进程并诱发重发加剧堵塞'],
+        ['四种基本形式', '2. 消息流', '广播风暴等连续垃圾数据流耗尽网络与处理能力'],
+        ['四种基本形式', '3. 信号接地', '物理电缆接地、耦合强干扰信号或移除总线端接器'],
+        ['四种基本形式', '4. “粘住”攻击', '利用 TCP 半连接死占队列直至资源耗尽'],
       ],
     },
   ],
@@ -68,6 +97,20 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       ],
     },
   ],
+  kp15: [
+    {
+      title: '主流 UDP 反射放大攻击协议与典型放大倍数对照表',
+      headers: ['反射协议', '服务端口', '典型请求特征', '参考放大倍数', '核心加固措施'],
+      rows: [
+        ['Smurf / Fraggle', 'ICMP / UDP 7,19', '定向广播 Echo 请求', '随广播域在线主机数 N 线性放大', '路由器配置 `no ip directed-broadcast`'],
+        ['SSDP', 'UDP 1900', 'UPnP `M-SEARCH` 设备发现', '约 30×', '关闭公网 UPnP / 边界过滤 UDP 1900'],
+        ['DNS 放大', 'UDP 53', '`ANY` 查询触发大响应', '约 28–54×', '禁用开放递归、限制 `ANY` 响应速率'],
+        ['CLDAP', 'UDP 389', '无连接目录查询', '约 56–70×', '公网隔离 LDAP、出站源地址过滤 BCP 38'],
+        ['NTP 放大', 'UDP 123', '旧版 `monlist` 查询历史客户端', '约 556×', '配置 `disable monitor` 升级 ntpd'],
+        ['Memcached', 'UDP 11211', '`stats` / 大对象读取', '可达 10,000–51,000×', '绑定 `127.0.0.1` 并设 `-U 0` 禁 UDP'],
+      ],
+    },
+  ],
   kp17: [
     {
       title: '进程内存空间：堆（Heap）与栈（Stack）核心对比表',
@@ -77,7 +120,7 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
         ['生长方向', '向内存低地址方向增长', '向内存高地址方向增长'],
         ['主要用途', '函数实参、返回地址、局部变量、保存的 EBP', '运行时动态申请的大块数据或对象数组'],
         ['分配与释放', '编译器自动维护，对象构造速度更快', '程序员手动 malloc/free 或 new/delete[]'],
-        ['常见溢出后果', '覆盖旧 EBP 与返回地址，借 ret 劫持 EIP', '覆盖堆管理结构，在 free/合并时触发利用'],
+        ['常见溢出后果', '覆盖旧 EBP 与返回地址，借 ret 劫持 EIP', '覆盖堆管理结构或触发 UAF 虚表劫持'],
       ],
     },
   ],
@@ -88,7 +131,19 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       rows: [
         ['宽度溢出', '大范围值存入窄数据类型发生高位截断', 'int a=0x0079786c; short c=a; char d=a;', '数值失真（c=0x786c, d=0x6c）引发逻辑错乱'],
         ['运算溢出', '算术结果超定长上限发生取模回绕', 'short size=0x8000; malloc(size * 2);', '分配空间归零（malloc(0)）诱发严重堆溢出'],
-        ['符号溢出', '有符号数与无符号数混用导致符号误解', '负数绕过长度上限检查后转为大无符号数', 'memcpy 等函数执行超长拷贝冲毁内存'],
+        ['符号溢出', '有符号数与无符号数混用导致符号误解', 'int len=-1; if(len<=64) memcpy(d,s,len);', '负数绕过检查后转为大无符号数冲毁内存'],
+      ],
+    },
+    {
+      title: '常见危险 C 函数与安全替代方案对照表',
+      headers: ['危险函数', '典型缺陷', '安全替代函数 / 写法'],
+      rows: [
+        ['`gets(buf)`', '完全无长度参数（C11 已移除）', '`fgets(buf, sizeof(buf), stdin)`'],
+        ['`strcpy` / `wcscpy`', '不检查目标容量，直写到 `\\0`', '`strncpy`（补 `\\0`）/ `strlcpy` / $$\\texttt{strcpy\\_s}$$'],
+        ['`strcat` / `wcscat`', '拼接无剩余空间检查', '`strncat(d, s, sizeof(d)-strlen(d)-1)`'],
+        ['`sprintf` / `vsprintf`', '格式化输出长度失控', '`snprintf(buf, sizeof(buf), fmt, ...)`'],
+        ['`printf(user)`', '用户输入当格式串导致读栈/`%n` 写', '`printf("%s", user)` 固定格式串'],
+        ['`scanf("%s", buf)`', '未限制最大读入字符数', '`scanf("%15s", buf)` 明确宽度上限'],
       ],
     },
   ],
@@ -99,9 +154,9 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       rows: [
         ['1. 人（作者）', '安全编程规范、代码审查、静态纠错工具', '从源头避免使用 gets/strcpy 等无界危险函数'],
         ['2. 编译器', '数组边界检查、Stack Canary（/GS 金丝雀）', '在 buf 与返回地址间置随机值，ret 前校验防篡改'],
-        ['3. 语言层', '采用 Java、C# 等类型安全语言', '运行时强制数组边界检查，消除语言固有缺陷'],
+        ['3. 语言层', '采用 Java、C#、Rust 等类型/内存安全语言', '强制边界检查与所有权约束，消除固有缺陷'],
         ['4. Runtime 层', '二进制地址重写、Hook 危险函数', '运行期动态拦截并校验高危库函数调用参数'],
-        ['5. 操作系统', 'PaX、Exec Shield、kNoX、OpenBSD 安全机制', '内核补丁强制堆栈与数据段内存不可执行'],
+        ['5. 操作系统', 'PaX、Exec Shield、kNoX、ASLR 随机化', '强制堆栈数据段不可执行并随机化基址'],
         ['6. 硬件层', 'CPU 页表 NX（No-Execute）执行保护位', '硬件强制区分数据页与代码页（WinXP SP2/Linux 2.6+）'],
       ],
     },
@@ -118,15 +173,29 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       ],
     },
   ],
+  kp25: [
+    {
+      title: '五类常见 SQL 注入攻击技术与 Payload 速查表',
+      headers: ['注入类型', '核心思路', '典型 Payload 示意', '适用条件'],
+      rows: [
+        ['联合查询（UNION）', '合并附加结果集直接回显数据', '`-1 UNION SELECT 1,user,pass FROM users--`', '页面存在明确数据回显位'],
+        ['布尔盲注', '凭条件真假导致的页面差异逐位猜解', `' AND ascii(substr(user,1,1))>97--`, '无回显但真假页面不同'],
+        ['时间盲注', '借延时函数观察响应时间判定真假', `' AND IF(1=1,SLEEP(5),0)--`, '页面真假完全一致且禁报错'],
+        ['报错注入', '故意触发函数异常在报错信息带出数据', `' AND extractvalue(1,concat(0x7e,version()))--`, '服务器回显详细 SQL 错误'],
+        ['堆叠注入', '用分号 `;` 截断并追加第二条 SQL 语句', `1; DROP TABLE accounts;--`, '驱动允许执行多语句'],
+      ],
+    },
+  ],
   kp27: [
     {
-      title: '三大 XSS 类型与 SQL 代码注入核心对比表',
+      title: '三大 XSS 类型、CSRF 与 SQL 代码注入核心对比表',
       headers: ['攻击类型', '攻击目标', '载荷是否落库', '典型触发场景', '核心防御措施'],
       rows: [
-        ['SQL 注入', 'Web 服务器/后台数据库', '否（直接作用 SQL）', '登录框/URL 参数拼接动态 SQL', '参数化查询/预编译 SQL、最小权限'],
-        ['存储型 XSS', '其他访问者浏览器', '是（持久写入数据库）', '论坛帖子、留言板、博客评论区', '输入过滤 + 输出 HTMLEncode() + HttpOnly'],
-        ['反射型 XSS', '特定受害者浏览器', '否（随 URL 反射）', '社工邮件诱骗点击特制恶意链接', '输出 HTMLEncode() + 参数校验 + HttpOnly'],
-        ['DOM-based XSS', '受害者浏览器本地', '否（前端 JS 操控 DOM）', '前端脚本直接读写 URL 片段渲染 DOM', '前端安全 DOM API、严控不可信输入'],
+        ['SQL 注入', 'Web 服务器/后台数据库', '否（直接作用 SQL）', '登录框/URL 参数拼接动态 SQL', 'PreparedStatement 预编译、最小权限'],
+        ['存储型 XSS', '其他访问者浏览器', '是（持久写入数据库）', '论坛帖子、留言板、博客评论区', '输入过滤 + HTMLEncode() + CSP/HttpOnly'],
+        ['反射型 XSS', '特定受害者浏览器', '否（随 URL 反射）', '社工邮件诱骗点击特制恶意链接', 'HTMLEncode() + CSP + HttpOnly'],
+        ['DOM-based XSS', '受害者浏览器本地', '否（前端 JS 操控 DOM）', '前端脚本直接读写 URL 片段渲染 DOM', '`textContent` 安全 API、禁 `innerHTML`'],
+        ['CSRF 跨站伪造', '已登录用户借浏览器代发请求', '否（跨站隐藏表单）', '已登录网银时误点第三方诱骗页', 'Anti-CSRF Token + SameSite + Origin 校验'],
       ],
     },
   ],
@@ -137,9 +206,47 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       rows: [
         ['计算机病毒（Virus）', '需要宿主文件/引导区', '是（感染其他文件）', '前附着/插入/覆盖/后附着复制破坏', 'CIH、Melissa、熊猫烧香'],
         ['计算机蠕虫（Worm）', '无需宿主（独立体）', '是（主动网络扩散）', '自动扫描漏洞、借邮件/P2P 批量传副本', 'Code Red、SQL Slammer、ILOVEYOU'],
-        ['特洛伊木马（Trojan）', '无需宿主（常伪装）', '否（一般不繁殖）', '伪装合法软件，开放后门远控或窃密', '冰河、SubSeven、灰鸽子'],
+        ['特洛伊木马（Trojan）', '无需宿主（常伪装）', '否（一般不繁殖）', '伪装合法软件，开放后门远控或窃密', '冰河、SubSeven、灰鸽子、NetBull'],
         ['间谍软件（Spyware）', '独立或捆绑安装', '否', '秘密采集按键/Cookie/屏幕并外传', '恶意间谍软件 vs 灰色软件'],
         ['Rootkit / Bootkit', '嵌入系统或引导层', '否（辅助潜伏）', '替换工具/Hook 内核/BIOS 深度隐藏', 'LKM/非 LKM Rootkit、BIOS Bootkit'],
+      ],
+    },
+    {
+      title: '恶意间谍软件 vs 灰色软件（课件对照）',
+      headers: ['对比维度', '恶意间谍软件', '灰色软件（无恶意行为）'],
+      rows: [
+        ['来源', '病毒制造者、黑客', '部分合法软件开发程序员'],
+        ['是否被视为恶意程序', '肯定是', '不确定，取决于用户意愿'],
+        ['检测是否引发法务争议', '否', '是'],
+        ['特征库格式示例', '`LPT$VPN.xxx`', '`TMAPTN.PTN`'],
+        ['杀毒软件默认策略', '默认开启检测', '默认关闭，需用户手动开启'],
+      ],
+    },
+  ],
+  kp32: [
+    {
+      title: 'Windows 常见恶意代码自启动与隐蔽加载位置速查表',
+      headers: ['自启动类别', '具体路径 / 注册表键', '劫持/驻留机理'],
+      rows: [
+        ['Run 启动项', '`HKLM/HKCU\\...\\CurrentVersion\\Run`（及 RunOnce/RunServices）', '开机或用户登录时自动执行'],
+        ['文件关联劫持', '`HKCR\\exefile\\shell\\open\\command` / `txtfile`', '改为 `virus.exe %1 %*`，每次开文件触发'],
+        ['Winlogon 登录', '`...\\Winlogon`（`Shell`/`Userinit`/`Notify`）', '随系统登录界面初始化加载 DLL/EXE'],
+        ['AppInit 与 BHO', '`...\\Windows\\`$$\\texttt{AppInit\\_DLLs}$$、`...\\Browser Helper Objects`', '注入依赖 User32 进程或随浏览器启动'],
+        ['系统服务', '`HKLM\\SYSTEM\\CurrentControlSet\\Services`', '注册自启服务（`services.msc` 查看）'],
+        ['屏保与配置文件', '`SCRNSAVE.EXE`、`win.ini`/`system.ini`/`wininit.ini`', '闲置触发或早期启动脚本加载'],
+      ],
+    },
+  ],
+  kp33: [
+    {
+      title: '特洛伊木马五大连接建立技术对比表',
+      headers: ['连接类型', '主动发起方', '穿透 NAT/入站墙', '典型特征与暴露面'],
+      rows: [
+        ['正向监听端口', '控制端连入被控端', '不能（易被阻断）', '本地开放端口，`netstat` 易发现'],
+        ['全反弹端口型', '被控端主动连控制端', '强（借出站 80/443）', '需暴露控制者固定 IP，易被追踪'],
+        ['半反弹肉鸡中转', '双方先连跳板肉鸡，后直连', '强', '取回指令阶段隐藏，实际回传仍暴露 IP'],
+        ['合并端口木马', '复用 80/443 等现有服务端口', '视服务策略而定', '不新增监听端口，替换 DLL 过滤流量'],
+        ['ICMP / 原始套接字', '隐藏在 ICMP 载荷或监听暗号', '绕过端口级拦截', '无 TCP/UDP 端口，隐蔽性极强'],
       ],
     },
   ],
@@ -155,6 +262,17 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
         ['Hook 机制', '表修改型 Hook', '修改 SSDT（系统调用表）、IDT（中断表）、导入/虚表', 'Linux 隐藏文件/连接/模块、Windows 驱动隐藏'],
       ],
     },
+    {
+      title: 'Linux 内核级 Rootkit 常见隐藏目标与对应接口表',
+      headers: ['隐藏目标', '用户态查看命令', '底层依赖接口 / 数据结构', 'Rootkit 典型篡改手法'],
+      rows: [
+        ['隐藏文件/目录', '`ls`', '`sys_getdents64` / `readdir`', 'Hook 过滤掉指定前缀文件名'],
+        ['隐藏进程', '`ps` / `top`', '`/proc/<PID>` 目录', '隐藏对应数字 PID 目录项'],
+        ['隐藏网络连接', '`netstat` / `ss`', '`/proc/net/tcp` 与 `tcp4_seq_show`', 'Hook `sys_read` 或 `tcp4_seq_show`'],
+        ['隐藏内核模块', '`lsmod`', '`sys_query_module` / 内核模块链表', 'Hook 查询调用或 `list_del` 链表摘除'],
+        ['隐藏混杂模式', '`ifconfig`', '`sys_ioctl`（`SIOCGIFFLAGS`）', '抹除返回标志中的 `IFF_PROMISC`'],
+      ],
+    },
   ],
   kp36: [
     {
@@ -163,7 +281,7 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       rows: [
         ['主动攻击', '字典攻击', '加载常见词/社工字典逐条尝试', '弱口令、生日或含社工线索账号', 'pydictor、L0phtCrack'],
         ['主动攻击', '强力/组合攻击', '穷举字符空间或按规律混合尝试', '短口令、无锁定限制的离线加密包', 'ARCHPR'],
-        ['主动攻击', '彩虹表攻击', '查阅预计算明文-哈希表（空间换时间）', '离线破解未加盐 LM/NTLM/MD5 哈希', 'Ophcrack、RainbowCrack'],
+        ['主动攻击', '彩虹表攻击', '查阅预计算明文-哈希链（空间换时间）', '离线破解未加盐 LM/NTLM/MD5 哈希', 'Ophcrack、RainbowCrack'],
         ['被动截获', '欺骗/钓鱼', '伪装登录页/客户端或端口重定向', '安全意识薄弱用户群体', '高仿钓鱼站点'],
         ['被动截获', '网络嗅探', '抓包截获通信链路明文凭据', 'HTTP/FTP/Telnet 等明文协议环境', 'Wireshark'],
         ['终端提取', '内存缓存提取', '读取 lsass 进程 WDigest 缓存凭据', '已获管理员权的 Win7 等旧系统', 'Mimikatz'],
@@ -183,6 +301,23 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       ],
     },
   ],
+  kp38: [
+    {
+      title: 'Linux `/etc/shadow` 9 个冒号分隔字段完整解析表',
+      headers: ['序号', '字段含义', '示例值', '安全说明'],
+      rows: [
+        ['1', '用户名', '`alice`', '对应 `/etc/passwd` 登录账号'],
+        ['2', '加密口令哈希', '`$6$sAlt9$K8...`', '`$1$`=MD5 / `$2a$`=bcrypt / `$5$`=SHA-256 / `$6$`=SHA-512；`!` 或 `*` 表锁定'],
+        ['3', '上次改密天数', '`19500`', '距 1970-01-01 的天数（`0` 强制下次登录改密）'],
+        ['4', '最短使用期限', '`7`', '改密后至少等待天数（配合防绕过历史策略）'],
+        ['5', '最长使用期限', '`90`', '口令有效期（`99999` 近似永不过期）'],
+        ['6', '过期警告天数', '`7`', '到期前提前提醒的天数'],
+        ['7', '宽限停用天数', '`14`', '过期后允许改密的宽限期，超时锁死'],
+        ['8', '账号失效日期', '空', '距 1970-01-01 彻底禁用日期'],
+        ['9', '保留字段', '空', '供系统将来扩展'],
+      ],
+    },
+  ],
   kp40: [
     {
       title: 'TCP/IP 协议栈分层安全缺陷、攻击与防护协议全景表',
@@ -195,6 +330,18 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       ],
     },
   ],
+  kp46: [
+    {
+      title: 'IEEE 802 无线标准体系与 ITU 蜂窝标准对照表',
+      headers: ['标准类别', '典型距离与速率', 'IEEE 802 标准代表', 'ITU 蜂窝阵营代表'],
+      rows: [
+        ['WPAN（个域网）', '约 10m · Kbps–Mbps', '802.15.1 蓝牙 / 802.15.3 UWB / 802.15.4 ZigBee', '—'],
+        ['WLAN（局域网）', '约 100m · 10–100+ Mbps', '802.11（WiFi，MAC 层 CSMA/CA）', '—'],
+        ['WMAN（城域网）', 'Last mile · 1–10+ Mbps', '802.16e/m（WiMax）', '2G/2.5G(GSM/GPRS) → 3G(WCDMA/TD) → 4G(LTE)'],
+        ['卫星通信网', '全球广域覆盖', '—', '铱星/天通一号、北斗/GPS、星际互联网、业余 UV 卫星'],
+      ],
+    },
+  ],
   kp48: [
     {
       title: 'WiFi 无线网络加密协议安全性横向对比表',
@@ -202,8 +349,82 @@ export const LECTURE_TABLES: Record<string, LectureTable[]> = {
       rows: [
         ['开放网络', '无加密、无认证', '覆盖区内任意嗅探明文与非法蹭网', '极低（完全暴露）'],
         ['WEP', 'RC4 流密码 + 24 位明文 IV + CRC32', '静态密钥、24 位 IV 必重复、允许 ARP 重放与伪连接', '极不安全（PTW 约 4 万包秒破）'],
-        ['WPA', 'TKIP（RC4 + 动态重密钥 Rekeying）', '过渡方案；弱 PSK 仍面临握手包离线字典/彩虹表爆破', '中等（逐步淘汰）'],
-        ['WPA2', '802.11i（AES / CCMP）', '企业版配 802.1X/RADIUS 强防护；弱 PSK 仍怕离线爆破', '较强（主流基线）'],
+        ['WPA', 'TKIP（RC4 + 动态重密钥 Rekeying）', '过渡方案；2008 Tews-Beck/2009 Halvorsen 可注短包；弱 PSK 怕爆破', '中等（逐步淘汰）'],
+        ['WPA2', '802.11i（AES / CCMP）', '旧版客户端受 KRACK 重装漏洞影响；弱 PSK 怕离线爆破', '较强（需打补丁）'],
+        ['WPA3', 'SAE 蜻蜓握手 + 前向保密', '抗离线字典爆破与 KRACK，逐步普及中', '高（推荐新基线）'],
+      ],
+    },
+  ],
+  kp51: [
+    {
+      title: '网络安全地下产业链四大生态与典型司法案例表',
+      headers: ['产业链类别', '典型黑产形态', '课件真实案件', '判决 / 规模特征'],
+      rows: [
+        ['真实资产盗窃', '网银木马、银行卡钓鱼诈骗', '2009“顶狐”案（央视 315）', '信用卡诈骗罪，主犯 10.5–11.5 年'],
+        ['虚拟资产盗窃', '盗号木马、网游装备“信封”', '2007“熊猫烧香”案', '破坏计算机系统罪，主犯 4 年'],
+        ['资源与服务滥用', 'DDoS 勒索、吸费僵尸、静默捆绑', '剑客 DDoS、FishBot、2022 高速下载', '高速下载捆绑年营收超 12 亿元'],
+        ['黑帽技术/工具/培训', '编写售卖木马、游戏外挂发卡', '2009“大小姐”案、2020“鸡腿”外挂', '首用刑法 285 条第 3 款；3 月赚 3000 万'],
+      ],
+    },
+  ],
+  kp52: [
+    {
+      title: 'tcpdump（BPF 捕获过滤器）vs Wireshark（显示过滤器）速查表',
+      headers: ['过滤需求', '捕获过滤器（BPF 语法，抓包前）', '显示过滤器（Wireshark，抓包后）'],
+      rows: [
+        ['按主机 IP 筛选', '`host 192.168.1.10`', '`ip.addr == 192.168.1.10`'],
+        ['按源 IP 与端口', '`src host 10.0.0.2 and dst port 80`', '`ip.src == 10.0.0.2 && tcp.dstport == 80`'],
+        ['仅抓 TCP SYN 新连接', '`tcp[tcpflags] & (tcp-syn) != 0 and tcp[tcpflags] & (tcp-ack) == 0`', '`tcp.flags.syn == 1 && tcp.flags.ack == 0`'],
+        ['排查 HTTP POST 明文', '无法直接解析应用层字段（须先抓 port 80）', '`http.request.method == "POST"`'],
+        ['追查 DNS 异常应答', '`udp port 53`', '`dns.flags.response == 1 && dns.a == 10.0.0.99`'],
+      ],
+    },
+  ],
+  kp53: [
+    {
+      title: '现代内存破坏缓解机制与经典绕过手段攻防对照表',
+      headers: ['防御机制', '所在层级 / GCC 开关', '防御核心作用', '典型攻击绕过手法'],
+      rows: [
+        ['Stack Canary', '编译器（`-fstack-protector-strong`）', '检测 `buf` 到 `RET` 间随机值是否被改', '信息泄露读出 Canary、非连续任意写'],
+        ['DEP / NX', 'OS + 硬件页表（禁 `-z execstack`）', '堆栈数据页不可执行（W XOR X）', 'Return-to-libc、**ROP Gadget 链**'],
+        ['ASLR / PIE', 'OS + 编译器（`-fPIE -pie`）', '随机化栈、堆、共享库与代码加载基址', '结合 `%p`/UAF 信息泄露反推基址'],
+        ['RELRO', '链接器（`-Wl,-z,relro,-z,now`）', '启动即解析并只读化 GOT 表', '改写堆函数指针或返回地址/TLS'],
+      ],
+    },
+  ],
+  kp54: [
+    {
+      title: '四大扩展 Web 漏洞成因、载荷特征与根治防线速查表',
+      headers: ['漏洞类型', '漏洞根源', '典型恶意载荷', '核心修复措施'],
+      rows: [
+        ['CSRF', '仅凭浏览器自动携带的 Cookie 鉴权', '隐藏自动提交 `<form>` 转账/改密', 'Anti-CSRF Token + `SameSite` + Origin 校验'],
+        ['文件上传漏洞', '未白名单校验后缀/内容且目录可执行', '双写/空字节/`::$DATA`/图片马传 Webshell', '后缀白名单 + 魔术字节 + 禁执行存储目录'],
+        ['路径遍历', '文件路径直接拼接用户输入', '`../../../../etc/passwd`', '`basename()` + `resolve()` 根目录边界校验'],
+        ['OS 命令注入', '调用 Shell 执行拼接后的命令字符串', '`127.0.0.1; cat /etc/passwd`', '禁用 `shell=True`，用原生 API/参数列表'],
+      ],
+    },
+  ],
+  kp56: [
+    {
+      title: 'On-Path DNS 欺骗 vs Off-Path Kaminsky 缓存投毒对比表',
+      headers: ['对比维度', 'On-Path DNS 欺骗', 'Off-Path Kaminsky 缓存投毒'],
+      rows: [
+        ['攻击者位置', '位于通信路径（局域网/网关/劫持后）', '无需嗅探，任意公网旁路即可发动'],
+        ['TXID 与源端口', '直接嗅探获取准确值，零猜测', '必须盲猜（仅 16 位 TXID 约 302 次 50% 命中）'],
+        ['突破缓存 TTL', '实时抢答（竞赛法则先到胜出）', '反复查随机不存在子域强制触发上游查询'],
+        ['影响范围与根治', '单次响应；靠 DNSSEC/DoH/DoT', 'Glue 记录一次接管主域；靠随机源端口+DNSSEC'],
+      ],
+    },
+  ],
+  kp57: [
+    {
+      title: '蓝牙（IEEE 802.15.1）四大典型安全威胁对照表',
+      headers: ['攻击名称', '攻击方式与权限前提', '核心危害', '防御建议'],
+      rows: [
+        ['Bluejacking', '利用 OBEX 无需配对匿名发送名片', '推送骚扰/广告/钓鱼消息', '非用关闭可见性，拒收陌生文件'],
+        ['Bluesnarfing', '利用固件实现缺陷未授权读取对象', '静默窃取通讯录、短信、日程与图片', '更新固件补丁、设为不可发现'],
+        ['Bluebugging', '未授权建立串口 AT 指令通道', '远控手机偷偷拨号、发短信、监听通话', '禁用不明服务、及时打安全补丁'],
+        ['BlueBorne', '免配对远程无线协议栈内存破坏', '完全接管设备并横向传播恶意代码', '及时修补 OS 蓝牙驱动漏洞'],
       ],
     },
   ],
