@@ -311,8 +311,7 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
       {!activeCard ? (
         <div className="mx-auto flex max-w-2xl flex-col items-center justify-center rounded-3xl border border-dashed border-hairline bg-card px-6 py-16 text-center">
           <Layers className="mb-3 h-8 w-8 text-ink-muted" aria-hidden="true" />
-          <p className="text-sm font-medium text-ink">当前专题暂无记忆闪卡</p>
-          <p className="mt-1 text-xs text-ink-muted">可以切换其他专题或查看全部卡片。</p>
+          <p className="text-sm font-medium text-ink">当前专题暂无闪卡</p>
         </div>
       ) : (
         <>
@@ -380,21 +379,17 @@ export function FlashcardsTab({ subjectId, bundle }: FlashcardsTabProps) {
             </button>
           </div>
 
-          {/* 键盘与手势操作提示 */}
+          {/* 精简快捷键提示 */}
           <p className="text-center text-xs text-ink-muted">
             <kbd className="mono rounded border border-hairline bg-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary">
               Space
-            </kbd>{' '}
-            /{' '}
-            <kbd className="mono rounded border border-hairline bg-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary">
-              Enter
             </kbd>{' '}
             翻转 ·{' '}
             <kbd className="mono rounded border border-hairline bg-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary">
               ← / →
             </kbd>{' '}
             切卡
-            {!prefersReducedMotion && deck.length > 1 ? ' · 左右拖拽滑动切卡' : ''}
+            {!prefersReducedMotion && deck.length > 1 ? ' · 拖拽切卡' : ''}
           </p>
         </>
       )}

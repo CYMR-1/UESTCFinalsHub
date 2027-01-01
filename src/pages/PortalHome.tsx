@@ -108,8 +108,90 @@ interface CollegeGroup {
   comingSoonSubjects: SubjectMeta[];
 }
 
+/** 解析成绩占比百分比（如 "60%"、"35.5%"），非数值返回 null */
+function parseGradingWeight(weight: string): number | null {
+  const m = weight.trim().match(/^(\d+(?:\.\d+)?)\s*%$/);
+  if (!m) return null;
+  const val = Number(m[1]);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+/** 按权重降序分配语义段色（最高占比使用科目主色，次级使用语义色阶，零硬编码 hex） */
+function getGradingSegmentColor(rank: number): string {
+  if (rank === 0) return 'var(--subject-accent)';
+  if (rank === 1) {
+    return 'color-mix(in srgb, var(--subject-accent) 44%, var(--border-strong))';
+  }
+  if (rank === 2) return 'var(--status-amber)';
+  if (rank === 3) return 'var(--status-ok)';
+  return 'var(--status-violet)';
+}
+
+interface GradingRow {
+  item: SubjectMeta['grading']['items'][number];
+  percent: number | null;
+  numberText: string;
+  isPrimary: boolean;
+  color: string;
+}
+
+/** 构建降序排列、带语义色与总和校验的成绩占比视图模型 */
+function buildGradingModel(items: SubjectMeta['grading']['items']) {
+  const indexed = items.map((item, origIdx) => {
+    const percent = parseGradingWeight(item.weight);
+    const numberText =
+      percent !== null ? item.weight.trim().replace(/\s*%$/, '') : item.weight;
+    return { item, origIdx, percent, numberText };
+  });
+
+  indexed.sort((a, b) => {
+    if (a.percent === null && b.percent === null) return a.origIdx - b.origIdx;
+    if (a.percent === null) return 1;
+    if (b.percent === null) return -1;
+    if (b.percent !== a.percent) return b.percent - a.percent;
+    return a.origIdx - b.origIdx;
+  });
+
+  let numericRank = 0;
+  let totalPercent = 0;
+  const rows: GradingRow[] = indexed.map((entry) => {
+    if (entry.percent === null) {
+      return {
+        item: entry.item,
+        percent: null,
+        numberText: entry.numberText,
+        isPrimary: false,
+        color: 'var(--border-strong)',
+      };
+    }
+    const rank = numericRank;
+    numericRank += 1;
+    totalPercent += entry.percent;
+    return {
+      item: entry.item,
+      percent: entry.percent,
+      numberText: entry.numberText,
+      isPrimary: rank === 0,
+      color: getGradingSegmentColor(rank),
+    };
+  });
+
+  const hasNumeric = numericRank > 0;
+  const sumValid = hasNumeric && Math.abs(totalPercent - 100) <= 0.5;
+  const remainingPercent =
+    hasNumeric && totalPercent < 99.5 ? Math.max(0, 100 - totalPercent) : 0;
+
+  return {
+    rows,
+    hasNumeric,
+    totalPercent,
+    sumValid,
+    remainingPercent,
+  };
+}
+
 /**
- * 课程成绩构成排版块（直接铺展于课程卡右栏，零嵌套外框，消除“卡中套卡”）
+ * 课程成绩构成排版块（等比例分段条 + 放大占比数字，直接铺展于右栏，零嵌套外框）
  */
 function SubjectGradingSection({
   subject,
@@ -121,11 +203,18 @@ function SubjectGradingSection({
   className?: string;
 }) {
   const { grading } = subject;
+  const model = useMemo(() => buildGradingModel(grading.items), [grading.items]);
+  const barAriaLabel = model.hasNumeric
+    ? model.rows
+        .filter((r) => r.percent !== null)
+        .map((r) => `${r.item.label} ${r.item.weight}`)
+        .join('，')
+    : '成绩占比待核实';
 
   return (
     <div className={cn('flex flex-1 flex-col', className)}>
-      {/* 标题与概括语 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+      {/* 标题栏（仅在未核实或部分合计非 100% 时显示状态标签） */}
+      <div className="flex items-center justify-between gap-2 pb-2.5">
         <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[var(--ink-primary)]">
           <Scale
             className="h-3.5 w-3.5 text-[var(--subject-accent)]"
@@ -133,19 +222,55 @@ function SubjectGradingSection({
           />
           <span>成绩构成</span>
         </span>
-        <span
-          className={cn(
-            'rounded-[var(--p-radius-sm)] px-2 py-0.5 text-[11px] font-semibold',
-            isBlueprint
-              ? 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]'
-              : 'bg-[var(--subject-accent-soft)] text-[var(--subject-accent)]',
-          )}
-        >
-          {grading.summary}
-        </span>
+        {!model.hasNumeric ? (
+          <span className="rounded-[var(--p-radius-sm)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+            待核实
+          </span>
+        ) : !model.sumValid ? (
+          <span className="mono rounded-[var(--p-radius-sm)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)] tabular-nums">
+            合计 {Math.round(model.totalPercent)}%
+          </span>
+        ) : null}
       </div>
 
-      {/* 分项占比列表：细横线分隔，无独立边框小盒 */}
+      {/* 按百分比等比例分段条（静态 flex-grow，严禁动画 width） */}
+      {model.hasNumeric ? (
+        <div
+          role="img"
+          aria-label={barAriaLabel}
+          className="mb-3.5 flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+        >
+          {model.rows.map((row) =>
+            row.percent !== null ? (
+              <span
+                key={`seg-${subject.id}-${row.item.label}`}
+                title={`${row.item.label} ${row.item.weight}`}
+                style={{
+                  flexGrow: row.percent,
+                  flexBasis: 0,
+                  backgroundColor: row.color,
+                }}
+                className="h-full first:rounded-l-full last:rounded-r-full"
+              />
+            ) : null,
+          )}
+          {model.remainingPercent > 0 ? (
+            <span
+              aria-hidden="true"
+              style={{ flexGrow: model.remainingPercent, flexBasis: 0 }}
+              className="h-full rounded-r-full border border-dashed border-[var(--border-strong)] bg-transparent"
+            />
+          ) : null}
+        </div>
+      ) : (
+        <div
+          role="img"
+          aria-label={barAriaLabel}
+          className="mb-3.5 flex h-2.5 w-full items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/55"
+        />
+      )}
+
+      {/* 分项占比列表：放大醒目的百分比数字 + 精炼标签 + 轻灰小字备注 */}
       <ul
         className={cn(
           'divide-y border-t',
@@ -154,24 +279,66 @@ function SubjectGradingSection({
             : 'divide-[var(--border-hairline)] border-[var(--border-hairline)]',
         )}
       >
-        {grading.items.map((item) => (
+        {model.rows.map((row) => (
           <li
-            key={`${subject.id}-${item.label}`}
-            className="flex flex-col gap-0.5 py-2.5 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
+            key={`${subject.id}-${row.item.label}`}
+            className="flex items-start justify-between gap-4 py-3"
           >
-            <div className="min-w-0 leading-relaxed">
-              <span className="font-semibold text-[var(--ink-primary)]">
-                {item.label}
-              </span>
-              {item.note ? (
-                <span className="ml-1.5 text-[11px] text-[var(--ink-muted)]">
-                  {item.note}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: row.color }}
+                  className={cn(
+                    'h-2 w-2 shrink-0 rounded-[2px]',
+                    row.percent === null &&
+                      'border border-dashed border-[var(--border-strong)] bg-transparent',
+                  )}
+                />
+                <span
+                  className={cn(
+                    'truncate text-[13px] leading-snug',
+                    row.isPrimary
+                      ? 'font-bold text-[var(--ink-primary)]'
+                      : 'font-semibold text-[var(--ink-secondary)]',
+                  )}
+                >
+                  {row.item.label}
                 </span>
+              </div>
+              {row.item.note ? (
+                <p className="mt-1 pl-4 text-[11px] leading-snug text-[var(--ink-muted)]">
+                  {row.item.note}
+                </p>
               ) : null}
             </div>
-            <span className="mono shrink-0 self-start text-[12px] font-bold text-[var(--ink-primary)] tabular-nums sm:self-auto">
-              {item.weight}
-            </span>
+
+            {row.percent !== null ? (
+              <div
+                className={cn(
+                  'mono shrink-0 self-center text-right leading-none tabular-nums',
+                  row.isPrimary
+                    ? 'text-[var(--subject-accent)]'
+                    : 'text-[var(--ink-primary)]',
+                )}
+              >
+                <span className="text-2xl font-bold sm:text-[26px]">
+                  {row.numberText}
+                </span>
+                <span
+                  className={cn(
+                    'ml-0.5 text-xs font-semibold',
+                    row.isPrimary ? 'opacity-85' : 'text-[var(--ink-muted)]',
+                  )}
+                >
+                  %
+                </span>
+              </div>
+            ) : (
+              <span className="mono shrink-0 self-center text-xs font-semibold text-[var(--ink-muted)]">
+                {row.item.weight}
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -500,11 +667,6 @@ export function PortalHome() {
             </button>
           );
         })}
-        {isDesktop ? (
-          <p className="px-2 pb-1 pt-1.5 text-[10px] text-[var(--ink-muted)]">
-            单击定位 · 双击进入已上线课程
-          </p>
-        ) : null}
       </motion.div>
     );
   };
@@ -584,13 +746,13 @@ export function PortalHome() {
         <section className="mb-12 flex flex-col gap-8 border-b border-[var(--border-hairline)] pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-8 xl:gap-12">
           <div className="min-w-0 max-w-2xl flex-1">
             <p className="mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
-              MULTI-SUBJECT STUDY WORKSPACE · OFFLINE-FIRST
+              STUDY WORKSPACE
             </p>
             <h1 className="font-serif-title mt-2.5 text-balance text-[34px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[40px] xl:text-[44px]">
               电子科技大学期末复习工作台
             </h1>
-            <p className="mt-4 text-[14.5px] leading-[1.7] text-[var(--ink-secondary)] sm:text-[15.5px]">
-              按开课学院系统归档课程复习包，统一整合深度精讲、交互演练台、题库强化与速记闪卡，并附各科成绩构成说明。学习进度按课程独立保存在本地，全程静音、离线可用。
+            <p className="mt-3 text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
+              按学院归档，集成精讲、演练、题库与闪卡。
             </p>
           </div>
 
@@ -873,10 +1035,10 @@ export function PortalHome() {
                       {group.college}
                     </h2>
                     <p className="mono mt-1 text-[11.5px] text-[var(--ink-muted)] tabular-nums">
-                      共收录 {group.subjects.length} 门课程 · 已上线{' '}
-                      {group.activeSubjects.length} 门
+                      {group.subjects.length} 门课程 · 已上线{' '}
+                      {group.activeSubjects.length}
                       {group.comingSoonSubjects.length > 0
-                        ? ` · 筹备中 ${group.comingSoonSubjects.length} 门`
+                        ? ` · 筹备中 ${group.comingSoonSubjects.length}`
                         : ''}
                     </p>
                   </div>
@@ -1219,12 +1381,9 @@ export function PortalHome() {
           </div>
         </div>
 
-        {/* 极简底部说明 */}
-        <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--ink-muted)]">
-          <p>
-            本地持久化：IndexedDB（<span className="mono">uestc_finals_hub_db</span>）按课程隔离 · 支持 JSON 导入导出备份
-          </p>
-          <p className="mono">SWISS GRID · ZERO AUDIO · OFFLINE PWA</p>
+        {/* 极简底部行 */}
+        <footer className="mt-16 border-t border-[var(--border-hairline)] pt-5 text-xs text-[var(--ink-muted)]">
+          <p className="mono">UESTCFinalsHub · 进度仅存本地</p>
         </footer>
       </main>
 

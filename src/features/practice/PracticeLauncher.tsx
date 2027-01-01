@@ -53,7 +53,7 @@ export function PracticeLauncher({
         >
           <span className="flex items-center gap-2">
             <Info className="h-4 w-4 shrink-0 text-subject" aria-hidden="true" />
-            <span>当前错题本为空，完成一轮练习后答错的题目会自动收录于此。</span>
+            <span>暂无错题记录</span>
           </span>
           {onDismissNotice && (
             <button
@@ -82,7 +82,7 @@ export function PracticeLauncher({
           transition={SPRING_SNAPPY}
           onClick={() => onStartQuiz('all')}
           className={cn(
-            'group flex min-h-[144px] flex-col rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
+            'group flex min-h-[116px] flex-col justify-between rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
             'transition-[border-color,background-color,box-shadow] duration-150',
             isAllDisabled
               ? 'cursor-not-allowed opacity-55'
@@ -97,13 +97,13 @@ export function PracticeLauncher({
               {totalCount} 题
             </span>
           </div>
-          <h3 className="text-[15px] font-semibold text-ink">全题库顺序刷题</h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            完整 <span className="tabular-nums font-medium text-ink-secondary">{totalCount}</span> 题地毯式排查，零死角覆盖全部考纲点
-          </p>
+          <div>
+            <h3 className="text-[15px] font-semibold text-ink">全题库顺序刷题</h3>
+            <p className="mt-0.5 text-xs text-ink-muted">按序全量练习</p>
+          </div>
         </motion.button>
 
-        {/* 随机 20 题冲刺 */}
+        {/* 随机冲刺 */}
         <motion.button
           type="button"
           disabled={isAllDisabled}
@@ -111,7 +111,7 @@ export function PracticeLauncher({
           transition={SPRING_SNAPPY}
           onClick={() => onStartQuiz('random')}
           className={cn(
-            'group flex min-h-[144px] flex-col rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
+            'group flex min-h-[116px] flex-col justify-between rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
             'transition-[border-color,background-color,box-shadow] duration-150',
             isAllDisabled
               ? 'cursor-not-allowed opacity-55'
@@ -126,10 +126,10 @@ export function PracticeLauncher({
               {mockCount} 题
             </span>
           </div>
-          <h3 className="text-[15px] font-semibold text-ink">随机 {mockCount} 题冲刺</h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            随机抽取 <span className="tabular-nums font-medium text-ink-secondary">{mockCount}</span> 题，覆盖全 <span className="tabular-nums">{modules.length}</span> 大专题，检验综合水平
-          </p>
+          <div>
+            <h3 className="text-[15px] font-semibold text-ink">随机 {mockCount} 题冲刺</h3>
+            <p className="mt-0.5 text-xs text-ink-muted tabular-nums">{modules.length} 专题抽选</p>
+          </div>
         </motion.button>
 
         {/* 计算题专项（仅当本科目存在计算题时展示） */}
@@ -140,7 +140,7 @@ export function PracticeLauncher({
             transition={SPRING_SNAPPY}
             onClick={() => onStartQuiz('calc')}
             className={cn(
-              'group flex min-h-[144px] cursor-pointer flex-col rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
+              'group flex min-h-[116px] cursor-pointer flex-col justify-between rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
               'transition-[border-color,background-color,box-shadow] duration-150 hover:border-amber hover:shadow-[var(--shadow-sm)]',
             )}
           >
@@ -152,10 +152,10 @@ export function PracticeLauncher({
                 {calcCount} 题
               </span>
             </div>
-            <h3 className="text-[15px] font-semibold text-ink">高频计算专项</h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              集中攻克核心公式推导与数值换算实战题
-            </p>
+            <div>
+              <h3 className="text-[15px] font-semibold text-ink">高频计算专项</h3>
+              <p className="mt-0.5 text-xs text-ink-muted">公式与数值计算</p>
+            </div>
           </motion.button>
         ) : null}
 
@@ -168,7 +168,7 @@ export function PracticeLauncher({
           transition={SPRING_SNAPPY}
           onClick={() => onStartQuiz('wrong')}
           className={cn(
-            'group flex min-h-[144px] flex-col rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
+            'group flex min-h-[116px] flex-col justify-between rounded-2xl border border-hairline bg-card p-4 text-left shadow-[var(--shadow-xs)]',
             'transition-[border-color,background-color,box-shadow] duration-150',
             isWrongDisabled
               ? 'cursor-not-allowed opacity-65'
@@ -195,12 +195,12 @@ export function PracticeLauncher({
               {wrongCount} 题
             </span>
           </div>
-          <h3 className="text-[15px] font-semibold text-ink">错题本专项</h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            {isWrongDisabled
-              ? '错题本暂无记录，答错题目后将自动加入'
-              : '集中重练历史错题，答对后可原地移出'}
-          </p>
+          <div>
+            <h3 className="text-[15px] font-semibold text-ink">错题本专项</h3>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              {isWrongDisabled ? '暂无错题' : '重练历史错题'}
+            </p>
+          </div>
         </motion.button>
       </div>
 
@@ -211,7 +211,7 @@ export function PracticeLauncher({
             <FolderKanban className="h-4 w-4 text-subject" aria-hidden="true" />
             <span>按专题定向刷题</span>
           </h3>
-          <span className="tabular-nums text-xs text-ink-muted">共 {modules.length} 个专题</span>
+          <span className="tabular-nums text-xs text-ink-muted">{modules.length} 专题</span>
         </div>
 
         {modules.length === 0 ? (
@@ -256,7 +256,7 @@ export function PracticeLauncher({
                       {mod.name}
                     </div>
                     <div className="tabular-nums mt-0.5 text-xs text-ink-muted">
-                      共 {count} 题{calcCnt > 0 ? ` · 含 ${calcCnt} 道计算题` : ''}
+                      {count} 题{calcCnt > 0 ? ` · 计算 ${calcCnt}` : ''}
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />

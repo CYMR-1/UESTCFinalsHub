@@ -139,6 +139,111 @@ function parsePracticeMode(
   return null;
 }
 
+/** 解析成绩占比百分比（如 "60%"、"35.5%"），非数值返回 null */
+function parseGradingWeight(weight: string): number | null {
+  const m = weight.trim().match(/^(\d+(?:\.\d+)?)\s*%$/);
+  if (!m) return null;
+  const val = Number(m[1]);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+/** 按权重降序分配语义段色（零硬编码 hex，兼容亮暗双模式） */
+function getGradingSegmentColor(rank: number): string {
+  if (rank === 0) return 'var(--subject-accent)';
+  if (rank === 1) {
+    return 'color-mix(in srgb, var(--subject-accent) 44%, var(--border-strong))';
+  }
+  if (rank === 2) return 'var(--status-amber)';
+  if (rank === 3) return 'var(--status-ok)';
+  return 'var(--status-violet)';
+}
+
+/** 构建成绩占比降序分段视图模型 */
+function buildGradingModel(
+  items: { label: string; weight: string; note?: string }[],
+) {
+  const indexed = items.map((item, origIdx) => {
+    const percent = parseGradingWeight(item.weight);
+    const numberText =
+      percent !== null ? item.weight.trim().replace(/\s*%$/, '') : item.weight;
+    return { item, origIdx, percent, numberText };
+  });
+
+  indexed.sort((a, b) => {
+    if (a.percent === null && b.percent === null) return a.origIdx - b.origIdx;
+    if (a.percent === null) return 1;
+    if (b.percent === null) return -1;
+    if (b.percent !== a.percent) return b.percent - a.percent;
+    return a.origIdx - b.origIdx;
+  });
+
+  let numericRank = 0;
+  let totalPercent = 0;
+  const rows = indexed.map((entry) => {
+    if (entry.percent === null) {
+      return {
+        item: entry.item,
+        percent: null as number | null,
+        numberText: entry.numberText,
+        isPrimary: false,
+        color: 'var(--border-strong)',
+      };
+    }
+    const rank = numericRank;
+    numericRank += 1;
+    totalPercent += entry.percent;
+    return {
+      item: entry.item,
+      percent: entry.percent as number | null,
+      numberText: entry.numberText,
+      isPrimary: rank === 0,
+      color: getGradingSegmentColor(rank),
+    };
+  });
+
+  const hasNumeric = numericRank > 0;
+  const sumValid = hasNumeric && Math.abs(totalPercent - 100) <= 0.5;
+  const remainingPercent =
+    hasNumeric && totalPercent < 99.5 ? Math.max(0, 100 - totalPercent) : 0;
+
+  return {
+    rows,
+    hasNumeric,
+    totalPercent,
+    sumValid,
+    remainingPercent,
+  };
+}
+
+/** 中文拼音首字母排序比较器（与 PortalHome 保持严格一致） */
+const ZH_PINYIN_COLLATOR = new Intl.Collator('zh-Hans-CN-u-co-pinyin', {
+  sensitivity: 'base',
+  numeric: true,
+});
+
+/** 与首页 PortalHome 严格同序：按开课学院拼音 A→Z，院内已上线在前、筹备中在后，各自按拼音 A→Z */
+const ORDERED_SUBJECTS = (() => {
+  const map = new Map<string, (typeof SUBJECT_REGISTRY)[number][]>();
+  for (const subject of SUBJECT_REGISTRY) {
+    const list = map.get(subject.college);
+    if (list) list.push(subject);
+    else map.set(subject.college, [subject]);
+  }
+  return Array.from(map.entries())
+    .sort(([collegeA], [collegeB]) =>
+      ZH_PINYIN_COLLATOR.compare(collegeA, collegeB),
+    )
+    .flatMap(([, subjects]) => {
+      const active = subjects
+        .filter((s) => s.status === 'active')
+        .sort((a, b) => ZH_PINYIN_COLLATOR.compare(a.name, b.name));
+      const comingSoon = subjects
+        .filter((s) => s.status !== 'active')
+        .sort((a, b) => ZH_PINYIN_COLLATOR.compare(a.name, b.name));
+      return [...active, ...comingSoon];
+    });
+})();
+
 /** 乾淨的 Swiss 骨架屏（仅使用语义背景与 opacity 脉动） */
 function WorkbenchSkeleton() {
   return (
@@ -441,6 +546,16 @@ export function SubjectWorkbench() {
   const masteredCount = progress.masteredIds.length;
   const wrongCount = progress.wrongIds.length;
   const percent = totalKps > 0 ? Math.round((masteredCount / totalKps) * 100) : 0;
+  const gradingModel = useMemo(
+    () => buildGradingModel(meta?.grading.items ?? []),
+    [meta?.grading.items],
+  );
+  const gradingAriaLabel = gradingModel.hasNumeric
+    ? gradingModel.rows
+        .filter((r) => r.percent !== null)
+        .map((r) => `${r.item.label} ${r.item.weight}`)
+        .join('，')
+    : '成绩占比待核实';
 
   // 科目不存在或处于筹备中：友好引导返回大厅
   if (!meta || meta.status !== 'active') {
@@ -455,8 +570,8 @@ export function SubjectWorkbench() {
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
             {meta
-              ? '该课程尚在筹备规划中，暂未发布内容包。请先返回大厅学习已上线课程。'
-              : `未在课程清单中找到标识为 “${subjectId}” 的课程，请确认链接是否正确。`}
+              ? '该课程暂未发布内容包。'
+              : `未找到标识为 “${subjectId}” 的课程。`}
           </p>
           <Button
             variant="primary"
@@ -522,7 +637,7 @@ export function SubjectWorkbench() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-60">
                 <DropdownMenuLabel>切换复习课程</DropdownMenuLabel>
-                {SUBJECT_REGISTRY.map((subject) => {
+                {ORDERED_SUBJECTS.map((subject) => {
                   const active = subject.status === 'active';
                   const isCurrent = subject.id === meta.id;
                   const SubjectIcon = getSubjectIcon(subject.icon);
@@ -693,87 +808,139 @@ export function SubjectWorkbench() {
 
       {/* 主体区域（宽屏舒展主容器） */}
       <main className="mx-auto max-w-[1640px] px-4 pb-24 pt-6 sm:px-6 md:pb-14 lg:px-8 xl:px-10">
-        {/* 当前课程开课学院与成绩构成轻盈元信息带（画布直接铺展，细横线收束） */}
+        {/* 当前课程开课学院与成绩占比速览条（分段比例条 + 醒目占比数字，细横线收束） */}
         <section
           aria-label="课程开课学院与成绩构成"
-          className="mb-7 border-b border-[var(--border-hairline)] pb-4"
+          className="mb-7 space-y-3 border-b border-[var(--border-hairline)] pb-4"
         >
-          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
-            <div className="flex flex-col gap-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1.5">
-              <div className="flex min-w-0 items-center gap-1.5 text-[var(--ink-secondary)]">
-                <Building2
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)]"
-                  aria-hidden="true"
-                />
-                <span className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink-primary)]">
-                  开课学院
-                </span>
-                <span className="min-w-0 truncate leading-snug text-[var(--ink-secondary)]">
-                  {meta.college}
-                </span>
-              </div>
-              <span
+          {/* 第一行：学院归属与细则按钮（移动端细则单行不折行） */}
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <div className="flex min-w-0 items-center gap-1.5 text-[var(--ink-secondary)]">
+              <Building2
+                className="h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)]"
                 aria-hidden="true"
-                className="hidden h-3.5 w-px shrink-0 bg-[var(--border-strong)] sm:inline-block"
               />
-              <div className="flex min-w-0 items-center gap-1.5">
-                <Scale
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)]"
-                  aria-hidden="true"
-                />
-                <span className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink-primary)]">
-                  成绩构成
-                </span>
-                <span className="min-w-0 truncate rounded-[var(--p-radius-sm)] bg-[var(--subject-accent-soft)] px-2 py-0.5 text-[11px] font-semibold leading-snug text-[var(--subject-accent)]">
-                  {meta.grading.summary}
-                </span>
-              </div>
+              <span className="min-w-0 truncate leading-snug">
+                {meta.college}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                {meta.grading.items.map((item, idx) => (
-                  <div
-                    key={`${meta.id}-bar-${item.label}`}
-                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
-                  >
-                    {idx > 0 ? (
-                      <span
-                        aria-hidden="true"
-                        className="mr-1.5 hidden h-3 w-px bg-[var(--border-hairline)] sm:inline-block"
-                      />
-                    ) : null}
-                    <span className="text-[var(--ink-secondary)]">
-                      {item.label}
-                    </span>
-                    <span className="mono font-bold text-[var(--ink-primary)] tabular-nums">
-                      {item.weight}
-                    </span>
-                    {item.note ? (
-                      <span className="hidden text-[11px] text-[var(--ink-muted)] 2xl:inline">
-                        · {item.note}
-                      </span>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setCourseInfoOpen(true)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--p-radius-sm)] px-2 py-1 text-[11.5px] font-medium text-[var(--subject-accent)] transition-colors duration-[140ms] hover:bg-[var(--subject-accent-soft)]"
-              >
-                <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>细则</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setCourseInfoOpen(true)}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--p-radius-sm)] px-2 py-1 text-[11.5px] font-semibold text-[var(--subject-accent)] transition-colors duration-[140ms] hover:bg-[var(--subject-accent-soft)]"
+            >
+              <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>细则</span>
+            </button>
           </div>
 
-          {meta.grading.note ? (
-            <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
-              {meta.grading.note}
-            </p>
-          ) : null}
+          {/* 第二行：分段比例条 + 放大占比数字 */}
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-6">
+            <div className="flex items-center gap-2.5 lg:w-52 lg:shrink-0">
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold text-[var(--ink-primary)]">
+                <Scale
+                  className="h-3.5 w-3.5 text-[var(--subject-accent)]"
+                  aria-hidden="true"
+                />
+                <span>占比</span>
+              </span>
+
+              {gradingModel.hasNumeric ? (
+                <div
+                  role="img"
+                  aria-label={gradingAriaLabel}
+                  className="flex h-2.5 min-w-0 flex-1 gap-[2px] overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+                >
+                  {gradingModel.rows.map((row) =>
+                    row.percent !== null ? (
+                      <span
+                        key={`wb-seg-${meta.id}-${row.item.label}`}
+                        title={`${row.item.label} ${row.item.weight}`}
+                        style={{
+                          flexGrow: row.percent,
+                          flexBasis: 0,
+                          backgroundColor: row.color,
+                        }}
+                        className="h-full first:rounded-l-full last:rounded-r-full"
+                      />
+                    ) : null,
+                  )}
+                  {gradingModel.remainingPercent > 0 ? (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        flexGrow: gradingModel.remainingPercent,
+                        flexBasis: 0,
+                      }}
+                      className="h-full rounded-r-full border border-dashed border-[var(--border-strong)] bg-transparent"
+                    />
+                  ) : null}
+                </div>
+              ) : (
+                <div
+                  role="img"
+                  aria-label={gradingAriaLabel}
+                  className="h-2.5 min-w-0 flex-1 rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/55"
+                />
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+              {gradingModel.rows.map((row) => (
+                <div
+                  key={`${meta.id}-bar-${row.item.label}`}
+                  className="inline-flex min-w-0 items-baseline gap-1.5"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: row.color }}
+                    className={cn(
+                      'mb-[2px] h-2 w-2 shrink-0 self-center rounded-[2px]',
+                      row.percent === null &&
+                        'border border-dashed border-[var(--border-strong)] bg-transparent',
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      'truncate text-xs',
+                      row.isPrimary
+                        ? 'font-semibold text-[var(--ink-primary)]'
+                        : 'text-[var(--ink-secondary)]',
+                    )}
+                  >
+                    {row.item.label}
+                  </span>
+                  {row.percent !== null ? (
+                    <span
+                      className={cn(
+                        'mono shrink-0 whitespace-nowrap leading-none tabular-nums',
+                        row.isPrimary
+                          ? 'text-[var(--subject-accent)]'
+                          : 'text-[var(--ink-primary)]',
+                      )}
+                    >
+                      <span className="text-lg font-bold sm:text-[21px]">
+                        {row.numberText}
+                      </span>
+                      <span
+                        className={cn(
+                          'ml-0.5 text-[11px] font-semibold',
+                          row.isPrimary ? 'opacity-85' : 'text-[var(--ink-muted)]',
+                        )}
+                      >
+                        %
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="mono shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--ink-muted)]">
+                      {row.item.weight}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         {loading ? (
@@ -840,10 +1007,10 @@ export function SubjectWorkbench() {
                       <FlaskConical className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <h2 className="font-serif-title mt-4 text-xl font-bold text-[var(--ink-primary)]">
-                      《{meta.name}》暂未配置独立计算演练台
+                      暂无独立演练台
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                      本科目核心机制图示、对照表与交互式考点内容均已整合在知识精讲与题库演练中，可直接前往复习。
+                      本科目内容已整合至知识精讲与题库。
                     </p>
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                       <Button variant="primary" onClick={() => switchTab('learn')}>
@@ -974,7 +1141,7 @@ export function SubjectWorkbench() {
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
                   <Scale
@@ -983,37 +1150,124 @@ export function SubjectWorkbench() {
                   />
                   <span>成绩构成分项</span>
                 </span>
-                <Badge tone="subject" size="sm">
-                  {meta.grading.summary}
-                </Badge>
+                {!gradingModel.hasNumeric ? (
+                  <Badge tone="neutral" size="sm">
+                    待核实
+                  </Badge>
+                ) : !gradingModel.sumValid ? (
+                  <Badge tone="subject" size="sm">
+                    合计 {Math.round(gradingModel.totalPercent)}%
+                  </Badge>
+                ) : null}
               </div>
 
+              {/* 等比例分段条 */}
+              {gradingModel.hasNumeric ? (
+                <div
+                  role="img"
+                  aria-label={gradingAriaLabel}
+                  className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+                >
+                  {gradingModel.rows.map((row) =>
+                    row.percent !== null ? (
+                      <span
+                        key={`dlg-seg-${meta.id}-${row.item.label}`}
+                        title={`${row.item.label} ${row.item.weight}`}
+                        style={{
+                          flexGrow: row.percent,
+                          flexBasis: 0,
+                          backgroundColor: row.color,
+                        }}
+                        className="h-full first:rounded-l-full last:rounded-r-full"
+                      />
+                    ) : null,
+                  )}
+                  {gradingModel.remainingPercent > 0 ? (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        flexGrow: gradingModel.remainingPercent,
+                        flexBasis: 0,
+                      }}
+                      className="h-full rounded-r-full border border-dashed border-[var(--border-strong)] bg-transparent"
+                    />
+                  ) : null}
+                </div>
+              ) : (
+                <div
+                  role="img"
+                  aria-label={gradingAriaLabel}
+                  className="h-3 w-full rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/55"
+                />
+              )}
+
               <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--p-radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-card)]">
-                {meta.grading.items.map((item) => (
+                {gradingModel.rows.map((row) => (
                   <div
-                    key={`${meta.id}-dialog-${item.label}`}
-                    className="flex items-start justify-between gap-4 px-4 py-3"
+                    key={`${meta.id}-dialog-${row.item.label}`}
+                    className="flex items-start justify-between gap-4 px-4 py-3.5"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                        {item.label}
-                      </p>
-                      {item.note ? (
-                        <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                          {item.note}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: row.color }}
+                          className={cn(
+                            'h-2.5 w-2.5 shrink-0 rounded-[2px]',
+                            row.percent === null &&
+                              'border border-dashed border-[var(--border-strong)] bg-transparent',
+                          )}
+                        />
+                        <p
+                          className={cn(
+                            'text-sm leading-snug',
+                            row.isPrimary
+                              ? 'font-bold text-[var(--ink-primary)]'
+                              : 'font-semibold text-[var(--ink-secondary)]',
+                          )}
+                        >
+                          {row.item.label}
+                        </p>
+                      </div>
+                      {row.item.note ? (
+                        <p className="mt-1 pl-[18px] text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
+                          {row.item.note}
                         </p>
                       ) : null}
                     </div>
-                    <span className="mono shrink-0 rounded-[var(--p-radius-sm)] bg-[var(--subject-accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--subject-accent)] tabular-nums">
-                      {item.weight}
-                    </span>
+                    {row.percent !== null ? (
+                      <div
+                        className={cn(
+                          'mono shrink-0 self-center text-right leading-none tabular-nums',
+                          row.isPrimary
+                            ? 'text-[var(--subject-accent)]'
+                            : 'text-[var(--ink-primary)]',
+                        )}
+                      >
+                        <span className="text-2xl font-bold sm:text-[28px]">
+                          {row.numberText}
+                        </span>
+                        <span
+                          className={cn(
+                            'ml-0.5 text-xs font-semibold',
+                            row.isPrimary ? 'opacity-85' : 'text-[var(--ink-muted)]',
+                          )}
+                        >
+                          %
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="mono shrink-0 self-center text-xs font-semibold text-[var(--ink-muted)]">
+                        {row.item.weight}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
 
               {meta.grading.note ? (
-                <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-                  备注：{meta.grading.note}
+                <p className="text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
+                  {meta.grading.note}
                 </p>
               ) : null}
             </div>
@@ -1027,7 +1281,7 @@ export function SubjectWorkbench() {
           <DialogHeader>
             <DialogTitle>重置《{meta.shortName}》学习进度</DialogTitle>
             <DialogDescription>
-              此操作将清空该课程本地保存的全部已掌握考点与错题记录，且无法撤销。
+              清空本科目已掌握考点与错题记录，不可撤销。
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 px-6 py-5">
@@ -1050,7 +1304,7 @@ export function SubjectWorkbench() {
               </div>
             </div>
             <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-              建议在重置前先导出一份 JSON 备份文件，便于随时恢复历史记录。
+              可先导出 JSON 备份。
             </p>
           </div>
           <DialogFooter className="justify-between">
