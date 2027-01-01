@@ -5,10 +5,10 @@ import type { PracticeQuestion } from '@/types/subject';
  * 全部题目 isCalc: false，融合《习思想客观题部分回忆》《单选易错题》《2026选择题练习》与飞书 2026 修订版重点。
  */
 export const P2_QUESTIONS: PracticeQuestion[] = [
-  // ==================== 模块六补充：第7章（m6，q69–q72） ====================
+  // ==================== 第7章（ch07，q69–q72） ====================
   {
     id: 'q69',
-    module: 'm6',
+    module: 'ch07',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】建设中国特色社会主义教育强国的根本任务、根本目标和发展教育的根本尺度分别是？',
@@ -24,7 +24,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q70',
-    module: 'm6',
+    module: 'ch07',
     type: 'single',
     isCalc: false,
     stem: '全面建设社会主义现代化国家，教育、科技、人才是基础性、战略性支撑。关于三大战略对应的核心理念，表述正确的是？',
@@ -40,7 +40,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q71',
-    module: 'm6',
+    module: 'ch07',
     type: 'single',
     isCalc: false,
     stem: '自主创新是我们攀登世界科技高峰的必由之路。科技创新的源头是？',
@@ -51,7 +51,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q72',
-    module: 'm6',
+    module: 'ch07',
     type: 'tf',
     isCalc: false,
     stem: '判断：培养什么人、怎样培养人、为谁培养人的问题，是教育的根本问题，也是建设教育强国的核心课题。',
@@ -61,10 +61,10 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
       '正确。教材第7章与《临门一脚2026》原文核心论断。',
   },
 
-  // ==================== 模块七：第8–9章（m7，q73–q84） ====================
+  // ==================== 第8章（ch08）与第9章（ch09），q73–q84 ====================
   {
     id: 'q73',
-    module: 'm7',
+    module: 'ch08',
     type: 'single',
     isCalc: false,
     stem: '制度优势是一个政党、一个国家的最大优势。坚定中国特色社会主义制度自信，首先要坚定对什么的自信？',
@@ -80,7 +80,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q74',
-    module: 'm7',
+    module: 'ch08',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】新时代我国民主政治领域具有重大创新意义的标志性成果是？',
@@ -91,7 +91,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q75',
-    module: 'm7',
+    module: 'ch08',
     type: 'single',
     isCalc: false,
     stem: '关于全过程人民民主的制度载体和实现形式，对应完全正确的是？',
@@ -107,7 +107,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q76',
-    module: 'm7',
+    module: 'ch08',
     type: 'single',
     isCalc: false,
     stem: '统一战线是凝聚人心、汇聚力量的强大法宝。统一战线最鲜明的特征、最核心最根本的问题是？',
@@ -118,7 +118,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q77',
-    module: 'm7',
+    module: 'ch08',
     type: 'single',
     isCalc: false,
     stem: '民族团结是我国各族人民的生命线，民族团结之本以及新时代爱国统一战线的历史责任分别是？',
@@ -134,7 +134,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q78',
-    module: 'm7',
+    module: 'ch09',
     type: 'single',
     isCalc: false,
     stem: '中国特色社会主义法治之魂，也是我们的法治同西方资本主义国家的法治最大的区别在于？',
@@ -145,7 +145,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q79',
-    module: 'm7',
+    module: 'ch09',
     type: 'single',
     isCalc: false,
     stem: '全面推进依法治国的总抓手，以及坚持依宪治国、依宪执政的首要任务分别是？',
@@ -161,7 +161,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q80',
-    module: 'm7',
+    module: 'ch09',
     type: 'single',
     isCalc: false,
     stem: '建设法治中国必须坚持法治国家、法治政府、法治社会一体建设。其中，作为全面依法治国重点任务和主体工程的是？',
@@ -172,7 +172,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q81',
-    module: 'm7',
+    module: 'ch09',
     type: 'single',
     isCalc: false,
     stem: '推进全面依法治国的根本目的以及社会主义法律的基本属性分别是？',
@@ -188,7 +188,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q82',
-    module: 'm7',
+    module: 'ch08',
     type: 'tf',
     isCalc: false,
     stem: '判断：人民代表大会制度有效保证全体人民直接参与国家管理。',
@@ -199,7 +199,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q83',
-    module: 'm7',
+    module: 'ch09',
     type: 'tf',
     isCalc: false,
     stem: '判断：中国特色社会主义法治道路的核心要义是坚持党的领导、坚持中国特色社会主义制度、贯彻中国特色社会主义法治理论。',
@@ -210,7 +210,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q84',
-    module: 'm7',
+    module: 'ch08',
     type: 'tf',
     isCalc: false,
     stem: '判断：全过程人民民主是全链条、全方位、全覆盖的民主，是最广泛、最真实、最管用的民主。',
@@ -220,10 +220,10 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
       '正确。“三全”与“三最”是全过程人民民主的鲜明特色和显著优势。',
   },
 
-  // ==================== 模块八：第10–12章（m8，q85–q96） ====================
+  // ==================== 第10章（ch10）、第11章（ch11）、第12章（ch12），q85–q96 ====================
   {
     id: 'q85',
-    module: 'm8',
+    module: 'ch10',
     type: 'single',
     isCalc: false,
     stem: '推动社会主义文化繁荣兴盛的关键，以及当代中国哲学社会科学区别于其他哲学社会科学的根本标志分别是？',
@@ -239,7 +239,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q86',
-    module: 'm8',
+    module: 'ch10',
     type: 'single',
     isCalc: false,
     stem: '新闻舆论工作处在意识形态斗争前沿。做好新闻舆论工作的第一位要求和新形势下的关键分别是？',
@@ -255,7 +255,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q87',
-    module: 'm8',
+    module: 'ch10',
     type: 'single',
     isCalc: false,
     stem: '【2025春材料题延伸】中华文明具有五个突出特性。其中，从根本上决定了“中华民族必然走自己的路”和“国土不可分、国家不可乱、民族不可散、文明不可断的共同信念”的特性分别是？',
@@ -271,7 +271,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q88',
-    module: 'm8',
+    module: 'ch10',
     type: 'single',
     isCalc: false,
     stem: '满足人民精神文化需求、保障人民文化权益的基本途径，以及一个国家文化软实力从根本上取决于？',
@@ -287,7 +287,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q89',
-    module: 'm8',
+    module: 'ch11',
     type: 'single',
     isCalc: false,
     stem: '改善民生、实现发展成果由人民共享最重要、最直接的方式，以及促进共同富裕的基础性制度分别是？',
@@ -303,7 +303,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q90',
-    module: 'm8',
+    module: 'ch11',
     type: 'single',
     isCalc: false,
     stem: '保障和改善民生的重要方针、重要原则以及新时代加强社会建设的重要着力点分别是？',
@@ -319,7 +319,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q91',
-    module: 'm8',
+    module: 'ch11',
     type: 'single',
     isCalc: false,
     stem: '完善共建共治共享的社会治理体系。关于“共建、共治、共享”各自的作用定位，正确的是？',
@@ -335,7 +335,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q92',
-    module: 'm8',
+    module: 'ch12',
     type: 'single',
     isCalc: false,
     stem: '生态环境问题归根到底是什么问题？解决生态环境问题的治本之策是什么？',
@@ -351,7 +351,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q93',
-    module: 'm8',
+    module: 'ch12',
     type: 'single',
     isCalc: false,
     stem: '强化国土空间规划和用途管控，划定落实的“三条控制线”是指？',
@@ -367,7 +367,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q94',
-    module: 'm8',
+    module: 'ch10',
     type: 'tf',
     isCalc: false,
     stem: '判断：中华优秀传统文化是中国共产党的精神之源。',
@@ -378,7 +378,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q95',
-    module: 'm8',
+    module: 'ch11',
     type: 'tf',
     isCalc: false,
     stem: '判断：打赢脱贫攻坚战、消除绝对贫困，是全面建成小康社会的底线任务，是必须抓紧抓好的第一民生工程。',
@@ -389,7 +389,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q96',
-    module: 'm8',
+    module: 'ch12',
     type: 'tf',
     isCalc: false,
     stem: '判断：把制度建设作为生态文明建设的重中之重，必须构建产权清晰、多元参与、激励约束并重、系统完整的生态文明制度体系。',
@@ -399,10 +399,10 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
       '正确。教材第12章核心原话，同时牢记自然保护地体系以国家公园为主体。',
   },
 
-  // ==================== 模块九：第13–15章（m9，q97–q108） ====================
+  // ==================== 第13章（ch13）、第14章（ch14）、第15章（ch15），q97–q108 ====================
   {
     id: 'q97',
-    module: 'm9',
+    module: 'ch13',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】总体国家安全观是新时代国家安全工作的基本遵循。其宗旨、根本、基础和关键分别是？',
@@ -418,7 +418,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q98',
-    module: 'm9',
+    module: 'ch13',
     type: 'single',
     isCalc: false,
     stem: '构建统筹各领域安全的新安全格局，主阵地和主战场、以及保障国家安全的治本之策分别是？',
@@ -434,7 +434,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q99',
-    module: 'm9',
+    module: 'ch13',
     type: 'single',
     isCalc: false,
     stem: '关于重点领域国家安全的定位，作为“立国之基”和“人民群众安全感的晴雨表、社会安定的风向标”的分别是？',
@@ -450,7 +450,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q100',
-    module: 'm9',
+    module: 'ch14',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】新的征程上，推动人民军队高质量发展、赢得军事竞争和未来战争主动的关键因素是？',
@@ -461,7 +461,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q101',
-    module: 'm9',
+    module: 'ch14',
     type: 'single',
     isCalc: false,
     stem: '坚持党对人民军队绝对领导的根本制度和根本实现形式，以及加强军队建设的聚焦点和着力点分别是？',
@@ -477,7 +477,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q102',
-    module: 'm9',
+    module: 'ch14',
     type: 'single',
     isCalc: false,
     stem: '国防和军队现代化新“三步走”战略安排的三个时间节点和目标依次是？',
@@ -493,7 +493,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q103',
-    module: 'm9',
+    module: 'ch15',
     type: 'single',
     isCalc: false,
     stem: '“一国两制”方针的最高原则，以及特别行政区的宪制基础分别是？',
@@ -509,7 +509,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q104',
-    module: 'm9',
+    module: 'ch15',
     type: 'single',
     isCalc: false,
     stem: '在新时代党解决台湾问题的总体方略“十个坚持”中，作为“统一的历史方位”和“统一的战略支撑”的分别是？',
@@ -525,7 +525,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q105',
-    module: 'm9',
+    module: 'ch15',
     type: 'single',
     isCalc: false,
     stem: '关于香港特别行政区维护国家安全事务的责任划分，表述准确的是？',
@@ -541,7 +541,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q106',
-    module: 'm9',
+    module: 'ch13',
     type: 'tf',
     isCalc: false,
     stem: '判断：在政治安全、人民安全、国家利益至上的有机统一体中，政治安全居于中心地位，人民安全是根本保证。',
@@ -552,7 +552,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q107',
-    module: 'm9',
+    module: 'ch15',
     type: 'tf',
     isCalc: false,
     stem: '判断：特别行政区的高度自治权是中央授予的地方事务管理权，中央授予多少权力就享有多少权力，不存在所谓“剩余权力”。',
@@ -563,7 +563,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q108',
-    module: 'm9',
+    module: 'ch14',
     type: 'tf',
     isCalc: false,
     stem: '【易错辨析】判断：军民融合发展是兴国之举、强军之策；军政军民团结是实现富国和强军相统一的重要政治保障。',
@@ -573,10 +573,10 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
       '正确。《单选易错题》与教材第14章核心原文。',
   },
 
-  // ==================== 模块十：第16–17章（m10，q109–q118） ====================
+  // ==================== 第16章（ch16）与第17章（ch17），q109–q118 ====================
   {
     id: 'q109',
-    module: 'm10',
+    module: 'ch16',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】中国特色大国外交牢牢把握的主线，以及我国对外工作的出发点和落脚点分别是？',
@@ -592,7 +592,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q110',
-    module: 'm10',
+    module: 'ch16',
     type: 'single',
     isCalc: false,
     stem: '我国始终将周边置于外交全局的首要位置，秉持的周边外交理念以及加强同发展中国家（非洲）团结合作秉持的理念分别是？',
@@ -608,7 +608,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q111',
-    module: 'm10',
+    module: 'ch16',
     type: 'single',
     isCalc: false,
     stem: '推动构建新型国际关系要秉持的原则，以及构建新型政党关系所秉持的理念分别是？',
@@ -624,7 +624,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q112',
-    module: 'm10',
+    module: 'ch16',
     type: 'single',
     isCalc: false,
     stem: '在全人类共同价值中，“和平与发展”“公平正义”“民主自由”分别对应的定位是？',
@@ -640,7 +640,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q113',
-    module: 'm10',
+    module: 'ch17',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】党的政治建设的首要任务和党内政治生活的首要任务分别是？',
@@ -656,7 +656,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q114',
-    module: 'm10',
+    module: 'ch17',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】全面从严治党的治本之策，以及贯彻新时代党的组织路线的重点分别是？',
@@ -672,7 +672,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q115',
-    module: 'm10',
+    module: 'ch17',
     type: 'single',
     isCalc: false,
     stem: '关于反腐败斗争，最彻底的自我革命、新时代推进反腐败斗争的鲜明特征以及反腐倡廉的核心分别是？',
@@ -688,7 +688,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q116',
-    module: 'm10',
+    module: 'ch17',
     type: 'single',
     isCalc: false,
     stem: '坚持不敢腐、不能腐、不想腐一体推进。关于三者之间的逻辑定位，表述正确的是？',
@@ -704,7 +704,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q117',
-    module: 'm10',
+    module: 'ch17',
     type: 'tf',
     isCalc: false,
     stem: '判断：党性、党风、党纪是有机整体，其中党性是根本，党风是表现，党纪是保障；作风问题核心是党同人民群众的关系问题。',
@@ -715,7 +715,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q118',
-    module: 'm10',
+    module: 'ch17',
     type: 'tf',
     isCalc: false,
     stem: '判断：实现党的伟大自我革命的重要途径是自我管理、自我完善、自我革新、自我提高。',
@@ -725,7 +725,7 @@ export const P2_QUESTIONS: PracticeQuestion[] = [
       '错误。经典字词陷阱！四个自我重要途径是“自我净化、自我完善、自我革新、自我提高”，不是“自我管理”！',
   },
 
-  // ==================== 模块十一：历年真题客观题回忆专练（past-exams，q119–q136） ====================
+  // ==================== 历年真题客观题回忆专练（past-exams，q119–q136） ====================
   {
     id: 'q119',
     module: 'past-exams',

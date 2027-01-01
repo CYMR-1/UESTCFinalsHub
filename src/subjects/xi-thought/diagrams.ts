@@ -1,4 +1,5 @@
 import type { SvgDiagramItem, SvgNodeDetail } from '@/types/subject';
+import { EXTRA_KP_DIAGRAMS, EXTRA_SVG_NODE_DETAILS } from './diagrams-extra';
 
 /**
  * 动态结构流程图（100% 使用 src/styles/tokens.css 中定义的 --svg-* 语义变量，零硬编码色值）
@@ -435,9 +436,10 @@ export const KP_DIAGRAMS: Record<string, SvgDiagramItem> = {
       <text x="546" y="233" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--svg-ink)">大政方针：和平统一、一国两制 ｜ 根本动力：团结台胞争取民心</text>
     </svg>`,
   },
+  ...EXTRA_KP_DIAGRAMS,
 };
 
-/** SVG 交互热点节点详情映射（覆盖全部 8 张 SVG 的每个可点击节点，词条互不雷同） */
+/** SVG 交互热点节点详情映射（覆盖全部 18 张 SVG 的每个可点击节点，词条互不雷同） */
 export const SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
   kp03: [
     {
@@ -730,4 +732,5 @@ export const SVG_NODE_DETAILS: Record<string, SvgNodeDetail[]> = {
       desc: '体系涵盖内容全涵盖、对象全覆盖、责任全链条、制度全贯通（核心在领导、基础在全面、关键在严、要害在治）。',
     },
   ],
+  ...EXTRA_SVG_NODE_DETAILS,
 };

@@ -5,13 +5,13 @@ import type {
 } from '@/types/subject';
 
 /**
- * 模块五至模块八（第5–12章，kp29–kp63）核心知识点、深度精讲与对照表
+ * 第5–12章（ch05–ch12，kp29–kp63）核心知识点、深度精讲与对照表
  */
 export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
-  // ==================== 模块五：第5章 · 全面深化改革开放（m5，kp29–kp34） ====================
+  // ==================== 第5章：全面深化改革开放（ch05，kp29–kp34） ====================
   {
     id: 'kp29',
-    module: 'm5',
+    module: 'ch05',
     level: '分析',
     title: '改革开放是“关键一招”与全面深化改革是一场深刻革命',
     summary:
@@ -26,7 +26,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp30',
-    module: 'm5',
+    module: 'ch05',
     level: '熟记',
     title: '全面深化改革总目标（两句话关系）与“六个紧紧围绕”路线图',
     summary:
@@ -41,7 +41,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp31',
-    module: 'm5',
+    module: 'ch05',
     level: '分析',
     title: '推进国家治理体系和治理能力现代化',
     summary:
@@ -56,7 +56,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp32',
-    module: 'm5',
+    module: 'ch05',
     level: '熟记',
     title: '坚持全面深化改革开放的正确方向与“三个进一步解放”',
     summary:
@@ -70,7 +70,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp33',
-    module: 'm5',
+    module: 'ch05',
     level: '辨析',
     title: '全面深化改革的科学方法论与正确处理改革发展稳定关系',
     summary:
@@ -84,7 +84,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp34',
-    module: 'm5',
+    module: 'ch05',
     level: '理解',
     title: '改革开放永无止境 & 坚定不移扩大高水平对外开放',
     summary:
@@ -97,10 +97,10 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
       '多选高频：“改革开放永无止境”的四大依据常考全选；注意“制度型开放”四词：规则、规制、管理、标准。',
   },
 
-  // ==================== 模块六：第6–7章 · 高质量发展与科教人才（m6，kp35–kp44） ====================
+  // ==================== 第6–7章：推动高质量发展（ch06，kp35–kp40）与科教人才战略（ch07，kp41–kp44） ====================
   {
     id: 'kp35',
-    module: 'm6',
+    module: 'ch06',
     level: '熟记',
     title: '完整、准确、全面贯彻新发展理念的科学内涵与实践要求',
     summary:
@@ -114,7 +114,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp36',
-    module: 'm6',
+    module: 'ch06',
     level: '分析',
     title: '高质量发展的内涵、主线、战略基点与三大战略意义',
     summary:
@@ -128,7 +128,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp37',
-    module: 'm6',
+    module: 'ch06',
     level: '熟记',
     title: '加快发展新质生产力（2026 新大纲核心新增考点）',
     summary:
@@ -143,7 +143,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp38',
-    module: 'm6',
+    module: 'ch06',
     level: '辨析',
     title: '社会主义基本经济制度、“两个毫不动摇”与高水平市场经济体制',
     summary:
@@ -158,7 +158,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp39',
-    module: 'm6',
+    module: 'ch06',
     level: '分析',
     title: '加快构建新发展格局（以国内大循环为主体、国内国际双循环相互促进）',
     summary:
@@ -173,7 +173,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp40',
-    module: 'm6',
+    module: 'ch06',
     level: '熟记',
     title: '建设现代化经济体系：产业体系、乡村振兴、区域战略与新型城镇化',
     summary:
@@ -188,7 +188,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp41',
-    module: 'm6',
+    module: 'ch07',
     level: '辨析',
     title: '教育、科技、人才的基础性战略性支撑与三大战略',
     summary:
@@ -203,7 +203,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp42',
-    module: 'm6',
+    module: 'ch07',
     level: '熟记',
     title: '加快建设教育强国：根本问题、根本任务、根本目标与根本尺度',
     summary:
@@ -217,7 +217,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp43',
-    module: 'm6',
+    module: 'ch07',
     level: '分析',
     title: '实现高水平科技自立自强的重大意义、自主创新与国家战略科技力量',
     summary:
@@ -232,7 +232,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp44',
-    module: 'm6',
+    module: 'ch07',
     level: '理解',
     title: '加快建设人才强国：人才是实现民族振兴赢得国际竞争主动的战略资源',
     summary:
@@ -245,10 +245,10 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
       '多选辨析：人才是“人力资源中能力和素质较高的劳动者”“赢得国际竞争主动的战略资源”，注意排除“我们党执政的最大底气（人民）”“第一动力（创新）”。',
   },
 
-  // ==================== 模块七：第8–9章 · 人民民主与法治中国（m7，kp45–kp52） ====================
+  // ==================== 第8–9章：全过程人民民主（ch08，kp45–kp49）与全面依法治国（ch09，kp50–kp52） ====================
   {
     id: 'kp45',
-    module: 'm7',
+    module: 'ch08',
     level: '熟记',
     title: '坚定不移走中国特色社会主义政治发展道路',
     summary:
@@ -261,7 +261,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp46',
-    module: 'm7',
+    module: 'ch08',
     level: '熟记',
     title: '全过程人民民主的本质属性、“四个统一”“三全”与“三最”',
     summary:
@@ -276,7 +276,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp47',
-    module: 'm7',
+    module: 'ch08',
     level: '熟记',
     title: '健全人民当家作主制度体系（根本政治制度与基本政治制度）',
     summary:
@@ -290,7 +290,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp48',
-    module: 'm7',
+    module: 'ch08',
     level: '熟记',
     title: '全面发展协商民主与巩固发展新时代爱国统一战线',
     summary:
@@ -304,7 +304,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp49',
-    module: 'm7',
+    module: 'ch08',
     level: '熟记',
     title: '铸牢中华民族共同体意识与促进海内外中华儿女大团结',
     summary:
@@ -318,7 +318,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp50',
-    module: 'm7',
+    module: 'ch09',
     level: '熟记',
     title: '中国特色社会主义法治道路的核心要义与必须坚持的五项原则',
     summary:
@@ -333,7 +333,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp51',
-    module: 'm7',
+    module: 'ch09',
     level: '熟记',
     title: '全面依法治国的总目标、总抓手与统筹处理四大重大关系',
     summary:
@@ -347,7 +347,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp52',
-    module: 'm7',
+    module: 'ch09',
     level: '分析',
     title: '加快建设更高水平法治中国（依宪治国、工作布局与智慧法治）',
     summary:
@@ -361,10 +361,10 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
       '【2025年秋简答第 4 题原题】单选高频考“全面依法治国的重点任务和主体工程=法治政府建设”“依宪治国首要任务=全面贯彻实施宪法”。',
   },
 
-  // ==================== 模块八：第10–12章 · 文化、民生与生态文明（m8，kp53–kp63） ====================
+  // ==================== 第10–12章：文化强国（ch10）、民生与社会建设（ch11）、生态文明（ch12） ====================
   {
     id: 'kp53',
-    module: 'm8',
+    module: 'ch10',
     level: '分析',
     title: '文化繁荣兴盛的四重必然要求、文化自信与文化发展道路',
     summary:
@@ -379,7 +379,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp54',
-    module: 'm8',
+    module: 'ch10',
     level: '熟记',
     title: '建设具有强大凝聚力和引领力的社会主义意识形态',
     summary:
@@ -394,7 +394,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp55',
-    module: 'm8',
+    module: 'ch10',
     level: '分析',
     title: '社会主义核心价值观、伟大建党精神谱系与提高国家文化软实力',
     summary:
@@ -409,7 +409,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp56',
-    module: 'm8',
+    module: 'ch10',
     level: '熟记',
     title: '中华文明五个突出特性与推动中华优秀传统文化“两创”',
     summary:
@@ -423,7 +423,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp57',
-    module: 'm8',
+    module: 'ch11',
     level: '分析',
     title: '让人民生活幸福是“国之大者”与保障和改善民生五要素',
     summary:
@@ -437,7 +437,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp58',
-    module: 'm8',
+    module: 'ch11',
     level: '熟记',
     title: '提高人民生活品质的四大着力点（三次分配、就业、社保与健康中国）',
     summary:
@@ -453,7 +453,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp59',
-    module: 'm8',
+    module: 'ch11',
     level: '熟记',
     title: '在共建共治共享中推进社会治理现代化与城乡社区基层治理',
     summary:
@@ -468,7 +468,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp60',
-    module: 'm8',
+    module: 'ch12',
     level: '理解',
     title: '坚持人与自然和谐共生：生态兴则文明兴',
     summary:
@@ -483,7 +483,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp61',
-    module: 'm8',
+    module: 'ch12',
     level: '分析',
     title: '绿水青山就是金山银山的科学内涵与绿色低碳发展的治本之策',
     summary:
@@ -497,7 +497,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp62',
-    module: 'm8',
+    module: 'ch12',
     level: '熟记',
     title: '建设美丽中国：山水林田湖草沙一体化、三条控制线与生态制度体系',
     summary:
@@ -512,7 +512,7 @@ export const P2_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp63',
-    module: 'm8',
+    module: 'ch12',
     level: '熟记',
     title: '共谋全球生态文明建设之路与共建清洁美丽世界',
     summary:

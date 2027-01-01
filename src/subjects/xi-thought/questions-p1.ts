@@ -1,14 +1,14 @@
 import type { PracticeQuestion } from '@/types/subject';
 
 /**
- * 期末练习题上半部分（q01–q68，覆盖模块一至模块六：导论至第6章）
+ * 期末练习题上半部分（q01–q68，覆盖导论至第6章：intro、ch01–ch06）
  * 全部题目 isCalc: false，融合《2026选择题练习》《临门一脚2026新大纲》《单选易错题》与电子科大历年真题考点。
  */
 export const P1_QUESTIONS: PracticeQuestion[] = [
-  // ==================== 模块一：导论（m1，q01–q11） ====================
+  // ==================== 导论（intro，q01–q11） ====================
   {
     id: 'q01',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '“十个明确”“十四个坚持”“十三个方面成就”“六个必须坚持”内在贯通、有机统一，共同构成了习近平新时代中国特色社会主义思想的科学体系。其中，构成这一思想体系的“四梁八柱”、发挥着统摄作用的是？',
@@ -19,7 +19,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q02',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '党的二十大提出的“六个必须坚持”是习近平新时代中国特色社会主义思想的世界观、方法论和贯穿其中的立场观点方法的重要体现。在这“六个必须坚持”中，必须坚持守正创新是？',
@@ -30,7 +30,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q03',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '下列哪一项不属于习近平新时代中国特色社会主义思想科学回答的“三大重大时代课题”？',
@@ -46,7 +46,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q04',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '贯穿习近平新时代中国特色社会主义思想的一根红线是？',
@@ -57,7 +57,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q05',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '在“六个必须坚持”中，体现“辩证唯物主义普遍联系的原理”、作为基本思想和工作方法的是？',
@@ -68,7 +68,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q06',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '把习近平新时代中国特色社会主义思想确立为党必须长期坚持的指导思想并写入党章，以及将其载入宪法的会议分别是？',
@@ -84,7 +84,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q07',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '我们党坚定信仰信念、把握历史主动的根本所在是？',
@@ -100,7 +100,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q08',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '关于“两个结合”中“魂脉”与“根脉”的准确表述是？',
@@ -116,7 +116,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q09',
-    module: 'm1',
+    module: 'intro',
     type: 'single',
     isCalc: false,
     stem: '在党的哪次重要会议上明确了习近平同志党中央的核心、全党的核心地位，又在哪次会议上正式概括提出“两个确立”的决定性意义？',
@@ -132,7 +132,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q10',
-    module: 'm1',
+    module: 'intro',
     type: 'tf',
     isCalc: false,
     stem: '【历年真题回忆】判断：“两个结合”中的第一个结合是把马克思主义基本原理同中华优秀传统文化相结合。',
@@ -143,7 +143,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q11',
-    module: 'm1',
+    module: 'intro',
     type: 'tf',
     isCalc: false,
     stem: '判断：“十四个坚持”构成了新时代坚持和发展中国特色社会主义的基本方略，是在治国理政各方面作出的理论分析和政策指导。',
@@ -153,10 +153,10 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
       '正确。“十个明确”是主体内容与四梁八柱，“十四个坚持”是新时代坚持和发展中国特色社会主义的基本方略。',
   },
 
-  // ==================== 模块二：第1章（m2，q12–q22） ====================
+  // ==================== 第1章（ch01，q12–q22） ====================
   {
     id: 'q12',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '改革开放以来我们取得一切成绩和进步的根本原因归结起来就是道路、理论体系、制度、文化四个方面。其中，作为当代中国发展进步根本制度保障的是？',
@@ -172,7 +172,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q13',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】新时代坚持和发展中国特色社会主义，必须坚定“四个自信”。我们坚定“四个自信”的理论支撑和根本依据是？',
@@ -188,7 +188,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q14',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '坚定中国特色社会主义道路自信、理论自信、制度自信，说到底是要坚定？',
@@ -199,7 +199,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q15',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '中国特色社会主义进入新时代是我们党作出的重大政治判断，作出这一重大判断的基本依据是？',
@@ -215,7 +215,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q16',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '在“四个全面”战略布局中，居于引领地位的是？',
@@ -226,7 +226,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q17',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '科学社会主义基本原则是马克思主义的核心内容，这些基本原则第一次得到全面阐述的著作是？',
@@ -237,7 +237,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q18',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '关系党的事业兴衰成败第一位的问题，以及国家的生命线、人民的幸福线分别是？',
@@ -253,7 +253,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q19',
-    module: 'm2',
+    module: 'ch01',
     type: 'single',
     isCalc: false,
     stem: '中国特色社会主义不是从天上掉下来的，而是从六个历史时间维度中得来的。下列时间跨度对应错误的是？',
@@ -269,7 +269,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q20',
-    module: 'm2',
+    module: 'ch01',
     type: 'tf',
     isCalc: false,
     stem: '判断：新时代我国社会主要矛盾发生了关系全局的历史性变化，说明我国已经不再处于社会主义初级阶段。',
@@ -280,7 +280,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q21',
-    module: 'm2',
+    module: 'ch01',
     type: 'tf',
     isCalc: false,
     stem: '【历年真题回忆】判断：中国特色社会主义是党和人民历经千辛万苦、付出巨大代价取得的根本成就，是实现中华民族伟大复兴的必由之路，主要贡献者是习近平。',
@@ -291,7 +291,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q22',
-    module: 'm2',
+    module: 'ch01',
     type: 'tf',
     isCalc: false,
     stem: '判断：中国特色社会主义是社会主义而不是其他什么主义，公有制为主体和共同富裕是最重要的社会主义底色。',
@@ -301,10 +301,10 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
       '正确。中国特色社会主义坚持科学社会主义基本原则，政治上坚持党的领导与人民当家作主，经济上坚持公有制为主体与共同富裕。',
   },
 
-  // ==================== 模块三：第2章（m3，q23–q34） ====================
+  // ==================== 第2章（ch02，q23–q34） ====================
   {
     id: 'q23',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '【历年真题回忆】实现中华民族伟大复兴的中国梦，其本质是？',
@@ -320,7 +320,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q24',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '中国式现代化既有各国现代化的共同特征，更有基于自己国情的中国特色。其中，中国式现代化的“显著特征”是？',
@@ -336,7 +336,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q25',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '【历年真题回忆】中国式现代化区别于西方现代化的“显著标志”是？',
@@ -352,7 +352,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q26',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '在党的二十大报告提出的“五个必由之路”中，中国人民创造历史伟业的必由之路是？',
@@ -363,7 +363,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q27',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '我国现代化建设的出发点和落脚点是？',
@@ -379,7 +379,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q28',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '在中国共产党领导人民探索中国式现代化的四个历史阶段中，为实现现代化奠定了“根本政治前提和制度基础”的时期是？',
@@ -395,7 +395,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q29',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '关于从 2020 年到 2035 年基本实现社会主义现代化的目标要求，下列明确表述为“建成”而非“基本建成”的一组是？',
@@ -411,7 +411,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q30',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '近代中国谋求现代化的第一份蓝图是？',
@@ -422,7 +422,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q31',
-    module: 'm3',
+    module: 'ch02',
     type: 'single',
     isCalc: false,
     stem: '中国共产党和中国人民最显著的精神标识是？',
@@ -433,7 +433,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q32',
-    module: 'm3',
+    module: 'ch02',
     type: 'tf',
     isCalc: false,
     stem: '判断：全面建成小康社会中，“小康”讲的是发展的平衡性、协调性、可持续性，“全面”讲的是发展水平。',
@@ -444,7 +444,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q33',
-    module: 'm3',
+    module: 'ch02',
     type: 'tf',
     isCalc: false,
     stem: '判断：中国式现代化是中国共产党领导的社会主义现代化，这是对中国式现代化的定性，是管总、管根本的。',
@@ -455,7 +455,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q34',
-    module: 'm3',
+    module: 'ch02',
     type: 'tf',
     isCalc: false,
     stem: '判断：中国式现代化是强国建设、民族复兴的唯一正确道路，同时也是坚持和发展中国特色社会主义的必由之路。',
@@ -465,10 +465,10 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
       '错误。后半句偷换概念！“坚持和发展中国特色社会主义的必由之路”是“坚持党的全面领导”（或“改革开放”）；中国式现代化是强国建设、民族复兴的唯一正确道路。',
   },
 
-  // ==================== 模块四：第3–4章（m4，q35–q46） ====================
+  // ==================== 第3章（ch03）与第4章（ch04），q35–q46 ====================
   {
     id: 'q35',
-    module: 'm4',
+    module: 'ch03',
     type: 'single',
     isCalc: false,
     stem: '【历年真题回忆】中国特色社会主义最本质的特征、中国特色社会主义制度的最大优势是？',
@@ -479,7 +479,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q36',
-    module: 'm4',
+    module: 'ch03',
     type: 'single',
     isCalc: false,
     stem: '坚持和加强党的全面领导，使党的政治领导力、思想引领力、群众组织力、社会号召力显著增强。其中，马克思主义政党第一位的能力是？',
@@ -490,7 +490,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q37',
-    module: 'm4',
+    module: 'ch03',
     type: 'single',
     isCalc: false,
     stem: '【历年真题回忆】我们党坚如磐石、坚不可摧的力量根基是党的哪项能力？',
@@ -501,7 +501,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q38',
-    module: 'm4',
+    module: 'ch03',
     type: 'single',
     isCalc: false,
     stem: '党的领导的最高原则是？',
@@ -517,7 +517,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q39',
-    module: 'm4',
+    module: 'ch04',
     type: 'single',
     isCalc: false,
     stem: '【历年真题回忆】人民在一个国家的地位是由这个国家的什么决定的？',
@@ -528,7 +528,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q40',
-    module: 'm4',
+    module: 'ch04',
     type: 'single',
     isCalc: false,
     stem: '习近平指出：“时代是出卷人，我们是答卷人，人民是阅卷人。”我们党做好一切工作的价值取向和根本标准是？',
@@ -539,7 +539,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q41',
-    module: 'm4',
+    module: 'ch04',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】贯彻党的群众路线必须以知促行、以行促知，做到知行合一。其中，“知”是？',
@@ -550,7 +550,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q42',
-    module: 'm4',
+    module: 'ch04',
     type: 'single',
     isCalc: false,
     stem: '现代化的最终目标是实现？',
@@ -566,7 +566,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q43',
-    module: 'm4',
+    module: 'ch03',
     type: 'single',
     isCalc: false,
     stem: '在党的领导制度体系六大制度中，明确这一制度体系“主体内容”和“价值追求”的分别是？',
@@ -582,7 +582,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q44',
-    module: 'm4',
+    module: 'ch03',
     type: 'tf',
     isCalc: false,
     stem: '判断：党的领导制度是我国的根本政治制度。',
@@ -593,7 +593,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q45',
-    module: 'm4',
+    module: 'ch03',
     type: 'tf',
     isCalc: false,
     stem: '判断：党的领导是全面的、系统的、整体的，意味着党组织要事无巨细包揽包办政府、企业和社会组织的一切具体事务。',
@@ -604,7 +604,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q46',
-    module: 'm4',
+    module: 'ch04',
     type: 'tf',
     isCalc: false,
     stem: '判断：共同富裕是全体人民共同富裕、物质生活和精神生活都富裕，但不是所有人同时富裕、所有地区同时达到一个富裕水准。',
@@ -614,10 +614,10 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
       '正确。【2026春材料题考点】共同富裕不是整齐划一的平均主义，也不是同时同等同步富裕，而是分阶段促进、先富带后富的长期过程。',
   },
 
-  // ==================== 模块五：第5章（m5，q47–q56） ====================
+  // ==================== 第5章（ch05，q47–q56） ====================
   {
     id: 'q47',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '牢牢把握全面深化改革开放的正确方向，必须推进“三个进一步解放”。其中，作为改革开放鲜明特征和首要任务的是？',
@@ -633,7 +633,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q48',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '统筹推进各领域各方面改革开放，作为主线和突破口的分别是？',
@@ -649,7 +649,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q49',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '富有中国特色、符合中国国情的改革方法是？',
@@ -660,7 +660,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q50',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '正确处理改革、发展、稳定关系的“结合点”是？',
@@ -671,7 +671,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q51',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '对全面深化改革进行总体擘画、确定总目标和时间表路线图，实现改革由局部探索向系统集成全面深化转变的划时代会议是？',
@@ -687,7 +687,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q52',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '在全面深化改革总目标的两句话中，“完善和发展中国特色社会主义制度”与“推进国家治理体系和治理能力现代化”分别规定了？',
@@ -703,7 +703,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q53',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '在全面深化改革“六个紧紧围绕”路线图中，深化生态文明体制改革要紧紧围绕？',
@@ -719,7 +719,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q54',
-    module: 'm5',
+    module: 'ch05',
     type: 'single',
     isCalc: false,
     stem: '新时代坚持和发展中国特色社会主义的根本动力是？',
@@ -730,7 +730,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q55',
-    module: 'm5',
+    module: 'ch05',
     type: 'tf',
     isCalc: false,
     stem: '判断：国家治理体系和治理能力是一个国家制度和制度执行能力的集中体现，二者相辅相成、有机统一。',
@@ -741,7 +741,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q56',
-    module: 'm5',
+    module: 'ch05',
     type: 'tf',
     isCalc: false,
     stem: '判断：新时代全面深化改革的关键所在是进一步解放和发展社会生产力。',
@@ -751,10 +751,10 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
       '错误。精准区分：“解放和发展社会生产力”是改革开放的鲜明特征和首要任务；“解放和增强社会活力”才是新时代全面深化改革的关键所在！',
   },
 
-  // ==================== 模块六：第6章（m6，q57–q68） ====================
+  // ==================== 第6章（ch06，q57–q68） ====================
   {
     id: 'q57',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】党的十八大以来，我们党对经济社会发展提出了许多重大理论和战略，其中最重要、最主要的是？',
@@ -765,7 +765,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q58',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '在新发展理念中，开放发展与协调发展分别注重解决什么问题？',
@@ -781,7 +781,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q59',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '高质量发展是全面建设社会主义现代化国家的首要任务。推动高质量发展的主线和战略基点分别是？',
@@ -797,7 +797,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q60',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '【2026新大纲】关于“新质生产力”，下列说法错误的是？',
@@ -813,7 +813,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q61',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '构建高水平社会主义市场经济体制，关键是要处理好？',
@@ -824,7 +824,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q62',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】构建新发展格局最本质的特征是？',
@@ -840,7 +840,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q63',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】加快建设以实体经济为支撑的现代化产业体系。其中，支撑我国国际竞争力的基石以及引领国家未来产业发展的决定性力量分别是？',
@@ -856,7 +856,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q64',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '社会主义现代化强国的根基，以及实施乡村振兴战略的总方针分别是？',
@@ -872,7 +872,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q65',
-    module: 'm6',
+    module: 'ch06',
     type: 'single',
     isCalc: false,
     stem: '【易错辨析】新形势下促进区域协调发展，要深入实施区域协调发展战略、区域重大战略、主体功能区战略。下列属于“区域协调发展战略”的是？',
@@ -888,7 +888,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q66',
-    module: 'm6',
+    module: 'ch06',
     type: 'tf',
     isCalc: false,
     stem: '判断：要推动国有资本和国有企业“做强做优做大”，促进民营经济“做大做优做强”。',
@@ -899,7 +899,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q67',
-    module: 'm6',
+    module: 'ch06',
     type: 'tf',
     isCalc: false,
     stem: '判断：健全主体功能区制度，逐步形成的空间格局分为城市化地区、农产品主产区、科技园区和生态功能区。',
@@ -910,7 +910,7 @@ export const P1_QUESTIONS: PracticeQuestion[] = [
   },
   {
     id: 'q68',
-    module: 'm6',
+    module: 'ch06',
     type: 'tf',
     isCalc: false,
     stem: '判断：推进以人为核心的新型城镇化，要把加快农业转移人口市民化作为首要任务。',

@@ -5,14 +5,14 @@ import type {
 } from '@/types/subject';
 
 /**
- * 模块一至模块四（导论–第4章，kp01–kp28）核心知识点、深度精讲与对照表
+ * 导论至第4章（intro / ch01–ch04，kp01–kp28）核心知识点、深度精讲与对照表
  * 深度融合 2023 版统编教材、飞书《习思想 2026-6-15 修订》与电子科大 2024–2026 历年真题。
  */
 export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
-  // ==================== 模块一：导论 · 思想创立与科学体系（m1，kp01–kp06） ====================
+  // ==================== 导论：思想创立与科学体系（intro，kp01–kp06） ====================
   {
     id: 'kp01',
-    module: 'm1',
+    module: 'intro',
     level: '熟记',
     title: '习近平新时代中国特色社会主义思想创立的五大时代背景',
     summary:
@@ -29,7 +29,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp02',
-    module: 'm1',
+    module: 'intro',
     level: '熟记',
     title: '“两个结合”的深刻内涵、历史意义与三大重大时代课题',
     summary:
@@ -44,7 +44,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp03',
-    module: 'm1',
+    module: 'intro',
     level: '熟记',
     title: '科学体系主体内容：“十个明确”与“十四个坚持”完整框架',
     summary:
@@ -60,7 +60,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp04',
-    module: 'm1',
+    module: 'intro',
     level: '熟记',
     title: '“六个必须坚持”的世界观、方法论与马克思主义哲学原理对应',
     summary:
@@ -78,7 +78,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp05',
-    module: 'm1',
+    module: 'intro',
     level: '分析',
     title: '习近平新时代中国特色社会主义思想的历史地位',
     summary:
@@ -94,7 +94,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp06',
-    module: 'm1',
+    module: 'intro',
     level: '熟记',
     title: '深刻领悟“两个确立”的决定性意义与学好用好这一思想',
     summary:
@@ -108,10 +108,10 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
       '多选高频：“两个确立”四项定性（重大政治成果、共同心愿、决定性因素、最大确定性最大底气最大保证）常全选。',
   },
 
-  // ==================== 模块二：第1章 · 新时代中国特色社会主义（m2，kp07–kp12） ====================
+  // ==================== 第1章：新时代中国特色社会主义（ch01，kp07–kp12） ====================
   {
     id: 'kp07',
-    module: 'm2',
+    module: 'ch01',
     level: '理解',
     title: '方向决定道路、道路决定命运：中国特色社会主义是历史和人民的选择',
     summary:
@@ -125,7 +125,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp08',
-    module: 'm2',
+    module: 'ch01',
     level: '辨析',
     title: '中国特色社会主义是社会主义而不是其他什么主义',
     summary:
@@ -140,7 +140,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp09',
-    module: 'm2',
+    module: 'ch01',
     level: '熟记',
     title: '坚定道路自信、理论自信、制度自信、文化自信（“四个自信”）',
     summary:
@@ -155,7 +155,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp10',
-    module: 'm2',
+    module: 'ch01',
     level: '分析',
     title: '中国特色社会主义进入新时代的科学内涵、基本依据与“三个意味着”',
     summary:
@@ -170,7 +170,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp11',
-    module: 'm2',
+    module: 'ch01',
     level: '辨析',
     title: '社会主要矛盾的历史性转化与“两个没有变”（一变两不变）',
     summary:
@@ -185,7 +185,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp12',
-    module: 'm2',
+    module: 'ch01',
     level: '熟记',
     title: '新时代一以贯之坚持和发展中国特色社会主义（“五位一体”“四个全面”）',
     summary:
@@ -200,10 +200,10 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
       '【2025年春简答第 3 题原题】“新时代如何一以贯之地坚持和发展中国特色社会主义？”紧扣教材三小节标题作答即可满分！',
   },
 
-  // ==================== 模块三：第2章 · 中国式现代化与民族复兴（m3，kp13–kp19） ====================
+  // ==================== 第2章：中国式现代化与民族复兴（ch02，kp13–kp19） ====================
   {
     id: 'kp13',
-    module: 'm3',
+    module: 'ch02',
     level: '分析',
     title: '实现中华民族伟大复兴的中国梦（本质、个人梦关系与三大路径）',
     summary:
@@ -218,7 +218,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp14',
-    module: 'm3',
+    module: 'ch02',
     level: '熟记',
     title: '全面建成小康社会与全面建成社会主义现代化强国“两步走”战略',
     summary:
@@ -233,7 +233,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp15',
-    module: 'm3',
+    module: 'ch02',
     level: '熟记',
     title: '中国式现代化的历史演进四阶段与五大中国特色',
     summary:
@@ -248,7 +248,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp16',
-    module: 'm3',
+    module: 'ch02',
     level: '熟记',
     title: '中国式现代化的九条本质要求与党的领导定性作用',
     summary:
@@ -262,7 +262,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp17',
-    module: 'm3',
+    module: 'ch02',
     level: '分析',
     title: '中国式现代化创造了人类文明新形态',
     summary:
@@ -277,7 +277,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp18',
-    module: 'm3',
+    module: 'ch02',
     level: '熟记',
     title: '推进中国式现代化的“五个重大原则”与“六个重大关系”',
     summary:
@@ -291,7 +291,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp19',
-    module: 'm3',
+    module: 'ch02',
     level: '辨析',
     title: '“五个必由之路”规律性认识与推进中国式现代化必须坚持团结奋斗',
     summary:
@@ -305,10 +305,10 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
       '客观题高频配对：看到“中国人民创造历史伟业的必由之路”秒选“团结奋斗”！',
   },
 
-  // ==================== 模块四：第3–4章 · 党的领导与人民中心（m4，kp20–kp28） ====================
+  // ==================== 第3–4章：党的全面领导（ch03，kp20–kp24）与以人民为中心（ch04，kp25–kp28） ====================
   {
     id: 'kp20',
-    module: 'm4',
+    module: 'ch03',
     level: '分析',
     title: '中国共产党领导是中国特色社会主义最本质的特征与最大优势',
     summary:
@@ -323,7 +323,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp21',
-    module: 'm4',
+    module: 'ch03',
     level: '熟记',
     title: '最高政治领导力量与党的“四种能力”建设',
     summary:
@@ -337,7 +337,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp22',
-    module: 'm4',
+    module: 'ch03',
     level: '理解',
     title: '党的领导是全面的、系统的、整体的',
     summary:
@@ -353,7 +353,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp23',
-    module: 'm4',
+    module: 'ch03',
     level: '熟记',
     title: '维护党中央权威和集中统一领导（党的领导最高原则）',
     summary:
@@ -369,7 +369,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp24',
-    module: 'm4',
+    module: 'ch03',
     level: '熟记',
     title: '健全和完善党的领导制度体系（我国的根本领导制度）',
     summary:
@@ -383,7 +383,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp25',
-    module: 'm4',
+    module: 'ch04',
     level: '分析',
     title: '江山就是人民、人民就是江山与“出卷人、答卷人、阅卷人”',
     summary:
@@ -397,7 +397,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp26',
-    module: 'm4',
+    module: 'ch04',
     level: '熟记',
     title: '人民立场是中国共产党的根本政治立场',
     summary:
@@ -412,7 +412,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp27',
-    module: 'm4',
+    module: 'ch04',
     level: '熟记',
     title: '全面落实以人民为中心的发展思想与坚持贯彻党的群众路线',
     summary:
@@ -427,7 +427,7 @@ export const P1_KNOWLEDGE_POINTS: KnowledgePoint[] = [
   },
   {
     id: 'kp28',
-    module: 'm4',
+    module: 'ch04',
     level: '分析',
     title: '扎实推进全体人民共同富裕与实现人自由而全面的发展',
     summary:

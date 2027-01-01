@@ -83,12 +83,26 @@ export interface KnowledgePoint {
   formula?: string;
 }
 
+/** 历年真题单题成对问答条目（题干与对应参考解析紧密绑定，禁止拆分） */
+export interface ExamQaItem {
+  /** 题型与分值徽章（如 "简答 1 · 5 分" / "材料分析 · 25 分"） */
+  label: string;
+  /** 所属章节/考点/复现来源标注 */
+  source?: string;
+  /** 完整原题题干 */
+  stem: string;
+  /** 紧贴题干下方的参考解析与采分点 */
+  answer: string;
+}
+
 /** 知识点深度精讲内容 */
 export interface DetailedLecture {
-  /** [小节标题, 小节正文] 二元组列表 */
+  /** [小节标题, 小节正文] 二元组列表（历年真题成对试卷可置空，改由 examItems 承载） */
   sections: [string, string][];
-  /** 典型例题或课件场景辨析 */
+  /** 典型例题、课件场景辨析或试卷复盘说明 */
   example?: string;
+  /** 成对真题问答列表（一题一解，支持默认收起自测与一键全展） */
+  examItems?: ExamQaItem[];
 }
 
 /** 精讲对照表格 */

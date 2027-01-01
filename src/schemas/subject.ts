@@ -82,11 +82,27 @@ export const knowledgePointSchema = z.object({
   formula: z.string().optional(),
 });
 
-/** 知识点详讲 Schema */
-export const detailedLectureSchema = z.object({
-  sections: z.array(z.tuple([z.string().min(1), z.string().min(1)])).min(1),
-  example: z.string().optional(),
+/** 历年真题单题成对问答 Schema */
+export const examQaItemSchema = z.object({
+  label: z.string().min(1),
+  source: z.string().min(1).optional(),
+  stem: z.string().min(1),
+  answer: z.string().min(1),
 });
+
+/** 知识点详讲 Schema（允许 sections 为空数组，前提是 examItems 至少包含 1 题） */
+export const detailedLectureSchema = z
+  .object({
+    sections: z.array(z.tuple([z.string().min(1), z.string().min(1)])),
+    example: z.string().optional(),
+    examItems: z.array(examQaItemSchema).min(1).optional(),
+  })
+  .refine(
+    (lec) => lec.sections.length > 0 || (lec.examItems?.length ?? 0) > 0,
+    {
+      message: 'detailedLecture 必须至少包含 1 个精讲小节或 1 道成对真题',
+    },
+  );
 
 /** 精讲对照表格 Schema */
 export const lectureTableSchema = z.object({
