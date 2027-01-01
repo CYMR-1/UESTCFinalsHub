@@ -1,0 +1,60 @@
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp24-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp24-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/></marker>
+    <marker id="cm-kp24-arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-violet-solid)"/></marker>
+  </defs>
+  <rect width="760" height="330" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">母函数六大序列变换算子流（App.1–App.6 与微分/积分串联）</text>
+
+  <!-- 顶部源母函数枢纽 -->
+  <rect x="230" y="42" width="300" height="44" rx="10" fill="var(--svg-accent-solid)" class="svg-pulse-node"/>
+  <text x="380" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-on-solid)">源序列 {a<tspan dy="3" font-size="8.5">k</tspan><tspan dy="-3">} ↔ 普通母函数 A(x) = Σ a</tspan><tspan dy="3" font-size="8.5">k</tspan><tspan dy="-3">x</tspan><tspan dy="-4" font-size="8.5">k</tspan><tspan dy="4"></tspan></text>
+  <text x="380" y="78" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">通过代数/微积分算子直接映射目标序列 {b<tspan dy="2" font-size="7.5">k</tspan><tspan dy="-2">}</tspan></text>
+
+  <!-- 顶部向第一行 3 张卡片流动线 -->
+  <path d="M300 86 L138 112" fill="none" stroke="var(--svg-accent)" stroke-width="1.8" class="svg-flow-line" marker-end="url(#cm-kp24-arr-a)"/>
+  <path d="M380 86 L380 112" fill="none" stroke="var(--svg-accent)" stroke-width="1.8" class="svg-flow-line" marker-end="url(#cm-kp24-arr-a)"/>
+  <path d="M460 86 L622 112" fill="none" stroke="var(--svg-ok)" stroke-width="1.8" class="svg-flow-line-slow" marker-end="url(#cm-kp24-arr-g)"/>
+
+  <!-- 第一行：App.1 - App.3 -->
+  <rect x="24" y="116" width="228" height="68" rx="9" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="138" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">App.1 右移补零（延迟）</text>
+  <text x="138" y="157" text-anchor="middle" font-size="10" fill="var(--svg-ink)">b<tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> = 0 (k&lt;l), a</tspan><tspan dy="3" font-size="8">k−l</tspan><tspan dy="-3"> (k≥l)</tspan></text>
+  <text x="138" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-accent)">B(x) = x<tspan dy="-4" font-size="8">l</tspan><tspan dy="4"> A(x)</tspan></text>
+
+  <rect x="266" y="116" width="228" height="68" rx="9" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="380" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">App.2 左移截尾（前移）</text>
+  <text x="380" y="157" text-anchor="middle" font-size="10" fill="var(--svg-ink)">b<tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> = a</tspan><tspan dy="3" font-size="8">k+l</tspan><tspan dy="-3">（舍去前 l 项）</tspan></text>
+  <text x="380" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">B(x) = [A(x)−Σa<tspan dy="3" font-size="7.5">k</tspan><tspan dy="-3">x</tspan><tspan dy="-4" font-size="7.5">k</tspan><tspan dy="4">] / x</tspan><tspan dy="-4" font-size="7.5">l</tspan><tspan dy="4"></tspan></text>
+
+  <rect x="508" y="116" width="228" height="68" rx="9" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="622" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">App.3 前缀和（累积）</text>
+  <text x="622" y="157" text-anchor="middle" font-size="10" fill="var(--svg-ink)">b<tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> = a</tspan><tspan dy="3" font-size="8">0</tspan><tspan dy="-3"> + a</tspan><tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> + … + a</tspan><tspan dy="3" font-size="8">k</tspan><tspan dy="-3"></tspan></text>
+  <text x="622" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ok)">B(x) = A(x) / (1 − x)</text>
+
+  <!-- 行间连线 -->
+  <path d="M138 184 L138 200" fill="none" stroke="var(--svg-violet)" stroke-width="1.6" class="svg-flow-line-slow" marker-end="url(#cm-kp24-arr-v)"/>
+  <path d="M380 184 L380 200" fill="none" stroke="var(--svg-violet)" stroke-width="1.6" class="svg-flow-line" marker-end="url(#cm-kp24-arr-v)"/>
+  <path d="M622 184 L622 200" fill="none" stroke="var(--svg-violet)" stroke-width="1.6" class="svg-flow-line-slow" marker-end="url(#cm-kp24-arr-v)"/>
+
+  <!-- 第二行：App.4 - App.6 -->
+  <rect x="24" y="204" width="228" height="68" rx="9" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.6" class="svg-pulse-warn"/>
+  <text x="138" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">App.4 后缀和（需 A(1) 收敛）</text>
+  <text x="138" y="245" text-anchor="middle" font-size="10" fill="var(--svg-ink)">b<tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> = a</tspan><tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> + a</tspan><tspan dy="3" font-size="8">k+1</tspan><tspan dy="-3"> + …</tspan></text>
+  <text x="138" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-warn)">B(x) = [A(1)−xA(x)] / (1−x)</text>
+
+  <rect x="266" y="204" width="228" height="68" rx="9" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="380" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">App.5 乘下标（求导升阶）</text>
+  <text x="380" y="245" text-anchor="middle" font-size="10" fill="var(--svg-ink)">b<tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> = k · a</tspan><tspan dy="3" font-size="8">k</tspan><tspan dy="-3">（例：k</tspan><tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4">, k</tspan><tspan dy="-4" font-size="7.5">3</tspan><tspan dy="4">）</tspan></text>
+  <text x="380" y="262" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-violet)">B(x) = x · A'(x)</text>
+
+  <rect x="508" y="204" width="228" height="68" rx="9" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="622" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">App.6 除下标（积分降阶）</text>
+  <text x="622" y="245" text-anchor="middle" font-size="10" fill="var(--svg-ink)">b<tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> = a</tspan><tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> / (k + 1)</tspan></text>
+  <text x="622" y="262" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-amber)">B(x) = (1/x) ∫ A(t) dt</text>
+
+  <!-- 底部串联示例条 -->
+  <rect x="24" y="284" width="712" height="32" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="304" text-anchor="middle" font-size="10" font-weight="600" fill="var(--svg-ink)">平方和串联（例 4.2.2）：1/(1−x) —(x d/dx)→ x/(1−x)<tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4"> —(x d/dx)→ x(1+x)/(1−x)</tspan><tspan dy="-4" font-size="7.5">3</tspan><tspan dy="4"> —(÷(1−x))→ x(1+x)/(1−x)</tspan><tspan dy="-4" font-size="7.5">4</tspan><tspan dy="4"></tspan></text>
+</svg>

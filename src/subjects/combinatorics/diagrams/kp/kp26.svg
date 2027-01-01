@@ -1,0 +1,59 @@
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="300" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">整数拆分五类模型树、Euler/Sylvester 定理与渐近估计</text>
+
+  <!-- 顶部总纲根框 -->
+  <rect x="170" y="42" width="420" height="44" rx="9" fill="var(--svg-accent-solid)"/>
+  <text x="380" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">整数拆分母函数总纲（定理 4.2 &amp; 定理 4.3）</text>
+  <text x="380" y="77" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">可重复：∏ 1/(1−x<tspan dy="-3" font-size="7.5">a</tspan><tspan dy="3">)　|　至多出现一次：∏ (1+x</tspan><tspan dy="-3" font-size="7.5">a</tspan><tspan dy="3">)</tspan></text>
+
+  <!-- 分支连线 -->
+  <line x1="380" y1="86" x2="380" y2="98" stroke="var(--svg-border)" stroke-width="1.6"/>
+  <line x1="90" y1="98" x2="670" y2="98" stroke="var(--svg-border)" stroke-width="1.6"/>
+  <line x1="90" y1="98" x2="90" y2="112" stroke="var(--svg-border)" stroke-width="1.6"/>
+  <line x1="235" y1="98" x2="235" y2="112" stroke="var(--svg-border)" stroke-width="1.6"/>
+  <line x1="380" y1="98" x2="380" y2="112" stroke="var(--svg-border)" stroke-width="1.6"/>
+  <line x1="525" y1="98" x2="525" y2="112" stroke="var(--svg-border)" stroke-width="1.6"/>
+  <line x1="670" y1="98" x2="670" y2="112" stroke="var(--svg-border)" stroke-width="1.6"/>
+
+  <!-- 5 个拆分模型卡片（各宽 134px，间隔 11px） -->
+  <rect x="24" y="112" width="132" height="74" rx="8" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="90" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">一般拆分 p(n)</text>
+  <text x="90" y="152" text-anchor="middle" font-size="9" fill="var(--svg-ink)">任意正整数可重复</text>
+  <text x="90" y="170" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">∏(k≥1) 1/(1−x<tspan dy="-3" font-size="7">k</tspan><tspan dy="3">)</tspan></text>
+
+  <rect x="169" y="112" width="132" height="74" rx="8" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="235" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">有界拆分 p<tspan dy="3" font-size="8">k</tspan><tspan dy="-3">(n)</tspan></text>
+  <text x="235" y="152" text-anchor="middle" font-size="9" fill="var(--svg-ink)">分部仅取 1..k</text>
+  <text x="235" y="170" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">∏(j=1..k) 1/(1−x<tspan dy="-3" font-size="7">j</tspan><tspan dy="3">)</tspan></text>
+
+  <rect x="314" y="112" width="132" height="74" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="380" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">奇数拆分 p<tspan dy="3" font-size="8">o</tspan><tspan dy="-3">(n)</tspan></text>
+  <text x="380" y="152" text-anchor="middle" font-size="9" fill="var(--svg-ink)">仅用奇整数可重复</text>
+  <text x="380" y="170" text-anchor="middle" font-size="8.5" fill="var(--svg-ok)">∏ 1/(1−x<tspan dy="-3" font-size="7">2j−1</tspan><tspan dy="3">)</tspan></text>
+
+  <rect x="459" y="112" width="132" height="74" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="525" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">互异拆分 p<tspan dy="3" font-size="8">d</tspan><tspan dy="-3">(n)</tspan></text>
+  <text x="525" y="152" text-anchor="middle" font-size="9" fill="var(--svg-ink)">各分部互不相同</text>
+  <text x="525" y="170" text-anchor="middle" font-size="8.5" fill="var(--svg-ok)">∏ (1 + x<tspan dy="-3" font-size="7">j</tspan><tspan dy="3">)</tspan></text>
+
+  <rect x="604" y="112" width="132" height="74" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.6"/>
+  <text x="670" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">二进制拆分 p<tspan dy="3" font-size="8">t</tspan><tspan dy="-3">(n)</tspan></text>
+  <text x="670" y="152" text-anchor="middle" font-size="9" fill="var(--svg-ink)">2 的不同幂之和</text>
+  <text x="670" y="170" text-anchor="middle" font-size="8.5" fill="var(--svg-violet)">∏ (1 + x<tspan dy="-3" font-size="7">2</tspan><tspan dy="-2" font-size="6.5">j</tspan><tspan dy="5">)</tspan></text>
+
+  <!-- 中部等价定理徽章 -->
+  <rect x="314" y="198" width="277" height="36" rx="8" fill="var(--svg-ok-solid)"/>
+  <text x="452" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-on-solid)">Euler 定理 4.4：p<tspan dy="3" font-size="7.5">o</tspan><tspan dy="-3">(n) = p</tspan><tspan dy="3" font-size="7.5">d</tspan><tspan dy="-3">(n)（因 1+x</tspan><tspan dy="-3" font-size="7">j</tspan><tspan dy="3">=(1−x</tspan><tspan dy="-3" font-size="7">2j</tspan><tspan dy="3">)/(1−x</tspan><tspan dy="-3" font-size="7">j</tspan><tspan dy="3">)）</tspan></text>
+
+  <rect x="604" y="198" width="132" height="36" rx="8" fill="var(--svg-violet-solid)"/>
+  <text x="670" y="220" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-on-solid)">Sylvester：p<tspan dy="2" font-size="7">t</tspan><tspan dy="-2">(n)=1</tspan></text>
+
+  <rect x="24" y="198" width="277" height="36" rx="8" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.3"/>
+  <text x="162" y="220" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-amber)">例 4.4.1：十进制展开唯一性 = 1/(1−x)</text>
+
+  <!-- 底部渐近修正条 -->
+  <rect x="24" y="246" width="712" height="40" rx="8" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.4"/>
+  <text x="380" y="264" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-warn)">上界定理 4.6：p(n) &lt; e<tspan dy="-4" font-size="7.5">3√n</tspan><tspan dy="4">　｜　Hardy–Ramanujan 渐近式修正（补齐分母 n）</tspan></text>
+  <text x="380" y="280" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">p(n) ~ [1 / (4√3 · n)] · exp(π√(2n/3))（课件 p.23 漏写了分母中的因子 n）</text>
+</svg>

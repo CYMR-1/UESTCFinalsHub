@@ -1,0 +1,81 @@
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp16-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp16-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/></marker>
+    <marker id="cm-kp16-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-warn-solid)"/></marker>
+  </defs>
+  <rect width="760" height="320" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">三集合容斥原理（Venn 区域与净计数抵消动态流程）</text>
+
+  <!-- 左侧：全集 S 与三集合 Venn 图 -->
+  <rect x="24" y="44" width="290" height="252" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)" stroke-width="1.4"/>
+  <text x="38" y="65" font-size="11" font-weight="700" fill="var(--svg-ink-muted)">全集 S（外侧区域净计数 = 1）</text>
+
+  <!-- 三个重叠集合圆（使用 fill-opacity 避免函数色值） -->
+  <circle cx="136" cy="146" r="64" fill="var(--svg-accent-soft)" fill-opacity="0.72" stroke="var(--svg-accent)" stroke-width="1.8"/>
+  <circle cx="202" cy="146" r="64" fill="var(--svg-ok-soft)" fill-opacity="0.68" stroke="var(--svg-ok)" stroke-width="1.8"/>
+  <circle cx="169" cy="204" r="64" fill="var(--svg-violet-soft)" fill-opacity="0.68" stroke="var(--svg-violet)" stroke-width="1.8"/>
+
+  <!-- 圆心区域净计数标记 -->
+  <text x="108" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">A</text>
+  <text x="108" y="148" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">1−1=0</text>
+
+  <text x="230" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">B</text>
+  <text x="230" y="148" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">1−1=0</text>
+
+  <text x="169" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">C</text>
+  <text x="169" y="253" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">1−1=0</text>
+
+  <text x="169" y="128" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--svg-ink)">A∩B</text>
+  <text x="169" y="141" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">1−2+1=0</text>
+
+  <text x="132" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--svg-ink)">A∩C</text>
+  <text x="132" y="204" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">1−2+1=0</text>
+
+  <text x="206" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--svg-ink)">B∩C</text>
+  <text x="206" y="204" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">1−2+1=0</text>
+
+  <!-- 中心三重交集热点 -->
+  <circle cx="169" cy="166" r="19" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.6" class="svg-pulse-warn"/>
+  <text x="169" y="163" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-warn)">A∩B∩C</text>
+  <text x="169" y="175" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-warn)">0</text>
+
+  <!-- 右侧：交替加减净计数流程 -->
+  <path d="M314 170 L342 170" fill="none" stroke="var(--svg-accent)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp16-arr-a)"/>
+
+  <rect x="346" y="46" width="178" height="46" rx="8" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="435" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">步骤 1：计入全集 |S|</text>
+  <text x="435" y="82" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">每元素贡献 +C(n,0) = +1</text>
+
+  <path d="M435 92 L435 110" fill="none" stroke="var(--svg-accent)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp16-arr-a)"/>
+
+  <rect x="346" y="113" width="178" height="46" rx="8" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+  <text x="435" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">步骤 2：减去单集合项</text>
+  <text x="435" y="149" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">−(|A|+|B|+|C|) 扣 −C(n,1)</text>
+
+  <path d="M435 159 L435 177" fill="none" stroke="var(--svg-ok)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp16-arr-g)"/>
+
+  <rect x="346" y="180" width="178" height="46" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="435" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">步骤 3：加回两两交集</text>
+  <text x="435" y="216" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">+Σ|A<tspan dy="3" font-size="8">i</tspan><tspan dy="-3">∩A</tspan><tspan dy="3" font-size="8">j</tspan><tspan dy="-3">| 补 +C(n,2)</tspan></text>
+
+  <path d="M435 226 L435 244" fill="none" stroke="var(--svg-warn)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp16-arr-w)"/>
+
+  <rect x="346" y="247" width="178" height="46" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="435" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">步骤 4：减去三重交集</text>
+  <text x="435" y="283" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">−|A∩B∩C| 扣 −C(n,3)</text>
+
+  <!-- 右端：两类元素净计数输出 -->
+  <path d="M524 69 L554 69 L554 114 L568 114" fill="none" stroke="var(--svg-ok)" stroke-width="1.8" class="svg-flow-line-slow" marker-end="url(#cm-kp16-arr-g)"/>
+  <path d="M524 270 L554 270 L554 226 L568 226" fill="none" stroke="var(--svg-warn)" stroke-width="1.8" class="svg-flow-line" marker-end="url(#cm-kp16-arr-w)"/>
+
+  <rect x="572" y="64" width="164" height="86" rx="9" fill="var(--svg-ok-solid)" class="svg-pulse-node"/>
+  <text x="654" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">零性质元素（n = 0）</text>
+  <text x="654" y="111" text-anchor="middle" font-size="10.5" fill="var(--svg-on-solid)">1 − 0 + 0 − 0 = 1</text>
+  <text x="654" y="132" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">恰好被保留计入 1 次</text>
+
+  <rect x="572" y="176" width="164" height="92" rx="9" fill="var(--svg-surface-alt)" stroke="var(--svg-warn)" stroke-width="1.7"/>
+  <text x="654" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-warn)">含性质元素（n ≥ 1）</text>
+  <text x="654" y="224" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">Σ(−1)<tspan dy="-4" font-size="8">k</tspan><tspan dy="4">C(n,k) = (1−1)</tspan><tspan dy="-4" font-size="8">n</tspan><tspan dy="4"></tspan></text>
+  <text x="654" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-warn)">净计数恒等于 0</text>
+</svg>

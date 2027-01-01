@@ -1,0 +1,116 @@
+<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp21-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp21-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/></marker>
+  </defs>
+  <rect width="760" height="340" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">Ménage 四对夫妇圆桌问题：座位约束到环状阶梯禁位棋盘映射流</text>
+
+  <!-- 左侧：圆桌入座图 -->
+  <rect x="24" y="46" width="212" height="270" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)" stroke-width="1.4"/>
+  <text x="130" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-accent)">① 女士先围坐（3! = 6 种）</text>
+
+  <circle cx="130" cy="176" r="70" fill="var(--svg-surface-alt)" stroke="var(--svg-border)" stroke-width="2"/>
+  <!-- 禁邻虚线弧标识 -->
+  <circle cx="130" cy="176" r="70" fill="none" stroke="var(--svg-warn)" stroke-width="1.5" class="svg-flow-line"/>
+
+  <!-- 4 位女士节点（上右下左） -->
+  <circle cx="130" cy="106" r="14" fill="var(--svg-accent-solid)"/>
+  <text x="130" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-on-solid)">x<tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3"></tspan></text>
+  <circle cx="200" cy="176" r="14" fill="var(--svg-accent-solid)"/>
+  <text x="200" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-on-solid)">x<tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3"></tspan></text>
+  <circle cx="130" cy="246" r="14" fill="var(--svg-accent-solid)"/>
+  <text x="130" y="250" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-on-solid)">x<tspan dy="3" font-size="7.5">3</tspan><tspan dy="-3"></tspan></text>
+  <circle cx="60" cy="176" r="14" fill="var(--svg-accent-solid)"/>
+  <text x="60" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-on-solid)">x<tspan dy="3" font-size="7.5">4</tspan><tspan dy="-3"></tspan></text>
+
+  <!-- 4 个男士空位（右上、右下、左下、左上） -->
+  <circle cx="180" cy="126" r="12" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="180" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-amber)">1</text>
+  <circle cx="180" cy="226" r="12" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="180" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-amber)">2</text>
+  <circle cx="80" cy="226" r="12" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="80" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-amber)">3</text>
+  <circle cx="80" cy="126" r="12" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="80" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-amber)">4</text>
+
+  <text x="130" y="180" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--svg-ink-muted)">夫妇禁邻</text>
+  <text x="130" y="286" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">y<tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3"> 禁坐 {1,4} · y</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3"> 禁 {1,2}</tspan></text>
+  <text x="130" y="303" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">y<tspan dy="3" font-size="7.5">3</tspan><tspan dy="-3"> 禁坐 {2,3} · y</tspan><tspan dy="3" font-size="7.5">4</tspan><tspan dy="-3"> 禁 {3,4}</tspan></text>
+
+  <!-- 箭头 1 -->
+  <path d="M236 180 L268 180" fill="none" stroke="var(--svg-accent)" stroke-width="2.2" class="svg-flow-line" marker-end="url(#cm-kp21-arr-a)"/>
+
+  <!-- 中间：4x4 环状阶梯禁位棋盘 -->
+  <rect x="272" y="46" width="222" height="270" rx="10" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+  <text x="383" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-warn)">② 环状阶梯禁位棋盘</text>
+
+  <!-- 列标签 1..4 -->
+  <text x="342" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">1</text>
+  <text x="380" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">2</text>
+  <text x="418" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">3</text>
+  <text x="456" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">4</text>
+
+  <!-- 行标签 y1..y4 -->
+  <text x="307" y="133" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">y<tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3"></tspan></text>
+  <text x="307" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">y<tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3"></tspan></text>
+  <text x="307" y="209" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">y<tspan dy="3" font-size="7.5">3</tspan><tspan dy="-3"></tspan></text>
+  <text x="307" y="247" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink-muted)">y<tspan dy="3" font-size="7.5">4</tspan><tspan dy="-3"></tspan></text>
+
+  <!-- 4x4 格子（禁区标红，合法标白） -->
+  <!-- 第1行：禁 1,4 -->
+  <rect x="323" y="110" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3" class="svg-pulse-warn"/>
+  <rect x="361" y="110" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="399" y="110" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="437" y="110" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <!-- 第2行：禁 1,2 -->
+  <rect x="323" y="148" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <rect x="361" y="148" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <rect x="399" y="148" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="437" y="148" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <!-- 第3行：禁 2,3 -->
+  <rect x="323" y="186" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="361" y="186" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <rect x="399" y="186" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <rect x="437" y="186" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <!-- 第4行：禁 3,4 -->
+  <rect x="323" y="224" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="361" y="224" width="38" height="38" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="399" y="224" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+  <rect x="437" y="224" width="38" height="38" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.3"/>
+
+  <!-- 禁区 × 标记 -->
+  <text x="342" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="456" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="342" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="380" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="380" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="418" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="418" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="456" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+
+  <text x="383" y="286" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">阴影共 8 格构成环状阶梯</text>
+  <text x="383" y="303" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">对角线特例退化为错排 (1+x)<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4"></tspan></text>
+
+  <!-- 箭头 2 -->
+  <path d="M494 180 L526 180" fill="none" stroke="var(--svg-ok)" stroke-width="2.2" class="svg-flow-line-slow" marker-end="url(#cm-kp21-arr-g)"/>
+
+  <!-- 右侧：三层求解卡片 -->
+  <rect x="530" y="48" width="206" height="76" rx="9" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="633" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">③ 棋子多项式 R(C)</text>
+  <text x="633" y="93" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-ink)">1 + 8x + 20x<tspan dy="-4" font-size="8">2</tspan><tspan dy="4"> + 16x</tspan><tspan dy="-4" font-size="8">3</tspan><tspan dy="4"> + 2x</tspan><tspan dy="-4" font-size="8">4</tspan><tspan dy="4"></tspan></text>
+  <text x="633" y="112" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">r<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2">=8, r</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">=20, r</tspan><tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2">=16, r</tspan><tspan dy="2" font-size="7.5">4</tspan><tspan dy="-2">=2</tspan></text>
+
+  <path d="M633 124 L633 142" fill="none" stroke="var(--svg-ok)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp21-arr-g)"/>
+
+  <rect x="530" y="146" width="206" height="76" rx="9" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="633" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">④ 容斥定理 3.7 求男士</text>
+  <text x="633" y="191" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">4! − 8·3! + 20·2! − 16·1! + 2</text>
+  <text x="633" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-accent)">24 − 48 + 40 − 16 + 2 = 2</text>
+
+  <path d="M633 222 L633 240" fill="none" stroke="var(--svg-ok)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp21-arr-g)"/>
+
+  <rect x="530" y="244" width="206" height="72" rx="9" fill="var(--svg-ok-solid)" class="svg-pulse-node"/>
+  <text x="633" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">⑤ 四对夫妇圆桌总方案</text>
+  <text x="633" y="294" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-on-solid)">(4−1)! × 2 = 12 种</text>
+</svg>

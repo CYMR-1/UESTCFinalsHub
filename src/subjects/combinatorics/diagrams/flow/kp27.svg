@@ -1,0 +1,94 @@
+<svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp27-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp27-arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-violet-solid)"/></marker>
+  </defs>
+  <rect width="760" height="310" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">Ferrers 图共轭翻转对偶流程（整数 16：6+5+3+1+1 ↔ 5+3+3+2+2+1）</text>
+
+  <!-- 左图：原拆分 16 = 6+5+3+1+1 (5行, 最长6列) -->
+  <rect x="24" y="46" width="276" height="178" rx="10" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.6"/>
+  <text x="162" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-accent)">原 Ferrers 图：16 = 6+5+3+1+1</text>
+  <text x="162" y="86" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">共 5 行（5 项），最大行长 = 6</text>
+
+  <!-- 主对角线辅助虚线 -->
+  <line x1="60" y1="98" x2="210" y2="210" stroke="var(--svg-amber)" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- 第1行: 6 点 -->
+  <text x="48" y="114" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-accent)">6</text>
+  <circle cx="72" cy="110" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="102" cy="110" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="132" cy="110" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="162" cy="110" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="192" cy="110" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="222" cy="110" r="7" fill="var(--svg-warn-solid)" class="svg-pulse-warn"/>
+  <!-- 第2行: 5 点 -->
+  <text x="48" y="136" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-accent)">5</text>
+  <circle cx="72" cy="132" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="102" cy="132" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="132" cy="132" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="162" cy="132" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="192" cy="132" r="7" fill="var(--svg-accent-solid)"/>
+  <!-- 第3行: 3 点 -->
+  <text x="48" y="158" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-accent)">3</text>
+  <circle cx="72" cy="154" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="102" cy="154" r="7" fill="var(--svg-accent-solid)"/>
+  <circle cx="132" cy="154" r="7" fill="var(--svg-accent-solid)"/>
+  <!-- 第4行: 1 点 -->
+  <text x="48" y="180" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-accent)">1</text>
+  <circle cx="72" cy="176" r="7" fill="var(--svg-accent-solid)"/>
+  <!-- 第5行: 1 点 -->
+  <text x="48" y="202" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-accent)">1</text>
+  <circle cx="72" cy="198" r="7" fill="var(--svg-ok-solid)"/>
+
+  <!-- 中间：双向共轭翻转箭头 -->
+  <path d="M300 120 L456 120" fill="none" stroke="var(--svg-accent)" stroke-width="2.2" class="svg-flow-line" marker-end="url(#cm-kp27-arr-a)"/>
+  <path d="M460 156 L304 156" fill="none" stroke="var(--svg-violet)" stroke-width="2.2" class="svg-flow-line-slow" marker-end="url(#cm-kp27-arr-v)"/>
+  <rect x="318" y="128" width="124" height="20" rx="10" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.2"/>
+  <text x="380" y="141" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-amber)">行列转置 · 一一双射</text>
+  <text x="380" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">行数 5 → 最大数 5</text>
+  <text x="380" y="194" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">最大数 6 → 行数 6</text>
+
+  <!-- 右图：共轭拆分 16 = 5+3+3+2+2+1 (6行, 最长5列) -->
+  <rect x="460" y="46" width="276" height="178" rx="10" fill="var(--svg-surface)" stroke="var(--svg-violet)" stroke-width="1.6"/>
+  <text x="598" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-violet)">共轭图：16 = 5+3+3+2+2+1</text>
+  <text x="598" y="86" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">共 6 行（6 项），最大行长 = 5</text>
+
+  <!-- 第1行: 5 点 -->
+  <text x="488" y="110" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-violet)">5</text>
+  <circle cx="512" cy="106" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="540" cy="106" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="568" cy="106" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="596" cy="106" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="624" cy="106" r="6.5" fill="var(--svg-ok-solid)"/>
+  <!-- 第2行: 3 点 -->
+  <text x="488" y="130" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-violet)">3</text>
+  <circle cx="512" cy="126" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="540" cy="126" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="568" cy="126" r="6.5" fill="var(--svg-violet-solid)"/>
+  <!-- 第3行: 3 点 -->
+  <text x="488" y="150" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-violet)">3</text>
+  <circle cx="512" cy="146" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="540" cy="146" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="568" cy="146" r="6.5" fill="var(--svg-violet-solid)"/>
+  <!-- 第4行: 2 点 -->
+  <text x="488" y="170" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-violet)">2</text>
+  <circle cx="512" cy="166" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="540" cy="166" r="6.5" fill="var(--svg-violet-solid)"/>
+  <!-- 第5行: 2 点 -->
+  <text x="488" y="190" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-violet)">2</text>
+  <circle cx="512" cy="186" r="6.5" fill="var(--svg-violet-solid)"/>
+  <circle cx="540" cy="186" r="6.5" fill="var(--svg-violet-solid)"/>
+  <!-- 第6行: 1 点 -->
+  <text x="488" y="210" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--svg-violet)">1</text>
+  <circle cx="512" cy="206" r="6.5" fill="var(--svg-warn-solid)"/>
+
+  <!-- 底部对偶定理双卡 -->
+  <rect x="24" y="238" width="348" height="58" rx="9" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6" class="svg-pulse-node"/>
+  <text x="198" y="261" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">定理 4.7（精确对偶定理）</text>
+  <text x="198" y="281" text-anchor="middle" font-size="10" fill="var(--svg-ink)">n 拆成恰好 m 项的方法数 = n 拆成最大数为 m 的方法数</text>
+
+  <rect x="388" y="238" width="348" height="58" rx="9" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="562" y="261" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">定理 4.8（上界对偶定理）</text>
+  <text x="562" y="281" text-anchor="middle" font-size="10" fill="var(--svg-ink)">n 拆成最多 m 项的方法数 = n 拆成最大数 ≤ m 的方法数</text>
+</svg>

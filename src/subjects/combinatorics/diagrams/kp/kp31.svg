@@ -1,0 +1,87 @@
+<svg viewBox="0 0 760 344" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="344" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">几何划分对照与 Fibonacci 数列增长图（F<tspan dy="3" font-size="9">0</tspan><tspan dy="-3"> = 1, F</tspan><tspan dy="3" font-size="9">1</tspan><tspan dy="-3"> = 1）</tspan></text>
+  <text x="736" y="27" text-anchor="end" font-size="10" fill="var(--svg-ink-muted)">例 5.1.1 / 5.1.3 / 5.1.4 综合对照</text>
+
+  <!-- 左面板：几何划分 -->
+  <rect x="20" y="42" width="346" height="150" rx="9" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="34" y="61" font-size="10.5" font-weight="700" fill="var(--svg-ink)">几何区域划分增量对比</text>
+
+  <!-- 直线分圆 -->
+  <rect x="32" y="70" width="154" height="112" rx="7" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.3"/>
+  <circle cx="109" cy="112" r="28" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.6"/>
+  <line x1="83" y1="100" x2="135" y2="112" stroke="var(--svg-accent-solid)" stroke-width="1.5"/>
+  <line x1="90" y1="133" x2="127" y2="91" stroke="var(--svg-accent-solid)" stroke-width="1.5"/>
+  <line x1="86" y1="126" x2="136" y2="108" stroke="var(--svg-warn)" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="109" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">直线分圆（例 5.1.1）</text>
+  <text x="109" y="172" text-anchor="middle" font-size="9" fill="var(--svg-ink)">a<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> = (n</tspan><tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4"> + n + 2)/2 · n=3 → 7</tspan></text>
+
+  <!-- 相交圆分平面 -->
+  <rect x="198" y="70" width="154" height="112" rx="7" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.3"/>
+  <circle cx="263" cy="105" r="19" fill="none" stroke="var(--svg-violet-solid)" stroke-width="1.6"/>
+  <circle cx="287" cy="105" r="19" fill="none" stroke="var(--svg-accent-solid)" stroke-width="1.6"/>
+  <circle cx="275" cy="123" r="19" fill="none" stroke="var(--svg-warn-solid)" stroke-width="1.6"/>
+  <text x="275" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-violet)">相交圆分平面（例 5.1.4）</text>
+  <text x="275" y="172" text-anchor="middle" font-size="9" fill="var(--svg-ink)">a<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> = n</tspan><tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4"> − n + 2 · n=3 → 8</tspan></text>
+
+  <!-- 右面板：Fibonacci 柱状增长图 -->
+  <rect x="380" y="42" width="360" height="150" rx="9" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="396" y="61" font-size="10.5" font-weight="700" fill="var(--svg-ink)">Fibonacci 增长柱图（n = 0 ~ 7，黄金比例 φ ≈ 1.618）</text>
+  <line x1="398" y1="164" x2="722" y2="164" stroke="var(--svg-border)" stroke-width="1.4"/>
+
+  <!-- 8 根柱子：比例 1,1,2,3,5,8,13,21，最大高 84 -->
+  <rect x="406" y="160" width="26" height="4" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1"/>
+  <text x="419" y="156" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">1</text>
+  <text x="419" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">0</tspan></text>
+
+  <rect x="445" y="160" width="26" height="4" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1"/>
+  <text x="458" y="156" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">1</text>
+  <text x="458" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">1</tspan></text>
+
+  <rect x="484" y="156" width="26" height="8" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1"/>
+  <text x="497" y="152" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">2</text>
+  <text x="497" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">2</tspan></text>
+
+  <rect x="523" y="152" width="26" height="12" rx="2" fill="var(--svg-accent-solid)"/>
+  <text x="536" y="148" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">3</text>
+  <text x="536" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">3</tspan></text>
+
+  <rect x="562" y="144" width="26" height="20" rx="2" fill="var(--svg-accent-solid)"/>
+  <text x="575" y="140" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">5</text>
+  <text x="575" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">4</tspan></text>
+
+  <rect x="601" y="132" width="26" height="32" rx="2" fill="var(--svg-violet-solid)"/>
+  <text x="614" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">8</text>
+  <text x="614" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">5</tspan></text>
+
+  <rect x="640" y="112" width="26" height="52" rx="2" fill="var(--svg-amber-solid)"/>
+  <text x="653" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--svg-ink)">13</text>
+  <text x="653" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">6</tspan></text>
+
+  <rect x="679" y="80" width="26" height="84" rx="2" fill="var(--svg-ok-solid)"/>
+  <text x="692" y="75" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-ok)">21</text>
+  <text x="692" y="178" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">F<tspan dy="3" font-size="7">7</tspan></text>
+
+  <!-- 底部：四大恒等式与下标平移 -->
+  <rect x="20" y="206" width="720" height="122" rx="9" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="36" y="226" font-size="11" font-weight="700" fill="var(--svg-ink)">四大核心恒等式（基于课程约定 F<tspan dy="3" font-size="8">0</tspan><tspan dy="-3"> = 1, F</tspan><tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> = 1）</tspan></text>
+
+  <rect x="34" y="236" width="164" height="46" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.2"/>
+  <text x="116" y="255" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-accent)">① 前 n+1 项求和</text>
+  <text x="116" y="272" text-anchor="middle" font-size="10" fill="var(--svg-ink)">Σ F<tspan dy="3" font-size="7.5">i</tspan><tspan dy="-3"> = F</tspan><tspan dy="3" font-size="7.5">n+2</tspan><tspan dy="-3"> − 1</tspan></text>
+
+  <rect x="210" y="236" width="164" height="46" rx="6" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.2"/>
+  <text x="292" y="255" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ok)">② 奇数下标项和</text>
+  <text x="292" y="272" text-anchor="middle" font-size="10" fill="var(--svg-ink)">Σ F<tspan dy="3" font-size="7.5">2i−1</tspan><tspan dy="-3"> = F</tspan><tspan dy="3" font-size="7.5">2n</tspan><tspan dy="-3"> − 1</tspan></text>
+
+  <rect x="386" y="236" width="164" height="46" rx="6" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.2"/>
+  <text x="468" y="255" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-violet)">③ 平方和恒等式</text>
+  <text x="468" y="272" text-anchor="middle" font-size="10" fill="var(--svg-ink)">Σ F<tspan dy="3" font-size="7.5">i</tspan><tspan dy="-7" font-size="7.5">2</tspan><tspan dy="4"> = F</tspan><tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> · F</tspan><tspan dy="3" font-size="7.5">n+1</tspan></text>
+
+  <rect x="562" y="236" width="164" height="46" rx="6" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.2"/>
+  <text x="644" y="255" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-amber)">④ Cassini 恒等式</text>
+  <text x="644" y="272" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">F<tspan dy="3" font-size="7.5">n+1</tspan><tspan dy="-3">F</tspan><tspan dy="3" font-size="7.5">n−1</tspan><tspan dy="-3">−F</tspan><tspan dy="3" font-size="7.5">n</tspan><tspan dy="-7" font-size="7.5">2</tspan><tspan dy="4">=(−1)</tspan><tspan dy="-4" font-size="7.5">n+1</tspan></text>
+
+  <rect x="34" y="292" width="692" height="26" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="309" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">下标平移提醒：若其他资料记 G<tspan dy="3" font-size="7.5">0</tspan><tspan dy="-3"> = 0, G</tspan><tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3"> = 1，则本课程 F</tspan><tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> = G</tspan><tspan dy="3" font-size="7.5">n+1</tspan><tspan dy="-3">；算法应用：DP O(n)、Fibonacci 查找 O(log n)、Fibonacci 堆</tspan></text>
+</svg>

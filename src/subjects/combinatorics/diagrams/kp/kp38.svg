@@ -1,0 +1,101 @@
+<svg viewBox="0 0 760 348" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp38-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-amber-solid)"/>
+    </marker>
+  </defs>
+  <rect width="760" height="348" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">第二类 Stirling 数 S<tspan dy="3" font-size="9">2</tspan><tspan dy="-3">(n, k) 三角与 Bell 数 B</tspan><tspan dy="3" font-size="9">n</tspan><tspan dy="-3"> 行和增长图</tspan></text>
+  <text x="736" y="27" text-anchor="end" font-size="10" fill="var(--svg-ink-muted)">集合非空无序划分 · n = 1 ~ 6</text>
+
+  <!-- 左：S_2(n, k) 三角表 -->
+  <rect x="24" y="46" width="444" height="226" rx="9" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <text x="40" y="67" font-size="10.5" font-weight="700" fill="var(--svg-violet)">S<tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n, k) 递推三角（示例箭头：S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(4,3) = S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(3,2) + 3·S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(3,3) = 6）</tspan></text>
+
+  <!-- 列标题 -->
+  <text x="58" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n \ k</text>
+  <text x="122" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">k=1</text>
+  <text x="184" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">k=2</text>
+  <text x="246" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">k=3</text>
+  <text x="308" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">k=4</text>
+  <text x="370" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">k=5</text>
+  <text x="432" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">k=6</text>
+  <line x1="36" y1="99" x2="456" y2="99" stroke="var(--svg-border-soft)"/>
+
+  <!-- 6 行清晰网格：y = 117, 144, 171, 198, 225, 252 -->
+  <line x1="36" y1="126" x2="456" y2="126" stroke="var(--svg-border-soft)"/>
+  <line x1="36" y1="153" x2="456" y2="153" stroke="var(--svg-border-soft)"/>
+  <line x1="36" y1="180" x2="456" y2="180" stroke="var(--svg-border-soft)"/>
+  <line x1="36" y1="207" x2="456" y2="207" stroke="var(--svg-border-soft)"/>
+  <line x1="36" y1="234" x2="456" y2="234" stroke="var(--svg-border-soft)"/>
+
+  <rect x="164" y="157" width="40" height="19" rx="4" fill="var(--svg-accent-soft)"/>
+  <rect x="226" y="157" width="40" height="19" rx="4" fill="var(--svg-violet-soft)"/>
+  <rect x="226" y="184" width="40" height="19" rx="4" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.3"/>
+  <path d="M198 175 L228 188" fill="none" stroke="var(--svg-amber-solid)" stroke-width="1.4" marker-end="url(#cm-kp38-arr-amber)"/>
+  <path d="M246 176 L246 184" fill="none" stroke="var(--svg-amber-solid)" stroke-width="1.4" marker-end="url(#cm-kp38-arr-amber)"/>
+
+  <text x="58" y="117" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n=1</text>
+  <text x="122" y="117" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+
+  <text x="58" y="144" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n=2</text>
+  <text x="122" y="144" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+  <text x="184" y="144" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+
+  <text x="58" y="171" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n=3</text>
+  <text x="122" y="171" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+  <text x="184" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-accent)">3</text>
+  <text x="246" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-violet)">1</text>
+
+  <text x="58" y="198" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n=4</text>
+  <text x="122" y="198" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+  <text x="184" y="198" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">7</text>
+  <text x="246" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-amber)">6</text>
+  <text x="308" y="198" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+
+  <text x="58" y="225" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n=5</text>
+  <text x="122" y="225" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+  <text x="184" y="225" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">15</text>
+  <text x="246" y="225" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">25</text>
+  <text x="308" y="225" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">10</text>
+  <text x="370" y="225" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+
+  <text x="58" y="252" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-ink-muted)">n=6</text>
+  <text x="122" y="252" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+  <text x="184" y="252" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">31</text>
+  <text x="246" y="252" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">90</text>
+  <text x="308" y="252" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">65</text>
+  <text x="370" y="252" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">15</text>
+  <text x="432" y="252" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">1</text>
+
+  <!-- 右：Bell 数行和列 + 横向条形增长图 -->
+  <rect x="480" y="46" width="256" height="226" rx="9" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.4"/>
+  <text x="608" y="67" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-amber)">行和 = Bell 数 B<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3">（B</tspan><tspan dy="3" font-size="7.5">0</tspan><tspan dy="-3"> = 1）</tspan></text>
+  <text x="524" y="92" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-ink-muted)">Σ S<tspan dy="3" font-size="7">2</tspan></text>
+  <text x="646" y="92" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-ink-muted)">超指数增长条图</text>
+  <line x1="494" y1="99" x2="722" y2="99" stroke="var(--svg-border)"/>
+
+  <!-- Bell 数值与比例条（max = 203 -> 136px） -->
+  <text x="524" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">B<tspan dy="3" font-size="7">1</tspan><tspan dy="-3"> = 1</tspan></text>
+  <rect x="572" y="108" width="4" height="12" rx="2" fill="var(--svg-amber-solid)"/>
+
+  <text x="524" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">B<tspan dy="3" font-size="7">2</tspan><tspan dy="-3"> = 2</tspan></text>
+  <rect x="572" y="135" width="6" height="12" rx="2" fill="var(--svg-amber-solid)"/>
+
+  <text x="524" y="171" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">B<tspan dy="3" font-size="7">3</tspan><tspan dy="-3"> = 5</tspan></text>
+  <rect x="572" y="162" width="12" height="12" rx="2" fill="var(--svg-amber-solid)"/>
+
+  <text x="524" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">B<tspan dy="3" font-size="7">4</tspan><tspan dy="-3"> = 15</tspan></text>
+  <rect x="572" y="189" width="22" height="12" rx="2" fill="var(--svg-amber-solid)"/>
+
+  <text x="524" y="225" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">B<tspan dy="3" font-size="7">5</tspan><tspan dy="-3"> = 52</tspan></text>
+  <rect x="572" y="216" width="44" height="12" rx="2" fill="var(--svg-warn-solid)"/>
+
+  <text x="524" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-warn)">B<tspan dy="3" font-size="7">6</tspan><tspan dy="-3"> = 203</tspan></text>
+  <rect x="572" y="243" width="136" height="12" rx="2" fill="var(--svg-warn-solid)"/>
+
+  <!-- 底部公式汇总 -->
+  <rect x="24" y="284" width="712" height="50" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="304" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--svg-ink)">递推：S<tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n+1, k) = S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n, k−1) + k·S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n, k)  ·  Bell 递推：B</tspan><tspan dy="3" font-size="7.5">n+1</tspan><tspan dy="-3"> = Σ C(n, k) B</tspan><tspan dy="3" font-size="7.5">k</tspan><tspan dy="-3">（n=7 时 B</tspan><tspan dy="3" font-size="7.5">7</tspan><tspan dy="-3"> = 877）</tspan></text>
+  <text x="380" y="323" text-anchor="middle" font-size="9.4" fill="var(--svg-ink-muted)">容斥闭式：S<tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n, m) = (1/m!) Σ (−1)</tspan><tspan dy="-3.5" font-size="7.5">i</tspan><tspan dy="3.5"> C(m, i)(m−i)</tspan><tspan dy="-3.5" font-size="7.5">n</tspan><tspan dy="3.5">  ·  特值：S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n,2) = 2</tspan><tspan dy="-3.5" font-size="7.5">n−1</tspan><tspan dy="3.5">−1，S</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">(n,n−1) = C(n,2)</tspan></text>
+</svg>

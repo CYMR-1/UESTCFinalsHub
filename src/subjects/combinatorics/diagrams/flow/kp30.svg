@@ -1,0 +1,97 @@
+<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp30-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+    <marker id="cm-kp30-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+    <marker id="cm-kp30-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-warn-solid)"/>
+    </marker>
+  </defs>
+  <rect width="760" height="340" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">Hanoi 塔 n 盘转移三步递归分解流（例 5.1.2）</text>
+  <text x="736" y="27" text-anchor="end" font-size="10" fill="var(--svg-ink-muted)">目标：全部圆盘由 A 柱移至 C 柱，大盘不压小盘</text>
+
+  <!-- 顶层：原问题与三步分解 -->
+  <rect x="24" y="46" width="156" height="82" rx="8" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.8" class="svg-pulse-node"/>
+  <text x="102" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-accent)">原问题：n 盘 A→C</text>
+  <text x="102" y="92" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">最少移动次数记为 a<tspan dy="3" font-size="8">n</tspan></text>
+  <text x="102" y="112" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">初值：a<tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> = 1，a</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3"> = 3</tspan></text>
+
+  <path d="M180 87 L212 87" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp30-arr-accent)"/>
+
+  <rect x="218" y="46" width="154" height="82" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="295" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-violet)">① 前 n−1 盘：A→B</text>
+  <text x="295" y="92" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">耗时：a<tspan dy="3" font-size="8">n−1</tspan><tspan dy="-3"> 次</tspan></text>
+  <text x="295" y="112" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">借 C 柱作过渡缓冲</text>
+
+  <path d="M372 87 L398 87" fill="none" stroke="var(--svg-warn-solid)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp30-arr-warn)"/>
+
+  <rect x="404" y="46" width="144" height="82" rx="8" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.8" class="svg-pulse-warn"/>
+  <text x="476" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-warn)">② 最大盘：A→C</text>
+  <text x="476" y="92" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">耗时：1 次（关键步）</text>
+  <text x="476" y="112" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">底层大盘直落目标柱</text>
+
+  <path d="M548 87 L574 87" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp30-arr-ok)"/>
+
+  <rect x="580" y="46" width="156" height="82" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="658" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-ok)">③ 前 n−1 盘：B→C</text>
+  <text x="658" y="92" text-anchor="middle" font-size="10.5" fill="var(--svg-ink)">耗时：a<tspan dy="3" font-size="8">n−1</tspan><tspan dy="-3"> 次</tspan></text>
+  <text x="658" y="112" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">借 A 柱作过渡缓冲</text>
+
+  <!-- 中层：三阶段柱状态示意图（n=3 实例） -->
+  <text x="24" y="152" font-size="10.5" font-weight="600" fill="var(--svg-ink-muted)">柱子状态演进示意（以 n = 3 盘为例，共 2<tspan dy="-4" font-size="8">3</tspan><tspan dy="4"> − 1 = 7 步）</tspan></text>
+
+  <!-- 状态 1 -->
+  <rect x="24" y="162" width="218" height="96" rx="8" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <line x1="40" y1="228" x2="226" y2="228" stroke="var(--svg-border)" stroke-width="2"/>
+  <line x1="72" y1="184" x2="72" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <line x1="133" y1="184" x2="133" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <line x1="194" y1="184" x2="194" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <rect x="48" y="216" width="48" height="10" rx="3" fill="var(--svg-warn-solid)"/>
+  <rect x="55" y="204" width="34" height="10" rx="3" fill="var(--svg-accent-solid)"/>
+  <rect x="62" y="192" width="20" height="10" rx="3" fill="var(--svg-violet-solid)"/>
+  <text x="72" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">A</text>
+  <text x="133" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">B</text>
+  <text x="194" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">C</text>
+  <text x="133" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">初始态：3 盘全在 A</text>
+
+  <path d="M242 210 L265 210" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp30-arr-accent)"/>
+
+  <!-- 状态 2 -->
+  <rect x="271" y="162" width="218" height="96" rx="8" fill="var(--svg-surface)" stroke="var(--svg-border)"/>
+  <line x1="287" y1="228" x2="473" y2="228" stroke="var(--svg-border)" stroke-width="2"/>
+  <line x1="319" y1="184" x2="319" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <line x1="380" y1="184" x2="380" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <line x1="441" y1="184" x2="441" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <rect x="363" y="216" width="34" height="10" rx="3" fill="var(--svg-accent-solid)"/>
+  <rect x="370" y="204" width="20" height="10" rx="3" fill="var(--svg-violet-solid)"/>
+  <rect x="417" y="216" width="48" height="10" rx="3" fill="var(--svg-warn-solid)"/>
+  <text x="319" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">A</text>
+  <text x="380" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">B</text>
+  <text x="441" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">C</text>
+  <text x="380" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-warn)">中间态：第 4 步大盘落 C</text>
+
+  <path d="M489 210 L512 210" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp30-arr-ok)"/>
+
+  <!-- 状态 3 -->
+  <rect x="518" y="162" width="218" height="96" rx="8" fill="var(--svg-surface)" stroke="var(--svg-ok)"/>
+  <line x1="534" y1="228" x2="720" y2="228" stroke="var(--svg-border)" stroke-width="2"/>
+  <line x1="566" y1="184" x2="566" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <line x1="627" y1="184" x2="627" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <line x1="688" y1="184" x2="688" y2="228" stroke="var(--svg-ink-muted)" stroke-width="2"/>
+  <rect x="664" y="216" width="48" height="10" rx="3" fill="var(--svg-warn-solid)"/>
+  <rect x="671" y="204" width="34" height="10" rx="3" fill="var(--svg-accent-solid)"/>
+  <rect x="678" y="192" width="20" height="10" rx="3" fill="var(--svg-violet-solid)"/>
+  <text x="566" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">A</text>
+  <text x="627" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">B</text>
+  <text x="688" y="242" text-anchor="middle" font-size="9" fill="var(--svg-ink-muted)">C</text>
+  <text x="627" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ok)">完工态：3 盘归位 C</text>
+
+  <!-- 底部汇总条 -->
+  <rect x="24" y="274" width="712" height="50" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-ink)">递推模型与闭式解：a<tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> = 2a</tspan><tspan dy="3" font-size="8">n−1</tspan><tspan dy="-3"> + 1（n ≥ 2），a</tspan><tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> = 1  ⇒  a</tspan><tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> = 2</tspan><tspan dy="-4" font-size="8">n</tspan><tspan dy="4"> − 1</tspan></text>
+  <text x="380" y="313" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">数值核验：n = 1 → 1，n = 2 → 3，n = 3 → 7，n = 4 → 15；复杂度 Θ(2<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">)（64 盘约 1.84 × 10</tspan><tspan dy="-4" font-size="7.5">19</tspan><tspan dy="4"> 步）</tspan></text>
+</svg>

@@ -1,0 +1,77 @@
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp20-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp20-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/></marker>
+    <marker id="cm-kp20-arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-violet-solid)"/></marker>
+  </defs>
+  <rect width="760" height="330" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">棋子多项式降阶树 R(C) = xR(C<tspan dy="3" font-size="8">i</tspan><tspan dy="-3">) + R(C</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) 与独立分解定理</tspan></text>
+
+  <!-- 根节点：原阶梯形 4 格棋盘（例 3.5.2） -->
+  <rect x="166" y="44" width="212" height="74" rx="9" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.7"/>
+  <text x="298" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-accent)">原棋盘 C（选格 A）</text>
+  <text x="298" y="88" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">例 3.5.2 四格阶梯</text>
+  <text x="298" y="105" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--svg-warn)">高亮格 A 决定分支</text>
+  <!-- 原棋盘缩略格：第1行(0,1), 第2行(1,2) -->
+  <rect x="186" y="62" width="18" height="18" rx="2" fill="var(--svg-warn-solid)" stroke="var(--svg-warn)" stroke-width="1.2" class="svg-pulse-warn"/>
+  <rect x="206" y="62" width="18" height="18" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.2"/>
+  <rect x="206" y="82" width="18" height="18" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.2"/>
+  <rect x="226" y="82" width="18" height="18" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.2"/>
+  <text x="195" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-on-solid)">A</text>
+
+  <!-- 降阶双分支 -->
+  <path d="M224 118 L140 152" fill="none" stroke="var(--svg-ok)" stroke-width="2.1" class="svg-flow-line" marker-end="url(#cm-kp20-arr-g)"/>
+  <path d="M320 118 L398 152" fill="none" stroke="var(--svg-violet)" stroke-width="2.1" class="svg-flow-line-slow" marker-end="url(#cm-kp20-arr-v)"/>
+  <rect x="128" y="122" width="76" height="18" rx="9" fill="var(--svg-ok-solid)"/>
+  <text x="166" y="134" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-on-solid)">A 放子：× x</text>
+  <rect x="332" y="122" width="76" height="18" rx="9" fill="var(--svg-violet-solid)"/>
+  <text x="370" y="134" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-on-solid)">A 不放：× 1</text>
+
+  <!-- 左分支：C_i 删格 A 所在行与列 -->
+  <rect x="24" y="156" width="218" height="72" rx="9" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="155" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">含子分支 C<tspan dy="3" font-size="8">i</tspan><tspan dy="-3">（删行删列）</tspan></text>
+  <text x="155" y="198" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">剩 1×2 横条棋盘</text>
+  <text x="155" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ok)">xR(C<tspan dy="3" font-size="8">i</tspan><tspan dy="-3">) = x(1 + 2x)</tspan></text>
+  <rect x="40" y="182" width="18" height="18" rx="2" fill="var(--svg-ok-solid)" opacity="0.85"/>
+  <rect x="60" y="182" width="18" height="18" rx="2" fill="var(--svg-ok-solid)" opacity="0.85"/>
+
+  <!-- 右分支：C_e 仅删格 A -->
+  <rect x="266" y="156" width="222" height="72" rx="9" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.6"/>
+  <text x="402" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">空位分支 C<tspan dy="3" font-size="8">e</tspan><tspan dy="-3">（仅删格 A）</tspan></text>
+  <text x="402" y="198" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">再对顶格降阶拆分</text>
+  <text x="402" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-violet)">R(C<tspan dy="3" font-size="8">e</tspan><tspan dy="-3">) = x(1+x)+(1+2x)</tspan></text>
+  <rect x="294" y="171" width="17" height="17" rx="2" fill="var(--svg-violet-solid)"/>
+  <rect x="294" y="190" width="17" height="17" rx="2" fill="var(--svg-surface)" stroke="var(--svg-violet)" stroke-width="1.3"/>
+  <rect x="313" y="190" width="17" height="17" rx="2" fill="var(--svg-surface)" stroke="var(--svg-violet)" stroke-width="1.3"/>
+
+  <!-- 汇总结果框 -->
+  <path d="M133 228 L133 250 L216 250" fill="none" stroke="var(--svg-ok)" stroke-width="1.8" class="svg-flow-line" marker-end="url(#cm-kp20-arr-g)"/>
+  <path d="M377 228 L377 250 L294 250" fill="none" stroke="var(--svg-violet)" stroke-width="1.8" class="svg-flow-line-slow" marker-end="url(#cm-kp20-arr-v)"/>
+
+  <rect x="24" y="256" width="464" height="54" rx="9" fill="var(--svg-accent-solid)" class="svg-pulse-node"/>
+  <text x="256" y="279" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-on-solid)">合并结果：R(C) = x(1+2x) + x(1+x) + (1+2x) = 1 + 4x + 3x<tspan dy="-4" font-size="8.5">2</tspan><tspan dy="4"></tspan></text>
+  <text x="256" y="299" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">降阶定理 3.5.1：逐格化归至 1×1 与单行/单列基准棋盘</text>
+
+  <!-- 右侧独立模块：独立棋盘分解定理 3.5.2 -->
+  <rect x="514" y="44" width="222" height="266" rx="10" fill="var(--svg-surface)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="625" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-amber)">独立分解定理 3.5.2</text>
+  <text x="625" y="88" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">C<tspan dy="3" font-size="8">1</tspan><tspan dy="-3"> 与 C</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3"> 无同行同列格子</tspan></text>
+
+  <!-- 4x4 网格示意独立分解 -->
+  <rect x="559" y="104" width="132" height="104" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <rect x="571" y="114" width="24" height="24" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.4"/>
+  <rect x="597" y="114" width="24" height="24" rx="2" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.4"/>
+  <text x="596" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-accent)">C<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"></tspan></text>
+
+  <line x1="564" y1="158" x2="686" y2="158" stroke="var(--svg-border)" stroke-dasharray="4 3"/>
+  <line x1="625" y1="109" x2="625" y2="203" stroke="var(--svg-border)" stroke-dasharray="4 3"/>
+
+  <rect x="631" y="164" width="24" height="24" rx="2" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.4"/>
+  <rect x="657" y="164" width="24" height="24" rx="2" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.4"/>
+  <text x="656" y="201" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-amber)">C<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"></tspan></text>
+
+  <rect x="534" y="220" width="182" height="72" rx="8" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.4"/>
+  <text x="625" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">R(C) = R(C<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">) · R(C</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">)</tspan></text>
+  <text x="625" y="264" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">例：(1+2x)(1+2x)</text>
+  <text x="625" y="281" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">行列互不相干 ⇒ 乘法拆分</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="280" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">普通母函数（OGF）vs 指数母函数（EGF）卷积对比与积分桥梁</text>
+
+  <!-- 左卡：OGF -->
+  <rect x="24" y="46" width="340" height="162" rx="10" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.6"/>
+  <rect x="24" y="46" width="340" height="32" rx="10" fill="var(--svg-accent-solid)"/>
+  <text x="194" y="67" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">普通母函数（OGF · 定义 4.1）</text>
+
+  <text x="44" y="102" font-size="10.5" font-weight="700" fill="var(--svg-accent)">形式幂级数：</text>
+  <text x="136" y="102" font-size="10.5" fill="var(--svg-ink)">f(x) = Σ a<tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> x</tspan><tspan dy="-4" font-size="8">n</tspan><tspan dy="4"></tspan></text>
+
+  <text x="44" y="128" font-size="10.5" font-weight="700" fill="var(--svg-accent)">适用对象：</text>
+  <text x="136" y="128" font-size="10" fill="var(--svg-ink)">无序组合、重集选择、整数拆分</text>
+
+  <text x="44" y="154" font-size="10.5" font-weight="700" fill="var(--svg-accent)">柯西卷积：</text>
+  <text x="136" y="154" font-size="10" fill="var(--svg-ink)">c<tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> = Σ a</tspan><tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> b</tspan><tspan dy="3" font-size="8">n−k</tspan><tspan dy="-3"></tspan></text>
+
+  <text x="44" y="180" font-size="10.5" font-weight="700" fill="var(--svg-accent)">经典基元：</text>
+  <text x="136" y="180" font-size="10" fill="var(--svg-ink-muted)">(1+x)<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">, 1/(1−x), (1−4x)</tspan><tspan dy="-4" font-size="7.5">−1/2</tspan><tspan dy="4"></tspan></text>
+
+  <!-- 右卡：EGF -->
+  <rect x="396" y="46" width="340" height="162" rx="10" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.6"/>
+  <rect x="396" y="46" width="340" height="32" rx="10" fill="var(--svg-violet-solid)"/>
+  <text x="566" y="67" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">指数母函数（EGF · 定义 4.2）</text>
+
+  <text x="416" y="102" font-size="10.5" font-weight="700" fill="var(--svg-violet)">形式幂级数：</text>
+  <text x="508" y="102" font-size="10.5" fill="var(--svg-ink)">f<tspan dy="3" font-size="8">e</tspan><tspan dy="-3">(x) = Σ a</tspan><tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> x</tspan><tspan dy="-4" font-size="8">n</tspan><tspan dy="4"> / n!</tspan></text>
+
+  <text x="416" y="128" font-size="10.5" font-weight="700" fill="var(--svg-violet)">适用对象：</text>
+  <text x="508" y="128" font-size="10" fill="var(--svg-ink)">有序排列、重集字计数、着色</text>
+
+  <text x="416" y="154" font-size="10.5" font-weight="700" fill="var(--svg-violet)">二项卷积：</text>
+  <text x="508" y="154" font-size="10" fill="var(--svg-ink)">c<tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> = Σ C(n,k) a</tspan><tspan dy="3" font-size="8">k</tspan><tspan dy="-3"> b</tspan><tspan dy="3" font-size="8">n−k</tspan><tspan dy="-3"></tspan></text>
+
+  <text x="416" y="180" font-size="10.5" font-weight="700" fill="var(--svg-violet)">经典基元：</text>
+  <text x="508" y="180" font-size="10" fill="var(--svg-ink-muted)">e<tspan dy="-4" font-size="7.5">αx</tspan><tspan dy="4">, cosh x, sinh x, (1−3x)</tspan><tspan dy="-4" font-size="7.5">−4/3</tspan><tspan dy="4"></tspan></text>
+
+  <!-- 中央对照徽章 -->
+  <circle cx="380" cy="127" r="20" fill="var(--svg-amber-solid)" stroke="var(--svg-surface)" stroke-width="2"/>
+  <text x="380" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">VS</text>
+
+  <!-- 底部定理 4.1 积分联系桥梁 -->
+  <rect x="24" y="222" width="712" height="44" rx="9" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="380" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">定理 4.1（Laplace 积分桥梁）：f(x) = ∫ e<tspan dy="-4" font-size="8">−s</tspan><tspan dy="4"> f</tspan><tspan dy="3" font-size="8">e</tspan><tspan dy="-3">(sx) ds（积分区间 0 到 ∞）</tspan></text>
+  <text x="380" y="257" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">关键依据：Γ(n+1) = ∫ e<tspan dy="-3" font-size="7.5">−s</tspan><tspan dy="3"> s</tspan><tspan dy="-3" font-size="7.5">n</tspan><tspan dy="3"> ds = n!，恰好消去指数母函数分母中的 n!</tspan></text>
+</svg>

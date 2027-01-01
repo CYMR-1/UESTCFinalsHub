@@ -1,0 +1,97 @@
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <rect width="760" height="300" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">错排问题：主对角线禁区棋盘与 D<tspan dy="3" font-size="8.5">n</tspan><tspan dy="-3">/n! 收敛 1/e 示意图</tspan></text>
+
+  <!-- 左侧：5x5 对角线禁区棋盘 -->
+  <rect x="24" y="46" width="224" height="196" rx="10" fill="var(--svg-surface)" stroke="var(--svg-border)" stroke-width="1.4"/>
+  <text x="136" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">对角线禁区（a<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> ≠ i）</tspan></text>
+
+  <!-- 5x5 棋盘，格子 28x28，起点 (66, 80) -->
+  <!-- 第 1 行 -->
+  <rect x="66" y="80" width="28" height="28" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2"/>
+  <rect x="94" y="80" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="122" y="80" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="150" y="80" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="178" y="80" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <!-- 第 2 行 -->
+  <rect x="66" y="108" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="94" y="108" width="28" height="28" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2"/>
+  <rect x="122" y="108" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="150" y="108" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="178" y="108" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <!-- 第 3 行 -->
+  <rect x="66" y="136" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="94" y="136" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="122" y="136" width="28" height="28" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2"/>
+  <rect x="150" y="136" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="178" y="136" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <!-- 第 4 行 -->
+  <rect x="66" y="164" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="94" y="164" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="122" y="164" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="150" y="164" width="28" height="28" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2"/>
+  <rect x="178" y="164" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <!-- 第 5 行 -->
+  <rect x="66" y="192" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="94" y="192" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="122" y="192" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="150" y="192" width="28" height="28" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <rect x="178" y="192" width="28" height="28" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2"/>
+
+  <!-- 禁区叉号 -->
+  <text x="80" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="108" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="136" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="164" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+  <text x="192" y="210" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">×</text>
+
+  <text x="136" y="235" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">n 格相互独立 ⇒ R(C) = (1+x)<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4"></tspan></text>
+
+  <!-- 右侧：D_n / n! 收敛折线图 -->
+  <rect x="268" y="46" width="468" height="196" rx="10" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.4"/>
+  <text x="502" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">错排概率 D<tspan dy="3" font-size="8">n</tspan><tspan dy="-3">/n! 交替振荡收敛于 e</tspan><tspan dy="-4" font-size="8">−1</tspan><tspan dy="4"> ≈ 0.3679</tspan></text>
+
+  <!-- 坐标轴 -->
+  <line x1="316" y1="80" x2="316" y2="216" stroke="var(--svg-border)" stroke-width="1.4"/>
+  <line x1="316" y1="216" x2="716" y2="216" stroke="var(--svg-border)" stroke-width="1.4"/>
+
+  <!-- Y 轴刻度标签 -->
+  <text x="309" y="93" text-anchor="end" font-size="8.5" fill="var(--svg-ink-muted)">0.50</text>
+  <text x="309" y="125" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--svg-ok)">1/e</text>
+  <text x="309" y="168" text-anchor="end" font-size="8.5" fill="var(--svg-ink-muted)">0.20</text>
+  <text x="309" y="219" text-anchor="end" font-size="8.5" fill="var(--svg-ink-muted)">0.00</text>
+
+  <!-- 渐近线 y = 122 (1/e ≈ 0.3679) -->
+  <line x1="316" y1="122" x2="712" y2="122" stroke="var(--svg-ok)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="706" y="114" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--svg-ok)">渐近值 e<tspan dy="-3" font-size="7">−1</tspan><tspan dy="3"> ≈ 0.36788</tspan></text>
+
+  <!-- 折线路径 -->
+  <polyline points="326,216 380,89 434,131 488,121 542,123 596,122 650,122 704,122" fill="none" stroke="var(--svg-accent)" stroke-width="2.1"/>
+
+  <!-- 数据点与 X 轴标签 -->
+  <circle cx="326" cy="216" r="4" fill="var(--svg-accent-solid)"/>
+  <circle cx="380" cy="89" r="4" fill="var(--svg-accent-solid)"/>
+  <circle cx="434" cy="131" r="4" fill="var(--svg-accent-solid)"/>
+  <circle cx="488" cy="121" r="4" fill="var(--svg-accent-solid)"/>
+  <circle cx="542" cy="123" r="4" fill="var(--svg-accent-solid)"/>
+  <circle cx="596" cy="122" r="4" fill="var(--svg-ok-solid)"/>
+  <circle cx="650" cy="122" r="4" fill="var(--svg-ok-solid)"/>
+  <circle cx="704" cy="122" r="4" fill="var(--svg-ok-solid)"/>
+
+  <text x="380" y="83" text-anchor="middle" font-size="8" fill="var(--svg-accent)">0.500</text>
+  <text x="434" y="144" text-anchor="middle" font-size="8" fill="var(--svg-accent)">0.333</text>
+  <text x="488" y="113" text-anchor="middle" font-size="8" fill="var(--svg-accent)">0.375</text>
+
+  <text x="326" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=1</text>
+  <text x="380" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=2</text>
+  <text x="434" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=3</text>
+  <text x="488" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=4</text>
+  <text x="542" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=5</text>
+  <text x="596" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=6</text>
+  <text x="650" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=7</text>
+  <text x="704" y="232" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">n=8</text>
+
+  <!-- 底部公式速记栏 -->
+  <rect x="24" y="254" width="712" height="34" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="275" text-anchor="middle" font-size="10" font-weight="600" fill="var(--svg-ink)">递推：D<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> = (n−1)(D</tspan><tspan dy="3" font-size="7.5">n−1</tspan><tspan dy="-3">+D</tspan><tspan dy="3" font-size="7.5">n−2</tspan><tspan dy="-3">) · 误差上界：|D</tspan><tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3">/n! − e</tspan><tspan dy="-4" font-size="7.5">−1</tspan><tspan dy="4">| &lt; 1/(n+1)! · 常用值：0, 1, 2, 9, 44, 265, 1854</tspan></text>
+</svg>

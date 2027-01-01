@@ -1,0 +1,52 @@
+<svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp28-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp28-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/></marker>
+  </defs>
+  <rect width="760" height="260" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">母函数证明组合恒等式路线图（四步闭环与三大典型题型）</text>
+
+  <!-- 顶部四步方法管线 -->
+  <rect x="24" y="48" width="154" height="62" rx="9" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="101" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">① 构造母函数</text>
+  <text x="101" y="92" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">匹配和式或卷积因子</text>
+
+  <path d="M178 79 L206 79" fill="none" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#cm-kp28-arr-a)"/>
+
+  <rect x="210" y="48" width="154" height="62" rx="9" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="287" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">② 代数恒等变形</text>
+  <text x="287" y="92" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">乘积化简 / 求导 / 求和</text>
+
+  <path d="M364 79 L392 79" fill="none" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#cm-kp28-arr-a)"/>
+
+  <rect x="396" y="48" width="154" height="62" rx="9" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="473" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">③ 展开提取系数</text>
+  <text x="473" y="92" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">应用牛顿二项式定理</text>
+
+  <path d="M550 79 L578 79" fill="none" stroke="var(--svg-ok)" stroke-width="2" marker-end="url(#cm-kp28-arr-g)"/>
+
+  <rect x="582" y="48" width="154" height="62" rx="9" fill="var(--svg-ok-solid)"/>
+  <text x="659" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-on-solid)">④ 对比同次系数</text>
+  <text x="659" y="92" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">唯一性得证恒等式</text>
+
+  <!-- 下部三大题型卡片 -->
+  <text x="24" y="138" font-size="11" font-weight="700" fill="var(--svg-ink-muted)">三大高频证明范式（例 4.5.1 – 例 4.5.5 及作业 4.5）</text>
+
+  <rect x="24" y="150" width="224" height="90" rx="9" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="136" y="173" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">范式 A：乘积卷积型</text>
+  <text x="136" y="194" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">Vandermonde：(1+x)<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">(1+x)</tspan><tspan dy="-4" font-size="7.5">m</tspan><tspan dy="4">=(1+x)</tspan><tspan dy="-4" font-size="7.5">m+n</tspan><tspan dy="4"></tspan></text>
+  <text x="136" y="213" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">例 4.5.5：[(1−4x)<tspan dy="-4" font-size="7.5">−1/2</tspan><tspan dy="4">]</tspan><tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4">=(1−4x)</tspan><tspan dy="-4" font-size="7.5">−1</tspan><tspan dy="4"> ⇒ 4</tspan><tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4"></tspan></text>
+  <text x="136" y="230" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">例 4.5.1 负二项卷积得 C(n+1, p+q+1)</text>
+
+  <rect x="268" y="150" width="224" height="90" rx="9" fill="var(--svg-surface)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="380" y="173" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">范式 B：求导代入型</text>
+  <text x="380" y="194" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">对 (1+x)<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4"> 微分 p 次再除以 p!</tspan></text>
+  <text x="380" y="213" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">x = −1 ⇒ 正交恒等式 δ<tspan dy="3" font-size="7.5">pn</tspan><tspan dy="-3"></tspan></text>
+  <text x="380" y="230" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">x = 1 ⇒ 例 4.5.2 推论 C(n,p)·2<tspan dy="-3" font-size="7">n−p</tspan><tspan dy="3"></tspan></text>
+
+  <rect x="512" y="150" width="224" height="90" rx="9" fill="var(--svg-surface)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="624" y="173" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">范式 C：等比求和型</text>
+  <text x="624" y="194" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">例 4.5.3：补全几何级数后取 x<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4"> 系数</tspan></text>
+  <text x="624" y="213" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">例 4.5.4：Σ(1+x)<tspan dy="-4" font-size="7.5">n+j</tspan><tspan dy="4"> 裂项提取 x</tspan><tspan dy="-4" font-size="7.5">k</tspan><tspan dy="4"></tspan></text>
+  <text x="624" y="230" text-anchor="middle" font-size="8.5" fill="var(--svg-ink-muted)">注意例 4.5.4 末行上界为 m 非 n</text>
+</svg>

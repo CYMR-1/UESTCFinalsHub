@@ -1,0 +1,53 @@
+<svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp17-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/></marker>
+    <marker id="cm-kp17-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-warn-solid)"/></marker>
+    <marker id="cm-kp17-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/></marker>
+  </defs>
+  <rect width="760" height="260" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">有限重集 r-组合：松弛到无限重集再套容斥管线（例 3.2.1）</text>
+
+  <!-- 阶段 1：原有限重集 -->
+  <rect x="24" y="54" width="154" height="128" rx="9" fill="var(--svg-surface)" stroke="var(--svg-border)" stroke-width="1.5"/>
+  <text x="101" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ink)">① 原有限重集 B</text>
+  <text x="101" y="102" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">3·a<tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3"> , 7·a</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3"></tspan></text>
+  <text x="101" y="121" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">2·a<tspan dy="3" font-size="7.5">3</tspan><tspan dy="-3"> , 15·a</tspan><tspan dy="3" font-size="7.5">4</tspan><tspan dy="-3"></tspan></text>
+  <rect x="44" y="138" width="114" height="28" rx="6" fill="var(--svg-surface-alt)" stroke="var(--svg-border-soft)"/>
+  <text x="101" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-ink)">目标：12-组合</text>
+
+  <path d="M178 118 L204 118" fill="none" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#cm-kp17-arr-a)"/>
+
+  <!-- 阶段 2：松弛为无限重集 -->
+  <rect x="208" y="54" width="160" height="128" rx="9" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.6"/>
+  <text x="288" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">② 松弛为无限重集 B'</text>
+  <text x="288" y="102" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">{∞·a<tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3">, ∞·a</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">, ∞·a</tspan><tspan dy="3" font-size="7.5">3</tspan><tspan dy="-3">, ∞·a</tspan><tspan dy="3" font-size="7.5">4</tspan><tspan dy="-3">}</tspan></text>
+  <text x="288" y="122" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">|S| = F(4, 12)</text>
+  <rect x="226" y="138" width="124" height="28" rx="6" fill="var(--svg-accent-solid)"/>
+  <text x="288" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">C(15, 12) = 455</text>
+
+  <path d="M368 118 L394 118" fill="none" stroke="var(--svg-warn)" stroke-width="2" marker-end="url(#cm-kp17-arr-w)"/>
+
+  <!-- 阶段 3：构造越界性质 -->
+  <rect x="398" y="54" width="180" height="128" rx="9" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.6"/>
+  <text x="488" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-warn)">③ 构造越界集合 A<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">–A</tspan><tspan dy="3" font-size="8">4</tspan><tspan dy="-3"></tspan></text>
+  <text x="488" y="100" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">A<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> (≥4a</tspan><tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2">) = F(4,8) = 165</tspan></text>
+  <text x="488" y="117" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">A<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> (≥8a</tspan><tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2">) = F(4,4) = 35</tspan></text>
+  <text x="488" y="134" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">A<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"> (≥3a</tspan><tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2">) = F(4,9) = 220</tspan></text>
+  <text x="488" y="151" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">A<tspan dy="2" font-size="7.5">4</tspan><tspan dy="-2"> (≥16a</tspan><tspan dy="2" font-size="7.5">4</tspan><tspan dy="-2">) = 0（超总数 12）</tspan></text>
+  <text x="488" y="169" text-anchor="middle" font-size="9" font-weight="600" fill="var(--svg-warn)">两两交：1 + 56 + 4 = 61</text>
+
+  <path d="M578 118 L604 118" fill="none" stroke="var(--svg-ok)" stroke-width="2" marker-end="url(#cm-kp17-arr-g)"/>
+
+  <!-- 阶段 4：容斥扣减输出 -->
+  <rect x="608" y="54" width="128" height="128" rx="9" fill="var(--svg-ok-solid)"/>
+  <text x="672" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-on-solid)">④ 容斥扣减</text>
+  <text x="672" y="103" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">455 − 420</text>
+  <text x="672" y="121" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">+ 61 − 0 + 0</text>
+  <rect x="628" y="138" width="88" height="28" rx="6" fill="var(--svg-surface)"/>
+  <text x="672" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-ok)">= 96</text>
+
+  <!-- 底部核心公式提示条 -->
+  <rect x="24" y="200" width="712" height="42" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-ink)">核心变换规则：若第 i 类上界为 k<tspan dy="3" font-size="8">i</tspan><tspan dy="-3">，则越界性质定义为 x</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> ≥ k</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> + 1（易错：不是 k</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">）</tspan></text>
+  <text x="380" y="234" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">预取 k<tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2"> + 1 个该元素后，剩余 r − (k</tspan><tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2"> + 1) 个位置仍可按无限重集公式 F(n, r') = C(n+r'−1, r') 计算</tspan></text>
+</svg>

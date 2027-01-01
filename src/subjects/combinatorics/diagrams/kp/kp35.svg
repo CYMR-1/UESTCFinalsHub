@@ -1,0 +1,78 @@
+<svg viewBox="0 0 760 342" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp35-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+    <marker id="cm-kp35-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+    <marker id="cm-kp35-arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-violet-solid)"/>
+    </marker>
+  </defs>
+  <rect width="760" height="342" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">母函数法求解递归关系四步管线与三大分支（第 5.5 节）</text>
+  <text x="736" y="27" text-anchor="end" font-size="10" fill="var(--svg-ink-muted)">例 5.5.1–5.5.4：线性 / 非线性 / 变系数</text>
+
+  <!-- 四步主干管线 -->
+  <rect x="24" y="48" width="156" height="68" rx="8" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="102" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-accent)">① 设普通母函数</text>
+  <text x="102" y="96" text-anchor="middle" font-size="10" fill="var(--svg-ink)">f(x) = Σ a<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> x</tspan><tspan dy="-4" font-size="7.5">n</tspan></text>
+
+  <path d="M180 82 L202 82" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" marker-end="url(#cm-kp35-arr-accent)"/>
+
+  <rect x="208" y="48" width="156" height="68" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="286" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-violet)">② 代入递推方程</text>
+  <text x="286" y="96" text-anchor="middle" font-size="10" fill="var(--svg-ink)">消去求和得 g(f(x)) = 0</text>
+
+  <path d="M364 82 L386 82" fill="none" stroke="var(--svg-violet-solid)" stroke-width="2" marker-end="url(#cm-kp35-arr-violet)"/>
+
+  <rect x="392" y="48" width="156" height="68" rx="8" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="470" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-amber)">③ 解代数 / ODE</text>
+  <text x="470" y="96" text-anchor="middle" font-size="10" fill="var(--svg-ink)">求显式闭式 f(x)</text>
+
+  <path d="M548 82 L570 82" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" marker-end="url(#cm-kp35-arr-ok)"/>
+
+  <rect x="576" y="48" width="160" height="68" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.6"/>
+  <text x="656" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-ok)">④ 幂级数展开取系</text>
+  <text x="656" y="96" text-anchor="middle" font-size="10" fill="var(--svg-ink)">读出 [x<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">]f(x) 得 a</tspan><tspan dy="3" font-size="7.5">n</tspan></text>
+
+  <!-- 分支引导线 -->
+  <path d="M286 116 L136 144" fill="none" stroke="var(--svg-accent)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#cm-kp35-arr-accent)"/>
+  <path d="M470 116 L380 144" fill="none" stroke="var(--svg-ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#cm-kp35-arr-ok)"/>
+  <path d="M470 116 L624 144" fill="none" stroke="var(--svg-violet)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#cm-kp35-arr-violet)"/>
+
+  <!-- 分支 A：Fibonacci -->
+  <rect x="24" y="148" width="224" height="140" rx="8" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="136" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">分支 A：Fibonacci（线性）</text>
+  <line x1="40" y1="180" x2="232" y2="180" stroke="var(--svg-border-soft)"/>
+  <text x="136" y="200" text-anchor="middle" font-size="9.8" fill="var(--svg-ink)">F(x) = 1 / (1 − x − x<tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4">)</tspan></text>
+  <text x="136" y="220" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">因式分解 + 部分分式拆项</text>
+  <text x="136" y="242" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">F<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> = [(1+√5)</tspan><tspan dy="-4" font-size="7.5">n+1</tspan><tspan dy="4">−(1−√5)</tspan><tspan dy="-4" font-size="7.5">n+1</tspan><tspan dy="4">]</tspan></text>
+  <text x="136" y="259" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">÷ (2<tspan dy="-4" font-size="7.5">n+1</tspan><tspan dy="4"> · √5)（例 5.5.1）</tspan></text>
+  <text x="136" y="278" text-anchor="middle" font-size="8.8" fill="var(--svg-accent)">同法例 5.5.2 相交圆 → n<tspan dy="-3.5" font-size="7">2</tspan><tspan dy="3.5">−n+2</tspan></text>
+
+  <!-- 分支 B：Catalan -->
+  <rect x="268" y="148" width="224" height="140" rx="8" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+  <text x="380" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">分支 B：Catalan（二次方程）</text>
+  <line x1="284" y1="180" x2="476" y2="180" stroke="var(--svg-border-soft)"/>
+  <text x="380" y="200" text-anchor="middle" font-size="9.8" fill="var(--svg-ink)">卷积得 f<tspan dy="-4" font-size="7.5">2</tspan><tspan dy="4">(x) = f(x) − x</tspan></text>
+  <text x="380" y="220" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">由 f(0) = 0 舍去 +√(1−4x) 根</text>
+  <text x="380" y="242" text-anchor="middle" font-size="9.8" fill="var(--svg-ink)">f(x) = (1 − √(1 − 4x)) / 2</text>
+  <text x="380" y="261" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">牛顿二项式展开取系数</text>
+  <text x="380" y="278" text-anchor="middle" font-size="8.8" fill="var(--svg-ok)">a<tspan dy="3" font-size="7">n</tspan><tspan dy="-3"> = (1/n)·C(2n−2, n−1)（例 5.5.3）</tspan></text>
+
+  <!-- 分支 C：变系数 ODE -->
+  <rect x="512" y="148" width="224" height="140" rx="8" fill="var(--svg-surface)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="624" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">分支 C：变系数（微分方程）</text>
+  <line x1="528" y1="180" x2="720" y2="180" stroke="var(--svg-border-soft)"/>
+  <text x="624" y="200" text-anchor="middle" font-size="9.8" fill="var(--svg-ink)">利用 x f′(x) = Σ n a<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> x</tspan><tspan dy="-4" font-size="7.5">n</tspan></text>
+  <text x="624" y="220" text-anchor="middle" font-size="9.5" fill="var(--svg-ink-muted)">(x − x<tspan dy="-3.5" font-size="7">2</tspan><tspan dy="3.5">)f′ = (1 − x + 2x</tspan><tspan dy="-3.5" font-size="7">2</tspan><tspan dy="3.5">)f</tspan></text>
+  <text x="624" y="242" text-anchor="middle" font-size="9.8" fill="var(--svg-ink)">f(x) = e<tspan dy="-4" font-size="7.5">−2x</tspan><tspan dy="4"> · x / (1 − x)</tspan><tspan dy="-4" font-size="7.5">2</tspan></text>
+  <text x="624" y="261" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">指数级数 × 负二项级数卷积</text>
+  <text x="624" y="278" text-anchor="middle" font-size="8.8" fill="var(--svg-violet)">a<tspan dy="3" font-size="7">n</tspan><tspan dy="-3"> = Σ i·(−2)</tspan><tspan dy="-3.5" font-size="7">n−i</tspan><tspan dy="3.5">/(n−i)!（例 5.5.4）</tspan></text>
+
+  <!-- 底部总结 -->
+  <rect x="24" y="300" width="712" height="30" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="319" text-anchor="middle" font-size="9.6" fill="var(--svg-ink-muted)">常用幂级数速查：1/(1−rx) = Σ r<tspan dy="-3.5" font-size="7">k</tspan><tspan dy="3.5">x</tspan><tspan dy="-3.5" font-size="7">k</tspan><tspan dy="3.5">  ·  1/(1−x)</tspan><tspan dy="-3.5" font-size="7">3</tspan><tspan dy="3.5"> = Σ C(k+2, 2)x</tspan><tspan dy="-3.5" font-size="7">k</tspan><tspan dy="3.5">  ·  x/(1−x)</tspan><tspan dy="-3.5" font-size="7">2</tspan><tspan dy="3.5"> = Σ n x</tspan><tspan dy="-3.5" font-size="7">n</tspan><tspan dy="3.5">  ·  e</tspan><tspan dy="-3.5" font-size="7">−2x</tspan><tspan dy="3.5"> = Σ (−2)</tspan><tspan dy="-3.5" font-size="7">k</tspan><tspan dy="3.5">x</tspan><tspan dy="-3.5" font-size="7">k</tspan><tspan dy="3.5">/k!</tspan></text>
+</svg>

@@ -1,0 +1,77 @@
+<svg viewBox="0 0 760 316" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp34-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+    <marker id="cm-kp34-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+    <marker id="cm-kp34-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-warn-solid)"/>
+    </marker>
+  </defs>
+  <rect width="760" height="316" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">迭代展开法与数学归纳法双轨求解流程（第 5.4 节）</text>
+  <text x="736" y="27" text-anchor="end" font-size="10" fill="var(--svg-ink-muted)">突破变系数、非线性与高阶特征方程限制</text>
+
+  <!-- 轨道 A：迭代法 -->
+  <text x="24" y="54" font-size="10.5" font-weight="700" fill="var(--svg-accent)">轨道 A：迭代法（自顶向下逐层展开，直接化简）</text>
+
+  <rect x="24" y="64" width="150" height="66" rx="8" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="99" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">① 写出原始递推</text>
+  <text x="99" y="110" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">a<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3"> = g(n, a</tspan><tspan dy="3" font-size="7.5">n−1</tspan><tspan dy="-3">)</tspan></text>
+
+  <path d="M174 97 L198 97" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp34-arr-accent)"/>
+
+  <rect x="204" y="64" width="164" height="66" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.6" class="svg-pulse-node"/>
+  <text x="286" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">② 逐层展开代换</text>
+  <text x="286" y="110" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">n → n−1 → n−2 → … → n<tspan dy="3" font-size="7.5">0</tspan></text>
+
+  <path d="M368 97 L392 97" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp34-arr-accent)"/>
+
+  <rect x="398" y="64" width="156" height="66" rx="8" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.5"/>
+  <text x="476" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">③ 识别累加 / 连乘</text>
+  <text x="476" y="110" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">等差 / 等比 / 双阶乘</text>
+
+  <path d="M554 97 L578 97" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp34-arr-ok)"/>
+
+  <rect x="584" y="64" width="152" height="66" rx="8" fill="var(--svg-ok-solid)"/>
+  <text x="660" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-on-solid)">④ 代入初值得通项</text>
+  <text x="660" y="110" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">核验 n = n<tspan dy="3" font-size="7.5">0</tspan><tspan dy="-3">, n</tspan><tspan dy="3" font-size="7.5">0</tspan><tspan dy="-3">+1</tspan></text>
+
+  <!-- 轨道分隔 -->
+  <line x1="24" y1="146" x2="736" y2="146" stroke="var(--svg-border-soft)" stroke-dasharray="4 4"/>
+
+  <!-- 轨道 B：归纳法 -->
+  <text x="24" y="168" font-size="10.5" font-weight="700" fill="var(--svg-ok)">轨道 B：数学归纳法（算前项 → 猜通式 → 严格闭环证明）</text>
+
+  <rect x="24" y="178" width="150" height="66" rx="8" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="99" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">① 计算前几项</text>
+  <text x="99" y="224" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">列出 a<tspan dy="3" font-size="7.5">0</tspan><tspan dy="-3">, a</tspan><tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3">, a</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">, a</tspan><tspan dy="3" font-size="7.5">3</tspan><tspan dy="-3">, a</tspan><tspan dy="3" font-size="7.5">4</tspan></text>
+
+  <path d="M174 211 L198 211" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp34-arr-accent)"/>
+
+  <rect x="204" y="178" width="164" height="66" rx="8" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.6"/>
+  <text x="286" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-amber)">② 观察规律猜想</text>
+  <text x="286" y="224" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">提出候选公式 P(n)</text>
+
+  <path d="M368 211 L392 211" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp34-arr-ok)"/>
+
+  <rect x="398" y="178" width="156" height="66" rx="8" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5" class="svg-pulse-node"/>
+  <text x="476" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">③ 基例与归纳假设</text>
+  <text x="476" y="224" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">验 n<tspan dy="3" font-size="7.5">0</tspan><tspan dy="-3">；设 n = k 时成立</tspan></text>
+
+  <path d="M554 211 L578 211" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp34-arr-ok)"/>
+
+  <rect x="584" y="178" width="152" height="66" rx="8" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.7" class="svg-pulse-warn"/>
+  <text x="660" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-ok)">④ 归纳步递推证毕</text>
+  <text x="660" y="224" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">由 P(k) 推得 P(k+1)</text>
+
+  <!-- 归纳失败回退虚线 -->
+  <path d="M660 244 L660 256 L286 256 L286 246" fill="none" stroke="var(--svg-warn-solid)" stroke-width="1.3" stroke-dasharray="4 3" class="svg-flow-line-slow" marker-end="url(#cm-kp34-arr-warn)"/>
+  <text x="473" y="253" text-anchor="middle" font-size="8.5" fill="var(--svg-warn)">若 P(k+1) 不成立 → 退回步骤 ② 修正猜想</text>
+
+  <!-- 底部例题索引 -->
+  <rect x="24" y="266" width="712" height="36" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="288" text-anchor="middle" font-size="9.8" fill="var(--svg-ink)">经典例题：例 5.4.2 变系数双阶乘 → (n−1)!·C(2n−2, n−1)  ·  例 5.4.3 平方非线性 → 令 b<tspan dy="3" font-size="7.5">n</tspan><tspan dy="-3">=a</tspan><tspan dy="3" font-size="7.5">n</tspan><tspan dy="-7" font-size="7.5">2</tspan><tspan dy="4"> 化线性  ·  例 5.4.5 立方和 → [n(n+1)/2]</tspan><tspan dy="-4" font-size="7.5">2</tspan></text>
+</svg>

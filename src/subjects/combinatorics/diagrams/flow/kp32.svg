@@ -1,0 +1,84 @@
+<svg viewBox="0 0 760 368" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Noto Sans SC,sans-serif">
+  <defs>
+    <marker id="cm-kp32-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-accent-solid)"/>
+    </marker>
+    <marker id="cm-kp32-arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-violet-solid)"/>
+    </marker>
+    <marker id="cm-kp32-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-ok-solid)"/>
+    </marker>
+    <marker id="cm-kp32-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--svg-amber-solid)"/>
+    </marker>
+  </defs>
+  <rect width="760" height="368" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>
+  <text x="24" y="27" font-size="13" font-weight="700" fill="var(--svg-ink)">递归关系求解方法决策树（齐次三根型 / 非齐次共振 / 变系数）</text>
+  <text x="736" y="27" text-anchor="end" font-size="10" fill="var(--svg-ink-muted)">第 5.2–5.5 节全局选法路线</text>
+
+  <!-- 根节点 -->
+  <rect x="242" y="42" width="276" height="44" rx="8" fill="var(--svg-accent-solid)" class="svg-pulse-node"/>
+  <text x="380" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-on-solid)">判定递归关系结构特征</text>
+  <text x="380" y="77" text-anchor="middle" font-size="9.5" fill="var(--svg-on-solid)">观察阶数 k、系数是否恒定、自由项 f(n)</text>
+
+  <!-- 根到一层分支 -->
+  <path d="M310 86 L230 112" fill="none" stroke="var(--svg-accent-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp32-arr-accent)"/>
+  <path d="M450 86 L580 112" fill="none" stroke="var(--svg-violet-solid)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp32-arr-violet)"/>
+
+  <!-- 一层左 -->
+  <rect x="66" y="114" width="328" height="38" rx="7" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+  <text x="230" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">常系数线性递归：a<tspan dy="3" font-size="8">n</tspan><tspan dy="-3"> = Σ b</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">a</tspan><tspan dy="3" font-size="8">n−i</tspan><tspan dy="-3"> + f(n)</tspan></text>
+
+  <!-- 一层右 -->
+  <rect x="444" y="114" width="292" height="38" rx="7" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.5"/>
+  <text x="590" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-violet)">变系数 / 非线性 / 高阶难求根</text>
+
+  <!-- 二层连线 -->
+  <path d="M148 152 L148 174" fill="none" stroke="var(--svg-ok-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp32-arr-ok)"/>
+  <path d="M352 152 L352 174" fill="none" stroke="var(--svg-amber-solid)" stroke-width="2" class="svg-flow-line" marker-end="url(#cm-kp32-arr-amber)"/>
+  <path d="M590 152 L590 174" fill="none" stroke="var(--svg-violet-solid)" stroke-width="2" class="svg-flow-line-slow" marker-end="url(#cm-kp32-arr-violet)"/>
+
+  <!-- 齐次列（标题 + 三个独立子框，无嵌套重叠） -->
+  <rect x="24" y="176" width="248" height="28" rx="6" fill="var(--svg-ok-solid)"/>
+  <text x="148" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">齐次 f(n) = 0 · 特征根法</text>
+
+  <rect x="24" y="210" width="248" height="28" rx="5" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.1"/>
+  <text x="148" y="228" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">相异实根：Σ c<tspan dy="3" font-size="7.5">i</tspan><tspan dy="-3"> q</tspan><tspan dy="3" font-size="7.5">i</tspan><tspan dy="-7" font-size="7.5">n</tspan><tspan dy="4">（定理 5.3）</tspan></text>
+
+  <rect x="24" y="243" width="248" height="28" rx="5" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.1"/>
+  <text x="148" y="261" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">共轭复根：ρ<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">(c</tspan><tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3">cos nθ + c</tspan><tspan dy="3" font-size="7.5">2</tspan><tspan dy="-3">sin nθ)</tspan></text>
+
+  <rect x="24" y="276" width="248" height="28" rx="5" fill="var(--svg-ok-soft)" stroke="var(--svg-ok)" stroke-width="1.1"/>
+  <text x="148" y="294" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">m 重根：(c<tspan dy="3" font-size="7.5">1</tspan><tspan dy="-3">+…+c</tspan><tspan dy="3" font-size="7.5">m</tspan><tspan dy="-3">n</tspan><tspan dy="-4" font-size="7.5">m−1</tspan><tspan dy="4">)q</tspan><tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">（定理 5.5）</tspan></text>
+
+  <!-- 非齐次列（标题 + 三个独立子框） -->
+  <rect x="284" y="176" width="194" height="28" rx="6" fill="var(--svg-amber-solid)"/>
+  <text x="381" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">非齐次 f(n) ≠ 0</text>
+
+  <rect x="284" y="210" width="194" height="28" rx="5" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.1"/>
+  <text x="381" y="228" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">通解 = 齐次通解 + 特解</text>
+
+  <rect x="284" y="243" width="194" height="28" rx="5" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2" class="svg-pulse-warn"/>
+  <text x="381" y="261" text-anchor="middle" font-size="9.5" fill="var(--svg-warn)">多项式：判 1 是否重根</text>
+
+  <rect x="284" y="276" width="194" height="28" rx="5" fill="var(--svg-warn-soft)" stroke="var(--svg-warn)" stroke-width="1.2"/>
+  <text x="381" y="294" text-anchor="middle" font-size="9.5" fill="var(--svg-warn)">指数 β<tspan dy="-4" font-size="7.5">n</tspan><tspan dy="4">：判 β 是否重根</tspan></text>
+
+  <!-- 通用武器列（标题 + 三个独立子框） -->
+  <rect x="490" y="176" width="246" height="28" rx="6" fill="var(--svg-violet-solid)"/>
+  <text x="613" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-on-solid)">三大通用求解方法</text>
+
+  <rect x="490" y="210" width="246" height="28" rx="5" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.1"/>
+  <text x="613" y="228" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">迭代法：逐层展开求积/求和</text>
+
+  <rect x="490" y="243" width="246" height="28" rx="5" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.1"/>
+  <text x="613" y="261" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">归纳法：先算前项→猜想→证明</text>
+
+  <rect x="490" y="276" width="246" height="28" rx="5" fill="var(--svg-violet-soft)" stroke="var(--svg-violet)" stroke-width="1.1"/>
+  <text x="613" y="294" text-anchor="middle" font-size="9.5" fill="var(--svg-ink)">母函数法：代数 / 常微分方程</text>
+
+  <!-- 底部唯一性依据条 -->
+  <rect x="24" y="318" width="712" height="36" rx="8" fill="var(--svg-surface-alt)" stroke="var(--svg-border)"/>
+  <text x="380" y="340" text-anchor="middle" font-size="10" font-weight="600" fill="var(--svg-ink)">唯一性保证：相异根对应 Vandermonde 矩阵 det = ∏(q<tspan dy="3" font-size="7.5">j</tspan><tspan dy="-3">−q</tspan><tspan dy="3" font-size="7.5">i</tspan><tspan dy="-3">) ≠ 0；重根对应广义 Vandermonde 矩阵同样非奇异</tspan></text>
+</svg>
