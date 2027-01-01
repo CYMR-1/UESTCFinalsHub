@@ -324,111 +324,108 @@ export function ChapterSummaryView({
               ? { duration: 0.12 }
               : { duration: 0.2, ease: EASE_ENTER }
           }
-          className="space-y-5"
+          className="space-y-8"
         >
-          {/* 章节总览卡：主线导图、掌握率进度条与快捷操作 */}
+          {/* 章节导图（直接铺展在画布上，去掉白卡外壳与嵌套进度灰盒） */}
           <section
             aria-label={`${mod.chapter} ${mod.name} 章节总览`}
-            className="overflow-hidden rounded-lg border border-hairline bg-card shadow-[var(--shadow-xs)]"
+            className="space-y-5 border-b border-hairline pb-6 pt-1"
           >
-            <div className="h-1 w-full bg-subject" aria-hidden="true" />
-            <div className="space-y-4 p-5 sm:p-6">
-              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="mono rounded bg-subject-soft px-2 py-0.5 text-xs font-bold text-subject">
-                      {mod.chapter}
-                    </span>
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mono rounded bg-subject-soft px-2 py-0.5 text-xs font-bold text-subject">
+                    {mod.chapter}
+                  </span>
+                  <span className="mono text-xs text-ink-muted tabular-nums">
+                    {isFiltered
+                      ? `筛选命中 ${items.length} / ${modTotalCount} 个考点`
+                      : `本章共 ${modTotalCount} 个核心考点`}
+                  </span>
+                  {totalTableCount > 0 ? (
                     <span className="mono text-xs text-ink-muted tabular-nums">
-                      {isFiltered
-                        ? `筛选命中 ${items.length} / ${modTotalCount} 个考点`
-                        : `本章共 ${modTotalCount} 个核心考点`}
+                      · {totalTableCount} 张对照表
                     </span>
-                    {totalTableCount > 0 ? (
-                      <span className="mono text-xs text-ink-muted tabular-nums">
-                        · {totalTableCount} 张对照表
-                      </span>
-                    ) : null}
-                    {totalDiagramCount > 0 ? (
-                      <span className="mono text-xs text-ink-muted tabular-nums">
-                        · {totalDiagramCount} 张原理图
-                      </span>
-                    ) : null}
-                  </div>
-                  <h3 className="font-serif-title text-xl font-bold leading-snug text-ink sm:text-2xl">
-                    {mod.name}
-                  </h3>
-                  {roadmap ? (
-                    <p className="text-sm leading-relaxed text-ink-secondary">
-                      {roadmap}
-                    </p>
+                  ) : null}
+                  {totalDiagramCount > 0 ? (
+                    <span className="mono text-xs text-ink-muted tabular-nums">
+                      · {totalDiagramCount} 张原理图
+                    </span>
                   ) : null}
                 </div>
-
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  {expandableKpIds.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={handleToggleExpandAll}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-hairline bg-subtle px-3 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:border-subject hover:text-ink"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{allExpanded ? '收起全部精讲' : '展开全部精讲'}</span>
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => onStartModulePractice(mod.id)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-subject/25 bg-subject-soft px-3.5 py-2 text-xs font-semibold text-subject transition-colors hover:border-subject"
-                  >
-                    <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>本章专题刷题</span>
-                  </button>
-                </div>
+                <h3 className="font-serif-title text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">
+                  {mod.name}
+                </h3>
+                {roadmap ? (
+                  <p className="max-w-4xl text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                    {roadmap}
+                  </p>
+                ) : null}
               </div>
 
-              {/* 本章掌握率进度条（GPU scaleX 弹簧动画） */}
-              <div className="rounded-md border border-hairline bg-subtle px-4 py-3">
-                <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
-                  <span className="font-semibold text-ink-secondary">
-                    本章掌握进度：
-                    <strong className="mono ml-1 text-ink tabular-nums">
-                      {modDoneCount} / {modTotalCount}
-                    </strong>
-                  </span>
-                  <span
-                    className={cn(
-                      'mono font-bold tabular-nums',
-                      modDoneCount === modTotalCount && modTotalCount > 0
-                        ? 'text-ok'
-                        : 'text-subject',
-                    )}
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {expandableKpIds.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleToggleExpandAll}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-hairline bg-transparent px-3 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:border-subject hover:bg-card hover:text-ink"
                   >
-                    {progressPercent}%
-                  </span>
-                </div>
-                <div
-                  className="h-1.5 w-full overflow-hidden rounded-full bg-card"
-                  role="progressbar"
-                  aria-label={`${mod.name}掌握进度`}
-                  aria-valuemin={0}
-                  aria-valuemax={modTotalCount || 1}
-                  aria-valuenow={modDoneCount}
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{allExpanded ? '收起全部精讲' : '展开全部精讲'}</span>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => onStartModulePractice(mod.id)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-subject/25 bg-subject-soft px-3.5 py-2 text-xs font-semibold text-subject transition-colors hover:border-subject"
                 >
-                  <motion.div
-                    className="h-full w-full rounded-full bg-subject"
-                    style={{ transformOrigin: 'left center' }}
-                    initial={false}
-                    animate={{ scaleX: progressRatio }}
-                    transition={shouldReduceMotion ? { duration: 0.1 } : SPRING_SNAPPY}
-                  />
-                </div>
+                  <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>本章专题刷题</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 轻盈无框本章掌握率进度条（GPU scaleX 弹簧动画） */}
+            <div className="max-w-xl space-y-2">
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="font-medium text-ink-secondary">
+                  本章掌握进度
+                  <strong className="mono ml-2 text-ink tabular-nums">
+                    {modDoneCount} / {modTotalCount}
+                  </strong>
+                </span>
+                <span
+                  className={cn(
+                    'mono font-bold tabular-nums',
+                    modDoneCount === modTotalCount && modTotalCount > 0
+                      ? 'text-ok'
+                      : 'text-subject',
+                  )}
+                >
+                  {progressPercent}%
+                </span>
+              </div>
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full bg-subtle"
+                role="progressbar"
+                aria-label={`${mod.name}掌握进度`}
+                aria-valuemin={0}
+                aria-valuemax={modTotalCount || 1}
+                aria-valuenow={modDoneCount}
+              >
+                <motion.div
+                  className="h-full w-full rounded-full bg-subject"
+                  style={{ transformOrigin: 'left center' }}
+                  initial={false}
+                  animate={{ scaleX: progressRatio }}
+                  transition={shouldReduceMotion ? { duration: 0.1 } : SPRING_SNAPPY}
+                />
               </div>
             </div>
           </section>
 
-          {/* 本章全部核心考点精要列表 */}
-          <div className="space-y-4">
+          {/* 整章连贯讲义流：单一清爽纸面 + 细横线分隔 + 大号等宽序号 + 四类内容视觉分型 */}
+          <div className="learn-reading-surface divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-card px-5 sm:px-9">
             {items.map((kp) => {
               const seqNum = (kpOrderMap.get(kp.id) ?? 0) + 1;
               const mastered = masteredSet.has(kp.id);
@@ -449,21 +446,22 @@ export function ChapterSummaryView({
                   key={kp.id}
                   id={`chapter-kp-${kp.id}`}
                   className={cn(
-                    'scroll-mt-24 overflow-hidden rounded-lg border bg-card shadow-[var(--shadow-xs)] transition-[box-shadow,border-color] duration-200',
-                    isHighlighted
-                      ? 'border-subject ring-2 ring-subject ring-offset-2 ring-offset-canvas'
-                      : mastered
-                        ? 'border-ok/55'
-                        : 'border-hairline',
+                    '-mx-5 scroll-mt-24 px-5 py-7 transition-[background-color] duration-300 first:pt-8 last:pb-8 sm:-mx-9 sm:px-9 sm:py-8',
+                    isHighlighted ? 'bg-subject-soft/55' : 'bg-transparent',
                   )}
                 >
-                  {/* 考点精要头部 */}
-                  <div className="space-y-2.5 px-5 py-4 sm:px-6 sm:py-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="mono text-xs font-bold text-subject tabular-nums">
-                          #{String(seqNum).padStart(2, '0')}
-                        </span>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[54px_minmax(0,1fr)] sm:gap-5">
+                    {/* 左侧醒目等宽序号 */}
+                    <div className="flex items-center justify-between sm:block sm:pt-1">
+                      <span
+                        className={cn(
+                          'mono text-[22px] font-bold leading-none tabular-nums sm:text-[26px]',
+                          mastered ? 'text-ok' : 'text-subject/85',
+                        )}
+                      >
+                        {String(seqNum).padStart(2, '0')}
+                      </span>
+                      <div className="flex items-center gap-1.5 sm:hidden">
                         <span
                           className={cn(
                             'rounded border px-2 py-0.5 text-[11px] font-semibold',
@@ -472,206 +470,233 @@ export function ChapterSummaryView({
                         >
                           {kp.level}
                         </span>
-                        {hasFlow ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ok">
-                            <PlayCircle className="h-3 w-3" aria-hidden="true" />
-                            <span>流程动画</span>
-                          </span>
-                        ) : null}
-                        {hasDiagram ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-                            <GitBranch className="h-3 w-3" aria-hidden="true" />
-                            <span>原理图</span>
-                          </span>
-                        ) : null}
-                        {kpTableCount > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-                            <Table2 className="h-3 w-3" aria-hidden="true" />
-                            <span>{kpTableCount}表</span>
-                          </span>
-                        ) : null}
-                        {hasHex ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
-                            <Binary className="h-3 w-3" aria-hidden="true" />
-                            <span>WinHex</span>
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <motion.button
-                          type="button"
-                          whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-                          onClick={() => onToggleMastered(kp.id)}
-                          aria-pressed={mastered}
-                          className={cn(
-                            'inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',
-                            mastered
-                              ? 'bg-ok text-[var(--p-slate-0)] dark:text-[var(--p-slate-950)] hover:opacity-90'
-                              : 'border border-hairline bg-subtle text-ink hover:border-ok hover:text-ok',
-                          )}
-                        >
-                          {mastered ? (
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <Circle className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                          <span>{mastered ? '已掌握' : '标记已掌握'}</span>
-                        </motion.button>
-
-                        <button
-                          type="button"
-                          onClick={() => onEnterKp(kp.id)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-subject/30 bg-subject-soft px-2.5 py-1 text-xs font-semibold text-subject transition-colors hover:border-subject"
-                        >
-                          <span>进入单考点精讲</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
                       </div>
                     </div>
 
-                    <h4 className="font-serif-title text-lg font-bold leading-snug text-ink sm:text-[19px]">
-                      <RichText
-                        content={kp.title}
-                        mode="inline"
-                        className="learn-inherit-math"
-                      />
-                    </h4>
-
-                    <p className="text-sm leading-[1.8] text-ink-secondary">
-                      <RichText content={kp.summary} mode="inline" />
-                    </p>
-
-                    {kp.details && kp.details.length > 0 ? (
-                      <ul className="space-y-1.5 rounded-md border border-hairline bg-subtle/60 px-4 py-3">
-                        {kp.details.map((line, i) => (
-                          <li
-                            key={`${kp.id}-detail-${i}`}
-                            className="flex items-start gap-2 text-xs leading-[1.8] text-ink-secondary sm:text-[13.5px]"
+                    {/* 右侧连贯正文流 */}
+                    <div className="min-w-0 space-y-4">
+                      {/* 顶部元信息与快捷操作行 */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              'hidden rounded border px-2 py-0.5 text-[11px] font-semibold sm:inline-block',
+                              getLevelBadgeClass(kp.level),
+                            )}
                           >
-                            <span
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-subject"
-                              aria-hidden="true"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <RichText content={line} mode="inline" />
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-
-                    {kp.formula ? (
-                      <div className="space-y-1.5 overflow-x-auto rounded-r-md border-y border-r border-l-4 border-hairline border-l-subject bg-subtle px-4 py-3 text-sm text-ink">
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-subject">
-                          <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>核心公式与参数</span>
-                        </div>
-                        <div className="text-[13px] leading-[1.9] sm:text-sm">
-                          <RichText content={kp.formula} mode="inline" />
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {kp.examTip ? (
-                      <div className="flex items-start gap-2.5 rounded-r-md border-y border-r border-l-4 border-warn/30 border-l-warn bg-warn-soft px-3.5 py-2.5 text-xs leading-[1.75] text-ink sm:text-[13.5px]">
-                        <AlertCircle
-                          className="mt-0.5 h-4 w-4 shrink-0 text-warn"
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <strong className="font-bold text-warn">考纲要点：</strong>
-                          <RichText content={kp.examTip} mode="inline" />
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {/* 可展开完整精讲与例题折叠区（纯 opacity 过渡，禁止 height 动画） */}
-                  {hasLecture && detailData ? (
-                    <div className="border-t border-hairline bg-subtle/45">
-                      <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        onClick={() => toggleExpand(kp.id)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-2 px-5 py-2.5 text-left text-xs font-semibold text-ink-secondary transition-colors hover:bg-subtle hover:text-ink sm:px-6"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <FileText
-                            className="h-3.5 w-3.5 text-subject"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            完整精讲与例题（{detailData.sections.length} 节
-                            {detailData.example ? ' + 例题' : ''}）
+                            {kp.level}
                           </span>
-                        </span>
-                        <ChevronDown
-                          className={cn(
-                            'h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150',
-                            isExpanded && 'rotate-180',
-                          )}
-                          aria-hidden="true"
-                        />
-                      </button>
-
-                      {isExpanded ? (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ duration: DURATION_FAST, ease: EASE_ENTER }}
-                          className="space-y-4 border-t border-hairline bg-canvas/55 px-5 py-5 sm:px-6"
-                        >
-                          {detailData.sections.length > 0 ? (
-                            <div className="divide-y divide-hairline rounded-lg border border-hairline bg-card px-4 sm:px-5">
-                              {detailData.sections.map(([secTitle, secBody], idx) => (
-                                <section
-                                  key={`${kp.id}-sec-${idx}`}
-                                  className="py-4"
-                                >
-                                  <div className="mb-2 flex items-baseline gap-2">
-                                    <span className="mono shrink-0 text-xs font-bold text-subject tabular-nums">
-                                      {String(idx + 1).padStart(2, '0')}
-                                    </span>
-                                    <h5 className="text-sm font-bold leading-snug text-ink">
-                                      {secTitle.replace(/^\d+\.\s*/, '')}
-                                    </h5>
-                                  </div>
-                                  <RichText content={secBody} mode="block" />
-                                </section>
-                              ))}
-                            </div>
+                          {hasFlow ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ok">
+                              <PlayCircle className="h-3 w-3" aria-hidden="true" />
+                              <span>流程动画</span>
+                            </span>
                           ) : null}
+                          {hasDiagram ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
+                              <GitBranch className="h-3 w-3" aria-hidden="true" />
+                              <span>原理图</span>
+                            </span>
+                          ) : null}
+                          {kpTableCount > 0 ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
+                              <Table2 className="h-3 w-3" aria-hidden="true" />
+                              <span>{kpTableCount}表</span>
+                            </span>
+                          ) : null}
+                          {hasHex ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
+                              <Binary className="h-3 w-3" aria-hidden="true" />
+                              <span>WinHex</span>
+                            </span>
+                          ) : null}
+                        </div>
 
-                          {detailData.example ? (
-                            <div className="space-y-2.5 rounded-r-md border-y border-r border-l-4 border-hairline border-l-subject bg-card p-4">
-                              <div className="flex items-center gap-1.5 text-xs font-bold text-subject">
-                                <FileText
-                                  className="h-3.5 w-3.5 shrink-0"
+                        <div className="flex flex-wrap items-center gap-2">
+                          <motion.button
+                            type="button"
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                            onClick={() => onToggleMastered(kp.id)}
+                            aria-pressed={mastered}
+                            className={cn(
+                              'inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',
+                              mastered
+                                ? 'bg-ok text-[var(--p-slate-0)] dark:text-[var(--p-slate-950)] hover:opacity-90'
+                                : 'border border-hairline bg-transparent text-ink-secondary hover:border-ok hover:text-ok',
+                            )}
+                          >
+                            {mastered ? (
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <Circle className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            <span>{mastered ? '已掌握' : '标记已掌握'}</span>
+                          </motion.button>
+
+                          <button
+                            type="button"
+                            onClick={() => onEnterKp(kp.id)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-subject-soft px-2.5 py-1 text-xs font-semibold text-subject transition-opacity hover:opacity-85"
+                          >
+                            <span>进入单考点精讲</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 醒目衬线标题 + 分型 1：核心摘要与要点直接铺展 */}
+                      <div className="space-y-2.5">
+                        <h4 className="font-serif-title text-[20px] font-bold leading-snug tracking-tight text-ink sm:text-[22px]">
+                          <RichText
+                            content={kp.title}
+                            mode="inline"
+                            className="learn-inherit-math"
+                          />
+                        </h4>
+
+                        <p className="text-[14.5px] leading-[1.85] text-ink-secondary sm:text-[15px]">
+                          <RichText content={kp.summary} mode="inline" />
+                        </p>
+
+                        {kp.details && kp.details.length > 0 ? (
+                          <ul className="space-y-2 pt-1">
+                            {kp.details.map((line, i) => (
+                              <li
+                                key={`${kp.id}-detail-${i}`}
+                                className="flex items-start gap-2.5 text-[13.5px] leading-[1.8] text-ink-secondary sm:text-sm"
+                              >
+                                <span
+                                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-subject"
                                   aria-hidden="true"
                                 />
-                                <span>典型例题与解析</span>
-                              </div>
-                              <RichText content={detailData.example} mode="block" />
-                            </div>
+                                <div className="min-w-0 flex-1">
+                                  <RichText content={line} mode="inline" />
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
+
+                      {/* 分型 3：数学公式 / 关键代码 —— 微凹等宽纸面块 */}
+                      {kp.formula ? (
+                        <div className="learn-formula-well space-y-1.5 overflow-x-auto rounded-lg px-4 py-3.5 text-sm text-ink">
+                          <div className="flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-wide text-subject">
+                            <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>核心公式与参数</span>
+                          </div>
+                          <div className="text-[13px] leading-[1.95] sm:text-sm">
+                            <RichText content={kp.formula} mode="inline" />
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* 分型 2：考点提示 / 易错点 —— 左侧彩色强调竖条 + 轻底色带（无四周边框） */}
+                      {kp.examTip ? (
+                        <div className="flex items-start gap-2.5 rounded-r-lg border-l-[3px] border-l-warn bg-warn-soft/75 px-4 py-3 text-[13px] leading-[1.75] text-ink sm:text-[13.5px]">
+                          <AlertCircle
+                            className="mt-0.5 h-4 w-4 shrink-0 text-warn"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <strong className="font-bold text-warn">考纲要点：</strong>
+                            <RichText content={kp.examTip} mode="inline" />
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* 可展开完整精讲手风琴（纯 opacity 过渡，无套娃白卡与 height 动画） */}
+                      {hasLecture && detailData ? (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            onClick={() => toggleExpand(kp.id)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-subject transition-colors hover:text-ink"
+                          >
+                            <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>
+                              {isExpanded ? '收起' : '展开'}完整精讲与例题（
+                              {detailData.sections.length} 节
+                              {detailData.example ? ' + 例题' : ''}）
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                'h-3.5 w-3.5 shrink-0 transition-transform duration-150',
+                                isExpanded && 'rotate-180',
+                              )}
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          {isExpanded ? (
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: DURATION_FAST, ease: EASE_ENTER }}
+                              className="mt-4 space-y-5 border-l-2 border-hairline pl-4 sm:pl-6"
+                            >
+                              {/* 精讲分节：直接铺展无独立白卡 */}
+                              {detailData.sections.length > 0 ? (
+                                <div className="divide-y divide-hairline/75">
+                                  {detailData.sections.map(([secTitle, secBody], idx) => (
+                                    <section
+                                      key={`${kp.id}-sec-${idx}`}
+                                      className="py-4 first:pt-0 last:pb-0"
+                                    >
+                                      <div className="mb-2 flex items-baseline gap-2.5">
+                                        <span className="mono shrink-0 text-xs font-bold text-subject tabular-nums">
+                                          {String(idx + 1).padStart(2, '0')}
+                                        </span>
+                                        <h5 className="text-[14.5px] font-bold leading-snug text-ink sm:text-[15.5px]">
+                                          {secTitle.replace(/^\d+\.\s*/, '')}
+                                        </h5>
+                                      </div>
+                                      <div className="sm:pl-7">
+                                        <RichText content={secBody} mode="block" />
+                                      </div>
+                                    </section>
+                                  ))}
+                                </div>
+                              ) : null}
+
+                              {/* 分型 4：典型例题 / 历年真题模板 —— 独立浅底参考区 + 顶部题标徽章 */}
+                              {detailData.example ? (
+                                <div className="learn-example-well space-y-3 rounded-xl bg-subtle/80 px-4 py-4 sm:px-5 sm:py-5">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-subject-soft px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-subject">
+                                      <FileText
+                                        className="h-3.5 w-3.5 shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      <span>课件例题 / 真题模板</span>
+                                    </span>
+                                    <span className="text-[11.5px] text-ink-muted">
+                                      典型设问与作答要点
+                                    </span>
+                                  </div>
+                                  <RichText content={detailData.example} mode="block" />
+                                </div>
+                              ) : null}
+                            </motion.div>
                           ) : null}
-                        </motion.div>
+                        </div>
                       ) : null}
                     </div>
-                  ) : null}
+                  </div>
                 </article>
               );
             })}
           </div>
 
-          {/* 本章结构对照表与原理图解速览汇总 */}
+          {/* 本章结构对照表与原理图解速览（开放式附录区，细横线收束不套白卡） */}
           {chapterTables.length > 0 || chapterDiagrams.length > 0 ? (
             <section
               aria-label="本章结构对照表与原理图解速览"
-              className="space-y-5 rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-xs)] sm:p-6"
+              className="space-y-7 border-t border-hairline pt-8"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3">
-                <h4 className="font-serif-title text-lg font-bold text-ink">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="font-serif-title text-xl font-bold tracking-tight text-ink sm:text-[22px]">
                   本章结构对照表与原理图解速览
                 </h4>
                 <span className="mono text-xs text-ink-muted tabular-nums">
@@ -680,7 +705,7 @@ export function ChapterSummaryView({
               </div>
 
               {chapterTables.length > 0 ? (
-                <div className="space-y-5">
+                <div className="space-y-6">
                   {chapterTables.map(({ kp, seqNum, tables }) => (
                     <div key={`tbl-group-${kp.id}`} className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -710,7 +735,7 @@ export function ChapterSummaryView({
               ) : null}
 
               {chapterDiagrams.length > 0 ? (
-                <div className="space-y-5 border-t border-hairline pt-5">
+                <div className="space-y-6 border-t border-hairline pt-7">
                   {chapterDiagrams.map(({ kp, seqNum, flow, diagram }) => (
                     <div key={`diag-group-${kp.id}`} className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">

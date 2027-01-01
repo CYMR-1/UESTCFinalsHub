@@ -230,21 +230,21 @@ export function KnowledgeSheet({
             ? { duration: 0.12 }
             : { duration: 0.22, ease: EASE_ENTER }
         }
-        className="space-y-5"
+        className="space-y-6"
       >
-        {/* 专题章节上下文横条 */}
-        <div className="flex flex-col justify-between gap-2 border-b-2 border-ink pb-3 pt-0.5 sm:flex-row sm:items-end">
-          <div className="space-y-1">
-            <div className="flex items-baseline gap-2.5">
-              <span className="mono text-xs font-semibold text-subject">
+        {/* 顶部章节导图（直接铺展在画布上，去掉厚重横条与嵌套白卡） */}
+        <div className="flex flex-col justify-between gap-2.5 border-b border-hairline pb-4 pt-1 sm:flex-row sm:items-end">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <span className="mono text-xs font-bold tracking-wide text-subject">
                 {mod.chapter}
               </span>
-              <h3 className="font-serif-title text-lg font-bold text-ink sm:text-xl">
+              <h3 className="font-serif-title text-xl font-bold leading-snug tracking-tight text-ink sm:text-[23px]">
                 {mod.name}
               </h3>
             </div>
             {roadmap ? (
-              <p className="text-xs leading-relaxed text-ink-secondary sm:text-[13px]">
+              <p className="max-w-3xl text-xs leading-relaxed text-ink-secondary sm:text-[13.5px]">
                 {roadmap}
               </p>
             ) : null}
@@ -252,38 +252,41 @@ export function KnowledgeSheet({
           <div
             className={cn(
               'mono shrink-0 text-xs font-semibold tabular-nums',
-              modDoneCount === modTotalCount ? 'text-ok' : 'text-ink-secondary',
+              modDoneCount === modTotalCount ? 'text-ok' : 'text-ink-muted',
             )}
           >
-            本专题已掌握 {modDoneCount} / {modTotalCount}
+            本专题已掌握{' '}
+            <span className="text-ink">
+              {modDoneCount} / {modTotalCount}
+            </span>
           </div>
         </div>
 
-        {/* 主精讲卡片 */}
+        {/* 主精讲纸面（单层清爽阅读底面，彻底去除三层套娃卡片） */}
         <article
           id={`card-${kp.id}`}
           className={cn(
-            'overflow-hidden rounded-lg border bg-card shadow-[var(--shadow-xs)]',
-            mastered ? 'border-ok/55' : 'border-hairline',
+            'overflow-hidden rounded-xl border bg-card',
+            mastered ? 'border-ok/45' : 'border-hairline',
           )}
         >
-          {/* 卡片头 */}
-          <div className="space-y-2.5 border-b border-hairline bg-card px-5 py-5 sm:px-7 sm:py-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="mono text-xs font-bold text-subject tabular-nums">
+          {/* 头部导读区 */}
+          <div className="space-y-3.5 px-6 pb-6 pt-7 sm:px-9 sm:pb-7 sm:pt-8">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="mono text-sm font-bold text-subject tabular-nums">
                   #{String(seqNum).padStart(2, '0')}
                 </span>
                 <span
                   className={cn(
-                    'rounded border px-2 py-0.5 text-[11.5px] font-semibold',
+                    'rounded border px-2 py-0.5 text-[11px] font-semibold',
                     getLevelBadgeClass(kp.level),
                   )}
                 >
                   {kp.level}
                 </span>
                 {flowSvg ? (
-                  <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-ok">
+                  <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-ok">
                     <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     SVG 流程动画
                   </span>
@@ -331,20 +334,22 @@ export function KnowledgeSheet({
               </motion.button>
             </div>
 
-            <h4 className="font-serif-title text-xl font-bold leading-snug text-ink sm:text-[22px]">
-              <RichText
-                content={kp.title}
-                mode="inline"
-                className="learn-inherit-math"
-              />
-            </h4>
-            <p className="text-sm leading-[1.8] text-ink-secondary sm:text-[15px]">
-              <RichText content={kp.summary} mode="inline" />
-            </p>
+            <div className="space-y-2.5">
+              <h4 className="font-serif-title text-[23px] font-bold leading-snug tracking-tight text-ink sm:text-[27px]">
+                <RichText
+                  content={kp.title}
+                  mode="inline"
+                  className="learn-inherit-math"
+                />
+              </h4>
+              <p className="max-w-4xl text-[14.5px] leading-[1.85] text-ink-secondary sm:text-[15.5px]">
+                <RichText content={kp.summary} mode="inline" />
+              </p>
+            </div>
           </div>
 
-          {/* 内部聚焦分栏 Tab 条（带 layoutId 弹簧活动指示器 + 单页全览切换） */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-subtle px-5 py-2.5 sm:px-7">
+          {/* 内部聚焦分栏 Tab 条（轻量底色带 + layoutId 弹簧活动指示器 + 单页全览切换） */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-hairline bg-subtle/50 px-6 py-2.5 sm:px-9">
             <div
               className="flex flex-wrap items-center gap-1.5"
               role="tablist"
@@ -371,10 +376,10 @@ export function KnowledgeSheet({
                     }
                     onClick={() => handleSubTabSelect(t.key)}
                     className={cn(
-                      'relative inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors',
+                      'relative inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors',
                       active
-                        ? 'border-subject text-[var(--subject-on-accent)] shadow-[var(--shadow-xs)]'
-                        : 'border-hairline bg-card text-ink-secondary hover:border-subject hover:text-ink',
+                        ? 'text-[var(--subject-on-accent)] shadow-[var(--shadow-xs)]'
+                        : 'text-ink-secondary hover:bg-card/80 hover:text-ink',
                     )}
                   >
                     {active ? (
@@ -383,7 +388,7 @@ export function KnowledgeSheet({
                         transition={
                           shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY
                         }
-                        className="pointer-events-none absolute inset-0 rounded-[5px] bg-subject"
+                        className="pointer-events-none absolute inset-0 rounded-md bg-subject"
                         aria-hidden="true"
                       />
                     ) : null}
@@ -409,7 +414,7 @@ export function KnowledgeSheet({
                 onClick={onToggleShowAll}
                 aria-pressed={showAll}
                 className={cn(
-                  'cursor-pointer rounded border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
+                  'cursor-pointer rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
                   showAll
                     ? 'border-ink bg-ink text-canvas'
                     : 'border-hairline bg-card text-ink-secondary hover:border-ink hover:text-ink',
@@ -420,56 +425,61 @@ export function KnowledgeSheet({
             ) : null}
           </div>
 
-          {/* 卡片内容区 */}
-          <div className="space-y-6 bg-canvas/55 px-5 py-6 sm:px-7">
+          {/* 阅读内容区：直接铺展在清爽纸面上，建立四类内容视觉分型 */}
+          <div className="learn-reading-surface space-y-8 bg-card px-6 py-7 sm:px-9 sm:py-8">
             {/* 分栏 1：核心精讲 */}
             {showPane('core') ? (
               <div
                 id={`kp-subtab-panel-${subjectId}-core`}
                 role="tabpanel"
                 aria-labelledby={`kp-subtab-${subjectId}-core`}
-                className="space-y-5"
+                className="space-y-7"
               >
+                {/* 分型 1：精讲正文直接铺展，靠等宽编号、清晰节标题与细横线建立刊物节奏 */}
                 {sections.length > 0 ? (
-                  <div className="divide-y divide-hairline rounded-lg border border-hairline bg-card px-5 sm:px-6">
+                  <div className="divide-y divide-hairline">
                     {sections.map(([secTitle, secBody], idx) => (
-                      <section key={`${secTitle}-${idx}`} className="py-5">
-                        <div className="mb-3 flex items-baseline gap-2.5">
-                          <span className="mono shrink-0 text-xs font-bold text-subject tabular-nums">
+                      <section
+                        key={`${secTitle}-${idx}`}
+                        className="py-6 first:pt-0 last:pb-0"
+                      >
+                        <div className="mb-3 flex items-baseline gap-3">
+                          <span className="mono shrink-0 text-xs font-bold tracking-wider text-subject tabular-nums">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
-                          <h5 className="text-sm font-bold leading-snug text-ink sm:text-[15.5px]">
+                          <h5 className="text-[15.5px] font-bold leading-snug text-ink sm:text-[17px]">
                             {secTitle.replace(/^\d+\.\s*/, '')}
                           </h5>
                         </div>
-                        <RichText content={secBody} mode="block" />
+                        <div className="sm:pl-8">
+                          <RichText content={secBody} mode="block" />
+                        </div>
                       </section>
                     ))}
                   </div>
                 ) : kp.details && kp.details.length > 0 ? (
-                  <div className="rounded-lg border border-hairline bg-card p-5 sm:p-6">
-                    <ul className="space-y-2.5">
-                      {kp.details.map((line, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 text-sm leading-[1.85] text-ink-secondary sm:text-[15px]"
-                        >
-                          <span
-                            className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-subject"
-                            aria-hidden="true"
-                          />
-                          <div className="flex-1">
-                            <RichText content={line} mode="inline" />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <ul className="space-y-3">
+                    {kp.details.map((line, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 text-sm leading-[1.85] text-ink-secondary sm:text-[15px]"
+                      >
+                        <span
+                          className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-subject"
+                          aria-hidden="true"
+                        />
+                        <div className="flex-1">
+                          <RichText content={line} mode="inline" />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
 
+                {/* 分型 3：数学公式 / 关键代码 —— 微凹等宽纸面块（无四周边框） */}
                 {kp.formula ? (
-                  <div className="space-y-2 overflow-x-auto rounded-r-md border-y border-r border-l-4 border-hairline border-l-subject bg-subtle px-5 py-4 text-sm text-ink">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-subject">
+                  <div className="learn-formula-well space-y-2 overflow-x-auto rounded-lg px-5 py-4 text-sm text-ink">
+                    <div className="flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-wide text-subject">
                       <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>核心公式与参数</span>
                     </div>
@@ -479,12 +489,13 @@ export function KnowledgeSheet({
                   </div>
                 ) : null}
 
-                <div className="flex items-start gap-3 rounded-r-md border-y border-r border-l-4 border-warn/30 border-l-warn bg-warn-soft p-4 text-sm leading-[1.8] text-ink">
+                {/* 分型 2：考点提示 / 易错点 —— 左侧彩色强调竖条 + 轻底色带（无四周边框） */}
+                <div className="flex items-start gap-3 rounded-r-lg border-l-[3px] border-l-warn bg-warn-soft/75 px-5 py-4 text-sm leading-[1.8] text-ink">
                   <AlertCircle
                     className="mt-1 h-4 w-4 shrink-0 text-warn"
                     aria-hidden="true"
                   />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <strong className="font-bold text-warn">
                       考纲要点与易错提示：
                     </strong>
@@ -500,7 +511,7 @@ export function KnowledgeSheet({
                 id={`kp-subtab-panel-${subjectId}-flow`}
                 role="tabpanel"
                 aria-labelledby={`kp-subtab-${subjectId}-flow`}
-                className="space-y-5"
+                className="space-y-6"
               >
                 {flowSvg ? (
                   <AnimatedFlowSvg
@@ -538,7 +549,7 @@ export function KnowledgeSheet({
                 id={`kp-subtab-panel-${subjectId}-data`}
                 role="tabpanel"
                 aria-labelledby={`kp-subtab-${subjectId}-data`}
-                className="space-y-5"
+                className="space-y-6"
               >
                 {tables.length > 0 ? <LectureTables tables={tables} /> : null}
                 {!hexInFlowPane && hexCard ? (
@@ -558,11 +569,11 @@ export function KnowledgeSheet({
                 id={`kp-subtab-panel-${subjectId}-lab`}
                 role="tabpanel"
                 aria-labelledby={`kp-subtab-${subjectId}-lab`}
-                className="space-y-5"
+                className="space-y-6"
               >
                 {DemoComponent ? (
-                  <div className="space-y-3 rounded-lg border border-subject/30 bg-card p-4 shadow-[var(--shadow-xs)] sm:p-5">
-                    <div className="flex items-center gap-2 border-b border-hairline pb-2.5 text-sm font-bold text-subject">
+                  <div className="space-y-3 border-b border-hairline pb-6 last:border-b-0 last:pb-0">
+                    <div className="flex items-center gap-2 text-sm font-bold text-subject">
                       <FlaskConical
                         className="h-4 w-4 shrink-0"
                         aria-hidden="true"
@@ -571,7 +582,7 @@ export function KnowledgeSheet({
                     </div>
                     <Suspense
                       fallback={
-                        <div className="rounded-md border border-dashed border-strong bg-subtle px-4 py-8 text-center text-xs text-ink-muted">
+                        <div className="rounded-lg bg-subtle px-4 py-8 text-center text-xs text-ink-muted">
                           正在按需加载交互沙盒组件...
                         </div>
                       }
@@ -581,14 +592,20 @@ export function KnowledgeSheet({
                   </div>
                 ) : null}
 
+                {/* 分型 4：课件例题 / 历年真题模板 —— 独立浅底参考区 + 顶部题标徽章 */}
                 {detailData?.example ? (
-                  <div className="space-y-3 rounded-r-md border-y border-r border-l-4 border-hairline border-l-subject bg-card p-4 sm:p-5">
-                    <div className="flex items-center gap-2 text-sm font-bold text-subject">
-                      <FileText
-                        className="h-4 w-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>课件实例与算例拆解</span>
+                  <div className="learn-example-well space-y-3.5 rounded-xl bg-subtle/80 px-5 py-5 sm:px-6 sm:py-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-subject-soft px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-subject">
+                        <FileText
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>课件例题 / 真题模板</span>
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        参考解题与作答结构
+                      </span>
                     </div>
                     <RichText content={detailData.example} mode="block" />
                   </div>
@@ -597,7 +614,7 @@ export function KnowledgeSheet({
             ) : null}
 
             {/* 底部操作栏：原地确认掌握 + 刷本专题练习题 */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-6">
               <motion.button
                 type="button"
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}

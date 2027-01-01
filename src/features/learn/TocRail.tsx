@@ -561,10 +561,10 @@ export function DesktopTocRail({
 
   return (
     <aside
-      className="sticky top-20 hidden overflow-hidden rounded-lg border border-hairline bg-card shadow-[var(--shadow-xs)] lg:block"
+      className="sticky top-20 hidden overflow-hidden rounded-xl border border-hairline/80 bg-card lg:block"
       aria-label={mode === 'chapter' ? '章节目录索引' : '考点目录索引'}
     >
-      <div className="flex items-center justify-between border-b border-hairline bg-subtle px-4 py-3">
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
         <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
           {mode === 'chapter' ? (
             <BookOpen className="h-3.5 w-3.5 text-subject" aria-hidden="true" />
@@ -573,11 +573,11 @@ export function DesktopTocRail({
           )}
           <span>{mode === 'chapter' ? '章节目录' : '考点目录'}</span>
         </span>
-        <span className="mono text-[11px] font-semibold text-ink-secondary tabular-nums">
+        <span className="mono text-[11px] font-semibold text-ink-muted tabular-nums">
           {badgeText}
         </span>
       </div>
-      <div className="max-h-[calc(100vh-10rem)] space-y-2 overflow-y-auto px-2.5 pb-2.5 pt-0">
+      <div className="learn-toc-scroll max-h-[calc(100vh-10rem)] space-y-2 overflow-y-auto px-2.5 pb-3 pt-0">
         {mode === 'chapter' && onSelectModule ? (
           <ChapterTocList
             subjectId={subjectId}
@@ -696,7 +696,7 @@ export function MobileTocDrawer({
                 ? { duration: 0.1 }
                 : { duration: 0.18, ease: EASE_ENTER }
             }
-            className="mt-2 max-h-80 space-y-2 overflow-y-auto rounded-lg border border-hairline bg-card px-3 pb-3 pt-0 shadow-[var(--shadow-sm)]"
+            className="learn-toc-scroll mt-2 max-h-80 space-y-2 overflow-y-auto rounded-xl border border-hairline bg-card px-3 pb-3 pt-0 shadow-[var(--shadow-xs)]"
           >
             {mode === 'chapter' && onSelectModule ? (
               <ChapterTocList

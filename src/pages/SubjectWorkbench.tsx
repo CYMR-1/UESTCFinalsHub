@@ -611,7 +611,7 @@ export function SubjectWorkbench() {
                     <motion.span
                       layoutId="workbench-tab-indicator"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[var(--subject-accent)]"
+                      className="pointer-events-none absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[var(--subject-accent)]"
                     />
                   ) : null}
                 </button>
@@ -692,73 +692,85 @@ export function SubjectWorkbench() {
       </header>
 
       {/* 主体区域（宽屏舒展主容器） */}
-      <main className="mx-auto max-w-[1640px] px-4 pb-24 pt-5 sm:px-6 md:pb-14 lg:px-8 xl:px-10">
-        {/* 当前课程开课学院与成绩构成速览卡片 */}
+      <main className="mx-auto max-w-[1640px] px-4 pb-24 pt-6 sm:px-6 md:pb-14 lg:px-8 xl:px-10">
+        {/* 当前课程开课学院与成绩构成轻盈元信息带（画布直接铺展，细横线收束） */}
         <section
           aria-label="课程开课学院与成绩构成"
-          className="mb-5 rounded-[var(--p-radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3.5 shadow-[var(--shadow-xs)] sm:px-5"
+          className="mb-7 border-b border-[var(--border-hairline)] pb-4"
         >
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex flex-col gap-1.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-              <div className="flex min-w-0 items-start gap-1.5 font-semibold text-[var(--ink-primary)] sm:items-center">
+          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
+            <div className="flex flex-col gap-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1.5">
+              <div className="flex min-w-0 items-center gap-1.5 text-[var(--ink-secondary)]">
                 <Building2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)] sm:mt-0"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)]"
                   aria-hidden="true"
                 />
-                <span className="shrink-0 whitespace-nowrap">开课学院：</span>
-                <span className="min-w-0 leading-snug text-[var(--ink-secondary)]">
+                <span className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink-primary)]">
+                  开课学院
+                </span>
+                <span className="min-w-0 truncate leading-snug text-[var(--ink-secondary)]">
                   {meta.college}
                 </span>
               </div>
               <span
                 aria-hidden="true"
-                className="hidden h-3.5 w-px bg-[var(--border-hairline)] sm:inline-block"
+                className="hidden h-3.5 w-px shrink-0 bg-[var(--border-strong)] sm:inline-block"
               />
-              <div className="flex min-w-0 items-start gap-1.5 font-semibold text-[var(--ink-primary)] sm:items-center">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <Scale
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)] sm:mt-0"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)]"
                   aria-hidden="true"
                 />
-                <span className="shrink-0 whitespace-nowrap">成绩构成：</span>
-                <span className="min-w-0 rounded-[var(--p-radius-sm)] bg-[var(--subject-accent-soft)] px-2 py-0.5 text-[11px] font-semibold leading-snug text-[var(--subject-accent)]">
+                <span className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink-primary)]">
+                  成绩构成
+                </span>
+                <span className="min-w-0 truncate rounded-[var(--p-radius-sm)] bg-[var(--subject-accent-soft)] px-2 py-0.5 text-[11px] font-semibold leading-snug text-[var(--subject-accent)]">
                   {meta.grading.summary}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {meta.grading.items.map((item) => (
-                <div
-                  key={`${meta.id}-bar-${item.label}`}
-                  className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--p-radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs"
-                >
-                  <span className="font-semibold text-[var(--ink-primary)]">
-                    {item.label}
-                  </span>
-                  <span className="mono font-bold text-[var(--subject-accent)] tabular-nums">
-                    {item.weight}
-                  </span>
-                  {item.note ? (
-                    <span className="hidden text-[11px] text-[var(--ink-muted)] 2xl:inline">
-                      · {item.note}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                {meta.grading.items.map((item, idx) => (
+                  <div
+                    key={`${meta.id}-bar-${item.label}`}
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
+                  >
+                    {idx > 0 ? (
+                      <span
+                        aria-hidden="true"
+                        className="mr-1.5 hidden h-3 w-px bg-[var(--border-hairline)] sm:inline-block"
+                      />
+                    ) : null}
+                    <span className="text-[var(--ink-secondary)]">
+                      {item.label}
                     </span>
-                  ) : null}
-                </div>
-              ))}
+                    <span className="mono font-bold text-[var(--ink-primary)] tabular-nums">
+                      {item.weight}
+                    </span>
+                    {item.note ? (
+                      <span className="hidden text-[11px] text-[var(--ink-muted)] 2xl:inline">
+                        · {item.note}
+                      </span>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
 
               <button
                 type="button"
                 onClick={() => setCourseInfoOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--p-radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-[140ms] hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--p-radius-sm)] px-2 py-1 text-[11.5px] font-medium text-[var(--subject-accent)] transition-colors duration-[140ms] hover:bg-[var(--subject-accent-soft)]"
               >
-                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>细则</span>
               </button>
             </div>
           </div>
 
           {meta.grading.note ? (
-            <p className="mt-2 border-t border-dashed border-[var(--border-hairline)] pt-2 text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--ink-muted)]">
               {meta.grading.note}
             </p>
           ) : null}
@@ -884,7 +896,7 @@ export function SubjectWorkbench() {
                   <motion.span
                     layoutId="workbench-mobile-tab-indicator"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-x-4 top-0 h-[2.5px] rounded-b-full bg-[var(--subject-accent)]"
+                    className="pointer-events-none absolute inset-x-4 top-0 h-[2.5px] rounded-b-full bg-[var(--subject-accent)]"
                   />
                 ) : null}
                 <span className="relative">

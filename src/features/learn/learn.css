@@ -218,3 +218,44 @@
 .learn-inherit-math .math-block {
   color: inherit;
 }
+
+/* 微凹等宽公式纸面块：与普通正文拉开层次，消除四周边框套娃 */
+.learn-formula-well {
+  background-color: var(--surface-subtle);
+  font-family: var(--p-font-mono);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink-primary) 7%, transparent);
+}
+
+[data-theme="dark"] .learn-formula-well {
+  box-shadow: inset 0 1px 3px rgba(2, 6, 23, 0.45);
+}
+
+/* 嵌入微凹公式块内部的块级公式去除重复边框与底色 */
+.learn-formula-well .math-block {
+  margin: 0.4rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+/* 刊物级阅读区：适当放宽段落间距并保持舒适行高 */
+.learn-reading-surface .lecture-prose {
+  color: var(--ink-secondary);
+}
+
+.learn-reading-surface .lecture-prose > p + p {
+  margin-top: 0.75rem;
+}
+
+/* 独立浅底例题参考区：内部公式块保持通透无双边框 */
+.learn-example-well .math-block {
+  background-color: var(--surface-card);
+  border-color: var(--border-hairline);
+}
+
+/* 侧栏目录滚动容器：配合全站 6px 细滚动条预留稳态槽位并阻断滚动穿透 */
+.learn-toc-scroll {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
