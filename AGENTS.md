@@ -40,7 +40,7 @@ src/
   subjects/      # registry.ts / loader.ts 与各科目子目录 src/subjects/<id>/
   plugins/       # registry.ts 科目专属 Lab / Demo 动态插件注册表
   components/    # 通用 UI、布局壳、知识卡片、题库、闪卡、SVG 舞台等（后续 Wave）
-scripts/         # validate-subjects.ts 等内容校验脚本（npm run verify:content）
+scripts/         # validate-subjects.ts（双轨校验）与 svg-raw-{register,loader}.mjs（.svg?raw 钩子）
 public/          # pwa-icon.svg 等静态资源
 ```
 
@@ -84,9 +84,17 @@ public/          # pwa-icon.svg 等静态资源
    - `hexAnnotations`（`Record<string, HexAnnotation>`，支持单卡片与多 `variants` 变体）。
    - `flowDiagrams`、`kpDiagrams`（`Record<string, SvgDiagramItem>`）与 `svgNodeDetails`（`Record<string, SvgNodeDetail[]>`）。
    - `questions`（`PracticeQuestion[]`）、`flashcards`（`FlashcardItem[]`）。
+   - **独立 SVG 目录架构（新课推荐）**：将动态流程图与静态原理图分别拆分为 `src/subjects/<id>/diagrams/flow/*.svg` 与 `src/subjects/<id>/diagrams/kp/*.svg`，在 `diagrams*.ts` 中通过 `import ... from './diagrams/...svg?raw'` 静态导入原始文本；Node `tsx` 校验侧由 `scripts/svg-raw-register.mjs` 与 `scripts/svg-raw-loader.mjs` 提供 `.svg?raw` 加载钩子（兼容相对路径、`file://` URL、Windows 盘符路径及 `@/` 别名）。
+   - **独立 SVG 硬性规范**：
+     - 禁止包含 `<?xml` 或 `<!DOCTYPE` 前导声明；
+     - 统一使用 `viewBox="0 0 760 H"`，首个可见元素为圆角背景 `<rect width="760" height="H" rx="12" fill="var(--svg-bg)" stroke="var(--svg-border-soft)"/>`；
+     - 禁止 `<g transform="...translate...">`（全部采用绝对坐标，以兼容 `svgHotspotEngine.ts` 热点定位）；
+     - `<defs>` 内 ID 必须带科目与考点前缀（如 `cm-kp02-arrow`），防止 `ChapterSummaryView` 同章多图 DOM 冲突；
+     - 仅引用 `src/styles/tokens.css` 中定义的 23 个 `--svg-*` 语义变量，零硬编码 `#hex` 与 `rgb()/rgba()/hsl()/hsla()`；
+     - `<text>` 内上下标必须使用 `<tspan>` 排版，零裸露 `_`/`^` 数学记法。
 2. **登记清单与懒加载**：在 `src/subjects/registry.ts` 中登记课程元数据并切换 `status: 'active'`；在 `src/subjects/loader.ts` 中注册动态 `import()` 加载器，禁止静态全量打包所有课程内容。
 3. **专属 Lab / Demo 插件**：课程专属交互实验或知识点内嵌演示统一在 `src/subjects/<id>/plugins/` 实现，并通过 `src/plugins/registry.ts` 的 `registerSubjectPlugins(subjectId, loader)` 延迟注册，避免通用框架耦合单科业务逻辑。
-4. **内容强校验**：提交前运行 `npm run verify:content`，通过 `src/schemas/subject.ts` 中的 Zod Schema 与外键完整性校验（模块引用、知识点引用、详讲/表格/图示/题库归属一致性）。
+4. **内容强校验**：提交前运行 `npm run verify:content`（已通过 `npx tsx --import ./scripts/svg-raw-register.mjs scripts/validate-subjects.ts` 启动），通过 `src/schemas/subject.ts` 中的 Zod Schema 与外键完整性校验，并执行双轨源码兜底扫描（轨道 A 递归扫描全部 `diagrams*.ts` 零硬编码色值；轨道 B 若存在 `diagrams/` 子目录则递归扫描全部 `*.svg` 的色值、前导声明与 `<g>` `translate`）。
 5. **存储隔离与迁移**：IndexedDB 数据库 `uestc_finals_hub_db` 按 `subjectId` 作为 `subjectProgress` 的主键命名空间严格隔离；任何持久化结构变更必须递增 `DB_VERSION` / `schemaVersion` 并在 `src/storage/db.ts` 编写兼容迁移分支，同步更新 `src/storage/backup.ts` 的导入导出 Zod Schema。
 
 ---
