@@ -37,7 +37,6 @@ scripts/
   svg-raw-register.mjs   # Node tsx 注册 .svg?raw ESM 加载钩子入口
   svg-raw-loader.mjs     # 拦截 .svg?raw 并以 UTF-8 字符串导出（兼容 @/ 与 Windows 路径）
   test-storage.ts        # 零依赖存储迁移、降级与多标签页同步回归测试
-  extract-datasec.mjs    # 《数据安全》基线数据提取与 SVG Token 化脚本
 .github/workflows/
   deploy-pages.yml       # GitHub Actions 校验构建与 GitHub Pages 自动部署流程
 public/                  # pwa-icon.svg 等静态资源
@@ -103,15 +102,3 @@ npm run preview        # 本地预览生产构建产物
   3. `npm run typecheck` 执行 TypeScript 严格类型检查；
   4. `VITE_BASE_PATH=/UESTCFinalsHub/ npm run build` 构建静态产物并上传至 GitHub Pages。
 - **线上地址**：`https://cymr-1.github.io/UESTCFinalsHub/`（配合 `HashRouter` 保证任意子路径刷新零 404）。
-
----
-
-## 6. 本地只读对照基线说明
-
-根目录下的 `code_artifact.html` 仅作为《数据安全》原始单文件对照基线保留在本地，已列入 `.gitignore`，**严禁修改、删除、暂存或提交入库**。如需从本地基线重新生成《数据安全》数据模块，可执行：
-
-```bash
-node scripts/extract-datasec.mjs
-```
-
-如需指定其他基线文件路径，可通过环境变量 `ARTIFACT_PATH` 传入。

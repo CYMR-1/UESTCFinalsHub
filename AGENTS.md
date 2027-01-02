@@ -8,7 +8,6 @@
 
 ## 1. 安全与 Git 协作红线
 
-- **只读基线保护**：根目录下的 `code_artifact.html` 为原始单文件对照基线，已列入 `.gitignore` 且严禁入库，**严禁修改、删除、暂存或提交**该文件。
 - **严禁破坏性 Git 操作**：未经用户明确确认，禁止执行 `git reset --hard`、`git checkout -- .`、`git clean -fd`、`git push --force`，禁止覆写已发布的远程 Tag。
 - **严禁批量暂存与擅自推送**：禁止 `git add .`、`git add -A`，必须按文件精准执行 `git add <file1> <file2>`；未经用户明确确认禁止 `git push`。
 - **原子化微提交**：遵循 One Commit, One Thing，不同类型（`feat` / `fix` / `refactor` / `perf` / `docs` / `test` / `chore`）必须拆分提交；提交信息使用中文 Conventional Commits：`<type>(<scope>): <简明中文摘要，不超过 50 字>`。
@@ -44,7 +43,7 @@ src/
   features/      # learn/ / practice/ / labs/ / flashcards/ 通用复习引擎
   subjects/      # registry.ts / loader.ts 与各科目子目录 src/subjects/<id>/
   plugins/       # registry.ts 科目专属 Lab / Demo 动态插件注册表
-scripts/         # validate-subjects.ts（双轨校验）、svg-raw-{register,loader}.mjs（.svg?raw 钩子）、test-storage.ts、extract-datasec.mjs
+scripts/         # validate-subjects.ts（双轨校验）、svg-raw-{register,loader}.mjs（.svg?raw 钩子）、test-storage.ts
 public/          # pwa-icon.svg 等静态资源
 ```
 
