@@ -2,7 +2,6 @@ import type { SubjectMeta } from '@/types/subject';
 
 /**
  * 《数据安全》课程元信息（与 src/subjects/registry.ts 中的注册项严格一致）
- * 由 scripts/extract-datasec.mjs 确定性生成。
  */
 export const DATA_SECURITY_META: SubjectMeta = {
   id: 'data-security',

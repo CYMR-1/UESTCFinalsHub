@@ -10,6 +10,3 @@ dev-dist/
 *.local
 .DS_Store
 Thumbs.db
-
-# 只读本地对照基线（不入库）
-code_artifact.html

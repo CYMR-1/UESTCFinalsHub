@@ -52,7 +52,7 @@ export function renderTexToHtml(
 }
 
 /**
- * 行内富文本高亮：与基线 `code_artifact.html` 等价，顺序处理公式、反引号代码、加粗与 NTFS/Hex 标记
+ * 行内富文本高亮：顺序处理公式、反引号代码、加粗与 NTFS/Hex 标记
  * @param allowBlock 为 false 时即使整段仅含一条 `$$...$$` 也强制按行内 KaTeX 渲染
  * @param forceDisplayStyle 为 true 时为行内渲染公式注入 \displaystyle 以保持完整字高
  */
