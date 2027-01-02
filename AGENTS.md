@@ -2,6 +2,8 @@
 
 本文件适用于 `UESTCFinalsHub` 仓库根目录下的所有开发、内容迁移、交互演进与 Swarm 多 Agent 协作任务。优先级高于全局通用开发约定，但不得突破全局安全红线；用户在当前对话中的明确指令始终拥有最高优先级。
 
+- **文档分工**：面向复习同学的功能与课程介绍见 `README.md`；面向人类开发者的架构、指令、扩展与部署说明见 `docs/DEVELOPMENT.md`；本文件聚焦 AI 协作红线与开发规范。
+
 ---
 
 ## 1. 安全与 Git 协作红线
@@ -35,12 +37,14 @@ src/
   styles/        # tokens.css（三层 Token 与 SVG 语义变量）与 index.css
   types/         # subject.ts / storage.ts / plugins.ts 共享类型契约
   schemas/       # subject.ts（Zod Schema 与外键引用完整性校验）
-  storage/       # db.ts / progress.ts / backup.ts（IndexedDB + 降级 + 备份）
-  lib/           # cn.ts / theme.ts / motion.ts / math.ts
+  storage/       # db.ts / progress.ts / backup.ts / sync.ts（IndexedDB + 降级 + 备份 + 跨标签页同步）
+  lib/           # cn.ts / theme.ts / motion.ts / math.ts / tabKeyboard.ts
+  components/    # ui/（基础无障碍原语）与 shell/（主题切换、Toast、备份弹窗、⌘K 命令面板）
+  pages/         # PortalHome.tsx / SubjectWorkbench.tsx / workbenchTabs.ts
+  features/      # learn/ / practice/ / labs/ / flashcards/ 通用复习引擎
   subjects/      # registry.ts / loader.ts 与各科目子目录 src/subjects/<id>/
   plugins/       # registry.ts 科目专属 Lab / Demo 动态插件注册表
-  components/    # 通用 UI、布局壳、知识卡片、题库、闪卡、SVG 舞台等（后续 Wave）
-scripts/         # validate-subjects.ts（双轨校验）与 svg-raw-{register,loader}.mjs（.svg?raw 钩子）
+scripts/         # validate-subjects.ts（双轨校验）、svg-raw-{register,loader}.mjs（.svg?raw 钩子）、test-storage.ts、extract-datasec.mjs
 public/          # pwa-icon.svg 等静态资源
 ```
 
